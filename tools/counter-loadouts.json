@@ -1,0 +1,497 @@
+{
+  "campaign": {
+    "1": {},
+    "2": {
+      "ls": "agt-01"
+    },
+    "3": {
+      "ra": "tk-04",
+      "ls": "lr-01"
+    },
+    "4": {
+      "ra": "lz-02",
+      "ls": "grn-02"
+    },
+    "5": {
+      "fcs": "att-m2",
+      "head": "ecm-01",
+      "core": "cr-02",
+      "rs": "plm-03"
+    },
+    "6": {
+      "ra": "cp-01",
+      "ls": "nd-01",
+      "core": "cr-04",
+      "generator": "ctx-64k"
+    },
+    "7": {
+      "ra": "ln-01",
+      "rs": "grn-04",
+      "core": "cr-04",
+      "head": "ecm-01",
+      "generator": "ctx-512k"
+    },
+    "8": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-04",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-01"
+    },
+    "9": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-04",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-01"
+    },
+    "10": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-04",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-01"
+    },
+    "11": {
+      "core": "cr-06",
+      "ra": "pl-03",
+      "la": "jb-08",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-03",
+      "ls": "api-12",
+      "fcs": "att-m2"
+    },
+    "12": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-01"
+    },
+    "13": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "nd-01"
+    },
+    "14": {
+      "ra": "tk-04",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-03"
+    },
+    "15": {
+      "ra": "tk-04",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "msl-10",
+      "ls": "lr-03"
+    },
+    "16": {
+      "ra": "cp-01",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-05",
+      "ls": "lr-03"
+    },
+    "17": {
+      "ra": "mg-08",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "msl-10",
+      "ls": "lr-05"
+    },
+    "18": {
+      "ra": "pl-07",
+      "la": "jb-11",
+      "fcs": "att-m2",
+      "core": "cr-13",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-05",
+      "ls": "lr-03"
+    },
+    "19": {
+      "ra": "mg-08",
+      "la": "jb-11",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "msl-18",
+      "ls": "flk-04"
+    },
+    "20": {
+      "ra": "rl-07",
+      "la": "sn-04",
+      "fcs": "att-m2",
+      "core": "cr-13",
+      "head": "ecm-01",
+      "legs": "lg-10",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-05",
+      "ls": "lr-03"
+    }
+  },
+  "arena": {
+    "18": {
+      "ra": "fl-02",
+      "legs": "rj-01"
+    },
+    "17": {
+      "legs": "rj-01",
+      "ls": "agt-01"
+    },
+    "16": {
+      "ra": "fl-02",
+      "ls": "agt-01"
+    },
+    "15": {
+      "ra": "smg-02",
+      "rs": "nd-01"
+    },
+    "13": {
+      "ra": "pl-01",
+      "fcs": "att-c1",
+      "core": "cr-02"
+    },
+    "14": {
+      "ra": "sn-04",
+      "la": "sg-05",
+      "rs": "msl-12",
+      "head": "hd-05",
+      "core": "cr-09",
+      "legs": "lg-06",
+      "fcs": "att-s1",
+      "generator": "ctx-2048k"
+    },
+    "9": {
+      "ra": "tk-04",
+      "rs": "msl-14",
+      "ls": "msl-08",
+      "head": "hd-05",
+      "core": "cr-10",
+      "fcs": "att-s1",
+      "generator": "ctx-2048k",
+      "legs": "lg-06"
+    },
+    "8": {
+      "ra": "sn-04",
+      "la": "jb-10",
+      "rs": "msl-14",
+      "head": "hd-05",
+      "core": "cr-11",
+      "fcs": "att-s1",
+      "generator": "ctx-4096k",
+      "legs": "lg-06"
+    },
+    "7": {
+      "ra": "knt-09",
+      "la": "jb-08",
+      "rs": "msl-14",
+      "ls": "lr-03",
+      "head": "hd-05",
+      "core": "cr-12",
+      "fcs": "att-s1",
+      "generator": "ctx-4096k",
+      "legs": "lg-06"
+    },
+    "12": {
+      "ra": "gs-01",
+      "ls": "grn-02",
+      "fcs": "att-c1"
+    },
+    "11": {
+      "ra": "cp-01",
+      "fcs": "att-m2",
+      "rs": "grn-04",
+      "core": "cr-04",
+      "legs": "kv-01"
+    },
+    "10": {
+      "ra": "tr-03",
+      "rs": "msl-10",
+      "core": "cr-04",
+      "booster": "tps-08"
+    },
+    "5": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "head": "hd-04",
+      "core": "cr-04",
+      "rs": "msl-10",
+      "generator": "ctx-512k",
+      "legs": "rj-01"
+    },
+    "05-EX": {
+      "ra": "cp-01",
+      "ls": "lr-01",
+      "core": "cr-04",
+      "fcs": "att-m2"
+    },
+    "07-EX": {
+      "ra": "tk-04",
+      "rs": "msl-10",
+      "ls": "api-8",
+      "core": "cr-04",
+      "head": "hd-03",
+      "generator": "ctx-512k"
+    },
+    "6": {
+      "ra": "pl-03",
+      "rs": "lr-05",
+      "ls": "msl-10",
+      "core": "cr-08",
+      "legs": "kv-01",
+      "fcs": "att-m2",
+      "generator": "ctx-1024k"
+    },
+    "4": {
+      "ra": "wh-01",
+      "la": "jb-12",
+      "rs": "lr-05",
+      "ls": "lr-03",
+      "head": "hd-05",
+      "core": "cr-16",
+      "fcs": "att-s1",
+      "generator": "ctx-16k",
+      "legs": "lg-06"
+    },
+    "3": {
+      "ra": "pl-09",
+      "la": "jb-12",
+      "rs": "lr-05",
+      "ls": "sh-08",
+      "head": "hd-05",
+      "core": "cr-15",
+      "fcs": "att-s1",
+      "generator": "ctx-8192k",
+      "legs": "lg-06"
+    }
+  },
+  "encounters": {
+    "dock-sisters-supply": {
+      "rs": "api-6"
+    },
+    "relay-muse-supply": {
+      "ls": "lr-01",
+      "fcs": "att-m2"
+    },
+    "relay-sonnet-supply": {
+      "ra": "tk-04",
+      "fcs": "att-m2"
+    },
+    "observatory-gem-supply": {
+      "ra": "cot-01",
+      "core": "cr-02"
+    },
+    "highway-grok-supply": {
+      "ra": "sg-03",
+      "ls": "nd-01",
+      "fcs": "att-c1"
+    },
+    "highway-core-supply": {
+      "ra": "ln-01",
+      "rs": "grn-02",
+      "legs": "kv-01",
+      "fcs": "att-l1"
+    },
+    "abyss-three-way-supply": {
+      "ra": "pl-03",
+      "rs": "api-12",
+      "ls": "lr-03",
+      "legs": "kv-01",
+      "core": "cr-04"
+    },
+    "abyss-qwen-supply": {
+      "ra": "tk-04",
+      "rs": "msl-10",
+      "ls": "grn-04",
+      "core": "cr-04",
+      "legs": "kv-01",
+      "fcs": "att-m2"
+    },
+    "observatory-duo-supply": {
+      "ra": "tk-01",
+      "la": "tk-01",
+      "core": "cr-02"
+    },
+    "archive-claude-supply": {
+      "ra": "tk-04",
+      "rs": "grn-04",
+      "ls": "msl-10",
+      "core": "cr-04",
+      "legs": "kv-01"
+    },
+    "ark-llama-supply": {
+      "ra": "tk-04",
+      "rs": "grn-04",
+      "ls": "msl-10",
+      "core": "cr-04",
+      "legs": "kv-01",
+      "fcs": "att-m2"
+    },
+    "plaza-c01-supply": {
+      "ra": "tk-04",
+      "rs": "grn-04",
+      "ls": "msl-10",
+      "core": "cr-04",
+      "legs": "kv-01",
+      "fcs": "att-m2"
+    },
+    "apex-gpi-supply": {
+      "core": "cr-06",
+      "ra": "pl-03",
+      "la": "jb-08",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-03",
+      "ls": "api-12",
+      "fcs": "att-m2"
+    },
+    "hub-exaone-supply": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-01"
+    },
+    "mirror-duo-supply": {
+      "ra": "tk-04",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "nd-01"
+    },
+    "patch-duel-supply": {
+      "ra": "tk-04",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "kv-01",
+      "generator": "ctx-512k",
+      "rs": "msl-10",
+      "ls": "lr-03"
+    },
+    "prophet-survival-supply": {
+      "ra": "tk-04",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "msl-10",
+      "ls": "lr-03"
+    },
+    "black-duel-supply": {
+      "ra": "cp-01",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-05",
+      "ls": "lr-03"
+    },
+    "rescue-purge-supply": {
+      "ra": "mg-08",
+      "la": "jb-08",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "msl-10",
+      "ls": "lr-05"
+    },
+    "camel-raid-supply": {
+      "ra": "pl-07",
+      "la": "jb-11",
+      "fcs": "att-m2",
+      "core": "cr-13",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-05",
+      "ls": "lr-03"
+    },
+    "feed-ring-supply": {
+      "ra": "mg-08",
+      "la": "jb-11",
+      "fcs": "att-m2",
+      "core": "cr-06",
+      "head": "ecm-01",
+      "legs": "lg-05",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "msl-18",
+      "ls": "flk-04"
+    },
+    "worm-raid-supply": {
+      "ra": "rl-07",
+      "la": "sn-04",
+      "fcs": "att-m2",
+      "core": "cr-13",
+      "head": "ecm-01",
+      "legs": "lg-10",
+      "booster": "tps-10",
+      "generator": "ctx-1024k",
+      "rs": "lr-05",
+      "ls": "lr-03"
+    }
+  }
+}

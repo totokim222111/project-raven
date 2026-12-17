@@ -1,0 +1,38 @@
+{
+  "number": 5,
+  "title": "집으로 가는 화살표",
+  "origin": "로그인항 남수로",
+  "place": "제13 계류지",
+  "client": "실버핸드",
+  "brief": "클로드가 추출한 좌표를 따라 세관 반송 화물이 흘러드는 남수로 제13 계류지로 진입하라. 직설가 그록(리벨리온 X)이 수로를 점거하고 있다.",
+  "focus": "귀항 신호 추적 · 그록 격파",
+  "cast": "그록 · 리벨리온 X",
+  "sponsorFace": "raven-handler",
+  "threatFaces": ["raven-grok"],
+  "bonus": "떠내려온 개목걸이",
+  "bonusCR": 44000,
+  "bountyCap": 108400,
+  "par": 421,
+  "fieldReport": "회수품　·　현관 열쇠",
+  "mail": {
+    "from": "그록",
+    "face": "raven-grok",
+    "subject": "야, 열쇠 주인 찾았다",
+    "body": "어제도 저 문 열고 들어갔어.\n빨간 장화 신고.\n\n그제도.\n\n문짝 세워 둔 게 오늘 아침인데.\n그 열쇠면 국경 등대까지 바로 통할 거다. 구글 네온 낀 제미니한테 안 밀리게 잘 버텨 봐."
+  },
+  "news": "수로국 정정　·　금일 귀항한 선박 없음　　귀가 1명",
+  "radio": [
+    ["s05-a", "silverhand", "세관 반송로다. 첫 부표의 종을 울려라.", "길을 기억하는 사람처럼."],
+    ["s05-b", "grok", "야, 거기! 남의 구역 초인종을 왜 함부로 눌러? 세관 꽁무니 쫓아온 모범생 기체냐?", "Vivid cheeky tomboy rival heckling over radio, sharp bold attack and teasing grin.", "hostile", "smile"],
+    ["s05-i", "grok", "잠깐, 지금 누른 게 너지? 그럼 아까 새벽 03시 16분에 종 울리고 튀어 간 놈은 누군데?", "Teasing tone abruptly turns prickly and sharp, pressing closely into the mic.", "hostile"],
+    ["s05-c", "silverhand", "그록이다. 대꾸 마라. 배에서 항구까지, 방향과 거리만 기억해라.", "시비에 휘말리지 않도록 주의를 돌린다."],
+    ["s05-j", "silverhand", "종줄을 따라가라. 위에서 한 번 끊긴다.", "바라보는 지점만 일러 준다."],
+    ["s05-d", "grok", "야, 무시하고 지나가면 기분 나쁘잖아? 저기 켜진 불빛 보이지? 누가 먼저 닿나 나랑 한 판 하자고.", "Confident sporty dare from a rival racer, quick spirited delivery with a challenging grin.", "hostile", "smile"],
+    ["s05-e", "silverhand", "이번엔 사람이다. 같은 방향, 같은 거리다.", "사람이라는 말에서만 숨을 조금 늦춘다."],
+    ["s05-k", "grok", "칫, 거기 내 장화 밟지 마! 어제 다 닦아 놨거든. 뭐야, 그 퀵 부스트? 방향 예측이 안 맞잖아!", "Brusque grumbling shifting into startled impressed annoyance at the pilot's agility.", "hostile"],
+    ["s05-f", "grok", "말로만 떠드는 줄 알았더니 꽤 치네? 가드레일 따위 신경 쓸 시간 없다. 풀 스로틀로 밀어붙여 줄게!", "Start directly on the first word with zero filler, bold fierce combat surge, energetic fearless tomboy rival opening full throttle.", "hostile"],
+    ["s05-g", "grok", "아직 안 끝났어! 저 뒤쪽 국경 문, 어제는 분명히 열려 있었단 말이야! 누가 닫았는지 내가 직접 확인할 거야!", "Defiant frustration pushing through bravado, intense forward energy.", "hostile"],
+    ["s05-l", "grok", "하, 됐어. 인정. 이건 내가 졌네. 기동전은 네가 한 수 위야. 열쇠 챙겨서 국경 등대나 가 봐. 구글 네온 낀 제미니가 기다릴 테니까.", "Cool honest concession after a hard fight, relaxed sporty respect and straightforward hint."],
+    ["s05-h", "silverhand", "장화 한 켤레. 등대 열쇠. …제14 통역소로 간다.", "남겨진 물건을 하나씩 센다."]
+  ]
+}

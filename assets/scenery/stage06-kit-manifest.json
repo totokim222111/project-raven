@@ -1,0 +1,589 @@
+{
+  "chapter": "stage06",
+  "file": "stage06-kit.glb",
+  "bytes": 2535136,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "size": [
+      960,
+      768
+    ]
+  },
+  "loaderAdditions": [
+    "인스턴스마다 LOD 하나를 표시한다.",
+    "활주로 상판은 해당 LOD의 여섯 자식 노드이며 교각은 루트에 있다.",
+    "LOD 전환 중 각 파편의 그래픽 상태를 해당 번호에 전달한다."
+  ],
+  "triangleTotals": {
+    "lod0": 19136,
+    "lod1": 3528
+  },
+  "modules": {
+    "border-wall-segment": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        40.0,
+        50.0,
+        12.0
+      ],
+      "placement": {
+        "size": [
+          40,
+          50,
+          12
+        ],
+        "repeatAxis": "X",
+        "pitchMetres": 40,
+        "seamsX": [
+          -20,
+          20
+        ],
+        "walkwayYMetres": 46.2,
+        "emissionFaces": [
+          "+Z"
+        ]
+      },
+      "levels": {
+        "lod0": {
+          "node": "border-wall-segment-lod0",
+          "triangles": 10472,
+          "boundsMetres": [
+            [
+              -20.0,
+              0.0,
+              -6.0
+            ],
+            [
+              20.0,
+              50.0,
+              6.0
+            ]
+          ],
+          "dimensionsMetres": [
+            40.0,
+            50.0,
+            12.0
+          ],
+          "emissiveMaterials": [
+            "border-wall-segment-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "border-wall-segment-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 240,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "border-wall-segment-lod1",
+          "triangles": 1584,
+          "boundsMetres": [
+            [
+              -20.0,
+              0.0,
+              -6.0
+            ],
+            [
+              20.0,
+              50.0,
+              6.0
+            ]
+          ],
+          "dimensionsMetres": [
+            40.0,
+            50.0,
+            12.0
+          ],
+          "emissiveMaterials": [
+            "border-wall-segment-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "border-wall-segment-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 240,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "border-wall-segment.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "border-wall-segment.png",
+        "promptId": "22edbced-2ba0-412f-8305-20cca4508f79",
+        "dense": "border-wall-segment-dense.glb",
+        "denseTriangles": 2942940,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "wall-pylon": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        16.0,
+        60.0,
+        16.0
+      ],
+      "placement": {
+        "size": [
+          16,
+          60,
+          16
+        ],
+        "seamsX": [
+          -8,
+          8
+        ],
+        "wallConnectionYMetres": 46.2
+      },
+      "levels": {
+        "lod0": {
+          "node": "wall-pylon-lod0",
+          "triangles": 3204,
+          "boundsMetres": [
+            [
+              -8.0,
+              0.0,
+              -8.0
+            ],
+            [
+              8.0,
+              60.0,
+              8.0
+            ]
+          ],
+          "dimensionsMetres": [
+            16.0,
+            60.0,
+            16.0
+          ],
+          "emissiveMaterials": [
+            "wall-pylon-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "wall-pylon-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 120,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "wall-pylon-lod1",
+          "triangles": 780,
+          "boundsMetres": [
+            [
+              -8.0,
+              0.0,
+              -8.0
+            ],
+            [
+              8.0,
+              60.0,
+              8.0
+            ]
+          ],
+          "dimensionsMetres": [
+            16.0,
+            60.0,
+            16.0
+          ],
+          "emissiveMaterials": [
+            "wall-pylon-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "wall-pylon-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 96,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "wall-pylon.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "wall-pylon.png",
+        "promptId": "faa8bcbb-5fc4-45c3-a68d-ce202abbdacf",
+        "dense": "wall-pylon-dense.glb",
+        "denseTriangles": 1983906,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "checkpoint-booth": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        12.0,
+        6.0,
+        6.0
+      ],
+      "placement": {
+        "size": [
+          12,
+          6,
+          6
+        ],
+        "driveAxis": "Z",
+        "armHingeMetres": [
+          -1.12,
+          1.65,
+          2.55
+        ],
+        "armRotationAxis": "+Z",
+        "armClosedDirection": "+X"
+      },
+      "levels": {
+        "lod0": {
+          "node": "checkpoint-booth-lod0",
+          "triangles": 2892,
+          "boundsMetres": [
+            [
+              -6.0,
+              0.0,
+              -3.0
+            ],
+            [
+              6.0,
+              6.0,
+              3.0
+            ]
+          ],
+          "dimensionsMetres": [
+            12.0,
+            6.0,
+            6.0
+          ],
+          "emissiveMaterials": [
+            "checkpoint-booth-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "checkpoint-booth-barrier-arm-lod0",
+              "pivotMetres": [
+                -1.1200000047683716,
+                1.649999976158142,
+                2.549999952316284
+              ],
+              "triangles": 408,
+              "role": "checkpoint barrier arm",
+              "rotationAxis": "+Z"
+            },
+            {
+              "node": "checkpoint-booth-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 72,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "checkpoint-booth-lod1",
+          "triangles": 588,
+          "boundsMetres": [
+            [
+              -6.0,
+              0.0,
+              -3.0
+            ],
+            [
+              6.0,
+              6.0,
+              3.0
+            ]
+          ],
+          "dimensionsMetres": [
+            12.0,
+            6.0,
+            6.0
+          ],
+          "emissiveMaterials": [
+            "checkpoint-booth-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "checkpoint-booth-barrier-arm-lod1",
+              "pivotMetres": [
+                -1.1200000047683716,
+                1.649999976158142,
+                2.549999952316284
+              ],
+              "triangles": 120,
+              "role": "checkpoint barrier arm",
+              "rotationAxis": "+Z"
+            },
+            {
+              "node": "checkpoint-booth-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 48,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "checkpoint-booth.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "checkpoint-booth.png",
+        "promptId": "83426ce1-cbf2-49d0-873a-a1b76a5fa668",
+        "dense": "checkpoint-booth-dense.glb",
+        "denseTriangles": 2307664,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "runway-segment": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        30.0,
+        14.012,
+        40.0
+      ],
+      "placement": {
+        "size": [
+          30,
+          14,
+          40
+        ],
+        "repeatAxis": "Z",
+        "pitchMetres": 40,
+        "seamsZ": [
+          -20,
+          20
+        ],
+        "surfaceYMetres": 14,
+        "chunkCount": 6
+      },
+      "levels": {
+        "lod0": {
+          "node": "runway-segment-lod0",
+          "triangles": 2568,
+          "boundsMetres": [
+            [
+              -15.0,
+              0.0,
+              -20.0
+            ],
+            [
+              15.0,
+              14.012,
+              20.0
+            ]
+          ],
+          "dimensionsMetres": [
+            30.0,
+            14.012,
+            40.0
+          ],
+          "emissiveMaterials": [],
+          "subnodes": [
+            {
+              "node": "runway-segment-chunk-1",
+              "pivotMetres": [
+                -7.712500095367432,
+                13.100000381469727,
+                -13.540499687194824
+              ],
+              "triangles": 268,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-2",
+              "pivotMetres": [
+                7.287499904632568,
+                13.100000381469727,
+                -13.540499687194824
+              ],
+              "triangles": 268,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-3",
+              "pivotMetres": [
+                -7.5,
+                13.100000381469727,
+                0.0
+              ],
+              "triangles": 268,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-4",
+              "pivotMetres": [
+                7.5,
+                13.100000381469727,
+                0.0
+              ],
+              "triangles": 268,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-5",
+              "pivotMetres": [
+                -7.287499904632568,
+                13.100000381469727,
+                13.540499687194824
+              ],
+              "triangles": 268,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-6",
+              "pivotMetres": [
+                7.712500095367432,
+                13.100000381469727,
+                13.540499687194824
+              ],
+              "triangles": 268,
+              "role": "runway deck chunk"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "runway-segment-lod1",
+          "triangles": 576,
+          "boundsMetres": [
+            [
+              -15.0,
+              0.0,
+              -20.0
+            ],
+            [
+              15.0,
+              14.012,
+              20.0
+            ]
+          ],
+          "dimensionsMetres": [
+            30.0,
+            14.012,
+            40.0
+          ],
+          "emissiveMaterials": [],
+          "subnodes": [
+            {
+              "node": "runway-segment-chunk-1-lod1",
+              "pivotMetres": [
+                -7.712500095367432,
+                13.100000381469727,
+                -13.540499687194824
+              ],
+              "triangles": 40,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-2-lod1",
+              "pivotMetres": [
+                7.287499904632568,
+                13.100000381469727,
+                -13.540499687194824
+              ],
+              "triangles": 40,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-3-lod1",
+              "pivotMetres": [
+                -7.5,
+                13.100000381469727,
+                0.0
+              ],
+              "triangles": 40,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-4-lod1",
+              "pivotMetres": [
+                7.5,
+                13.100000381469727,
+                0.0
+              ],
+              "triangles": 40,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-5-lod1",
+              "pivotMetres": [
+                -7.287499904632568,
+                13.100000381469727,
+                13.540499687194824
+              ],
+              "triangles": 40,
+              "role": "runway deck chunk"
+            },
+            {
+              "node": "runway-segment-chunk-6-lod1",
+              "pivotMetres": [
+                7.712500095367432,
+                13.100000381469727,
+                13.540499687194824
+              ],
+              "triangles": 40,
+              "role": "runway deck chunk"
+            }
+          ]
+        }
+      },
+      "concept": "runway-segment.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "runway-segment.png",
+        "promptId": "7de3f964-b828-4c1b-9537-405dbdc2bffc",
+        "dense": "runway-segment-dense.glb",
+        "denseTriangles": 2597460,
+        "blenderVersion": "4.4.0"
+      }
+    }
+  }
+}

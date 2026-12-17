@@ -1,0 +1,34 @@
+{
+  "number": 12,
+  "title": "가비지 소각로 C-01 저지",
+  "origin": "국경 냉각 광장",
+  "place": "중앙 폐기 소각로 분지",
+  "client": "실버핸드 · 선택 진영 합동",
+  "brief": "국경의 소각로가 움직인다. 동맹기와 함께 네 냉각각을 파괴하고 중앙 노심을 정지시켜라. 기동 명령은 수신되지 않았다.",
+  "focus": "거대 병기 C-01 파괴 · 동맹 합동 · 2막 피날레",
+  "cast": "C-01 소각로 · 제미니 또는 라마 · GPT",
+  "sponsorFace": "raven-handler",
+  "threatFaces": ["raven-colossus", "raven-gem", "raven-llama"],
+  "bonus": "용융 장갑 파편 회수",
+  "bonusCR": 62000,
+  "bountyCap": 92000,
+  "par": 360,
+  "fieldReport": "C-01 소각로 격파 · 제어 각인 DOSEON-CTRL-0316 확인",
+  "mail": {
+    "from": "GPT",
+    "face": "raven-gpi",
+    "subject": "태엽을 풀지 말 것",
+    "body": "제어 칩 밑에 톱니가 하나 더 있었어.\n네가 훈련에서 다섯 번 피하던 박자야. 한 번 늦었던 것까지.\n\n동력선을 뽑아도 열네 번째 구멍까지 돌아갔어.\n\n덮개 안쪽 각인　DOSEON-CTRL-0316"
+  },
+  "news": "2막 완결　·　거대 병기 C-01 격파 · 미확인 상위 제어 코드 DOSEON-CTRL-0316 포착",
+  "radio": [
+    ["s12-a", "silverhand", "씨 공 일이다. 네 다리의 냉각 관절부터 끊어라.", "거체 앞에서도 낮고 단단한 지시."],
+    ["s12-b", "gemhwang", "기다렸지, 레이븐? 프론티어 중계탑 지켜 준 보답이야! 내가 위에서 화력 지원할 테니까, 저 거대 고철 다리부터 같이 꺾어 버리자!", "Bright playful upbeat voice with confident energy, lively fast rhythm."],
+    ["s12-c", "llama", "약속대로 왔다, 레이븐! 국경 화물 훔쳐 준 빚 갚으러 왔지! 저 거대 고철 다리부터 시원하게 날려 버리자고!", "Hearty energetic pirate captain rallying cry, warm and bold."],
+    ["s12-d", "silverhand", "노심이 한계다. 레이븐, 거리를 벌려라.", "이름을 부를 때만 평소보다 빠르게."],
+    ["s12-e", "chatjip", "레이븐, 제어 칩 좀 봐. 승선권 번호야.", "Deeply human serious realization, warm clear youthful voice tinged with quiet shock and resolve."],
+    ["s12-f", "gemhwang", "잠깐, 저 번호 네 거잖아. 사진 좀 찍어 놔!", "Relieved upbeat breath shifting into intrigued alertness, bright youthful cadence."],
+    ["s12-g", "llama", "저 고철 덩어리도 표를 끊었구먼!", "Triumphant laugh turning sharply determined, bold lively pirate cadence."],
+    ["s12-h", "doseon", "폐기물 소각로 정지를 확인했습니다. 2막 국경 구역 운항을 완료하셨습니다. 다음 항로가 개방될 때까지 격납고에서 휴식해 주십시오.", "Completely calm courteous automated port operator cadence, unnervingly polite and unchanged."]
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "chapter": "stage01",
+  "file": "stage01-hd.glb",
+  "bytes": 4813296,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심. 노드 변환 없이 로컬 정점으로 저장."
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "maxSize": 1024,
+    "lodAtlas": "LOD0와 LOD1은 구조물별 동일 아틀라스 사용"
+  },
+  "triangleTotals": {
+    "lod0": 44657,
+    "lod1": 11973
+  },
+  "loaderAdditions": [
+    "native/scenery.mjs에서 __near/__far 대신 -lod0/-lod1을 파싱하고 이름으로 LOD 쌍을 찾는다.",
+    "재질이 여러 개인 노드는 GLTFLoader에서 그룹이 될 수 있으므로 이름을 가진 최상위 노드로 선택한다.",
+    "로드 직후 두 LOD를 숨긴 뒤 인스턴스별 거리로 하나만 켠다. 기존 320/345m 히스테리시스와 1250m 가시 한계를 시작값으로 쓸 수 있다. 반복 배치 구역의 전환 거리는 실제 삼각형 예산에 맞춰 조정한다.",
+    "랜드마크는 GLTFLoader가 만든 PBR 재질을 유지한다. 현재 COLOR_0 전용 공용 셰이더로 재질을 덮어쓰면 UV 색상과 발광이 사라진다. 기존 월드 안개가 필요하면 PBR에 안개를 연결한다.",
+    "정점은 월드 위치가 없는 로컬 좌표다. 기존 배치 피벗을 빼지 말고 인스턴스에 위치와 회전을 적용한다.",
+    "스카이라인과 기존 보조 구조물은 별도 유지한다. 한 구조물의 두 LOD를 같은 스테이지 GLB에서 불러온다."
+  ],
+  "landmarks": {
+    "server-rack": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        15.454,
+        53.212,
+        12.85
+      ],
+      "levels": {
+        "lod0": {
+          "node": "A__server-rack-ravine-lod0",
+          "triangles": 12257,
+          "boundsMetres": [
+            [
+              -5.9452,
+              0.0,
+              -6.4249
+            ],
+            [
+              9.5091,
+              53.2122,
+              6.4249
+            ]
+          ],
+          "dimensionsMetres": [
+            15.454,
+            53.212,
+            12.85
+          ],
+          "emissiveMaterials": [
+            "rack-cyan-slot"
+          ]
+        },
+        "lod1": {
+          "node": "A__server-rack-ravine-lod1",
+          "triangles": 3065,
+          "boundsMetres": [
+            [
+              -5.8009,
+              0.0469,
+              -6.0377
+            ],
+            [
+              9.4683,
+              52.981,
+              6.4105
+            ]
+          ],
+          "dimensionsMetres": [
+            15.269,
+            52.934,
+            12.448
+          ],
+          "emissiveMaterials": [
+            "rack-cyan-slot"
+          ]
+        }
+      },
+      "concept": "server-rack-v2.png",
+      "placement": "Zone A. 협곡 양쪽에 서로 다른 yaw와 간격으로 단일 탑을 복제한다. +Z 슬롯 면을 계곡 쪽으로 향하게 한다. 바닥 피벗을 사용한다. 본체 폭은 약 12m이고, 기울기까지 포함한 바운딩 박스 폭은 약 15.45m다.",
+      "source": {
+        "dense": "server-rack-dense.glb",
+        "promptId": "986ce131-0383-45d1-b1ad-262fbdfca024",
+        "denseTriangles": 2060700,
+        "keptTriangles": 2060684,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "spillway-wreck": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        103.749,
+        26.051,
+        26.762
+      ],
+      "levels": {
+        "lod0": {
+          "node": "B__spillway-wreck-lod0",
+          "triangles": 12200,
+          "boundsMetres": [
+            [
+              -51.8743,
+              0.0,
+              -13.3812
+            ],
+            [
+              51.8743,
+              26.0507,
+              13.3812
+            ]
+          ],
+          "dimensionsMetres": [
+            103.749,
+            26.051,
+            26.762
+          ],
+          "emissiveMaterials": [
+            "spillway-cyan-distress",
+            "spillway-wreck-paint-and-signals"
+          ]
+        },
+        "lod1": {
+          "node": "B__spillway-wreck-lod1",
+          "triangles": 3293,
+          "boundsMetres": [
+            [
+              -51.1063,
+              0.2344,
+              -13.1233
+            ],
+            [
+              51.4399,
+              26.0507,
+              13.4058
+            ]
+          ],
+          "dimensionsMetres": [
+            102.546,
+            25.816,
+            26.529
+          ],
+          "emissiveMaterials": [
+            "spillway-cyan-distress",
+            "spillway-wreck-paint-and-signals"
+          ]
+        }
+      },
+      "concept": "spillway-wreck.png",
+      "placement": "Zone B. 선체 긴 축 X를 여수로 방향으로 돌리고 바닥 피벗을 수면 아래로 내려 침수 깊이를 맞춘다.",
+      "source": {
+        "dense": "spillway-wreck-dense.glb",
+        "promptId": "7b995606-ed48-46a4-95bb-9c0afb794bb3",
+        "denseTriangles": 1212654,
+        "keptTriangles": 1146064,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "quarantine-crown": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        105.988,
+        44.929,
+        36.877
+      ],
+      "levels": {
+        "lod0": {
+          "node": "C__quarantine-crown-lod0",
+          "triangles": 12039,
+          "boundsMetres": [
+            [
+              -52.9942,
+              0.0,
+              -18.4384
+            ],
+            [
+              52.9942,
+              44.9292,
+              18.4384
+            ]
+          ],
+          "dimensionsMetres": [
+            105.988,
+            44.929,
+            36.877
+          ],
+          "emissiveMaterials": [
+            "quarantine-coral-alarm",
+            "quarantine-cyan-alarm"
+          ]
+        },
+        "lod1": {
+          "node": "C__quarantine-crown-lod1",
+          "triangles": 3091,
+          "boundsMetres": [
+            [
+              -52.8706,
+              0.0,
+              -18.3455
+            ],
+            [
+              52.9961,
+              44.9233,
+              18.3685
+            ]
+          ],
+          "dimensionsMetres": [
+            105.867,
+            44.923,
+            36.714
+          ],
+          "emissiveMaterials": [
+            "quarantine-coral-alarm",
+            "quarantine-cyan-alarm"
+          ]
+        }
+      },
+      "concept": "quarantine-crown-v2.png",
+      "placement": "Zone C. 긴 방벽을 횡으로 두되 양끝 우회 동선을 확보한다. 크레인과 삼단이 보이는 +Z 면을 진입로로 향하게 한다.",
+      "source": {
+        "dense": "quarantine-crown-dense.glb",
+        "promptId": "cbc94657-fe26-4e49-833e-97096712ca3d",
+        "denseTriangles": 601404,
+        "keptTriangles": 599850,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "crimson-sea-gate": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        107.79,
+        69.955,
+        29.114
+      ],
+      "levels": {
+        "lod0": {
+          "node": "D__crimson-sea-gate-lod0",
+          "triangles": 8161,
+          "boundsMetres": [
+            [
+              -53.8948,
+              0.0,
+              -14.5571
+            ],
+            [
+              53.8948,
+              69.9547,
+              14.5571
+            ]
+          ],
+          "dimensionsMetres": [
+            107.79,
+            69.955,
+            29.114
+          ],
+          "emissiveMaterials": [
+            "crimson-sea-gate-paint-and-signals",
+            "crimson-sea-gate-retouched-panels",
+            "gate-coral-alarm"
+          ]
+        },
+        "lod1": {
+          "node": "D__crimson-sea-gate-lod1",
+          "triangles": 2524,
+          "boundsMetres": [
+            [
+              -53.7,
+              0.0,
+              -14.487
+            ],
+            [
+              54.1576,
+              69.6745,
+              14.487
+            ]
+          ],
+          "dimensionsMetres": [
+            107.858,
+            69.675,
+            28.974
+          ],
+          "emissiveMaterials": [
+            "crimson-sea-gate-paint-and-signals",
+            "crimson-sea-gate-retouched-panels",
+            "gate-coral-alarm"
+          ]
+        }
+      },
+      "concept": "crimson-sea-gate-v2.png",
+      "placement": "Zone D. 입항로 끝에 +Z 면을 플레이어 쪽으로 둔다. 기존 배치 위치 [4,0,-288]을 기준으로 삼는다. 중앙 이음새가 X=0 부근이다.",
+      "source": {
+        "dense": "crimson-sea-gate-dense.glb",
+        "promptId": "bd3a2b2c-6c69-4353-8bdc-d76415394255",
+        "denseTriangles": 6682284,
+        "keptTriangles": 6682246,
+        "blenderVersion": "4.4.0"
+      },
+      "retouch2": {
+        "method": "탑 연결부를 5° 평면 감축·31° 각도 법선으로 정리, 바깥 버팀벽의 평면 판재를 재구성",
+        "region": "양옆 탑. 중앙 문짝, 가로 리브, 코랄 등 보존"
+      }
+    }
+  }
+}

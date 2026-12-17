@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10191d"><title>전장 테스트 · 슈퍼 AI 대전</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff9143' d='M4 5h11l4 14 7-14h10L17 36z'/%3E%3C/svg%3E">
+<link rel="preload" href="./assets/art/key-visual.webp" as="image">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./assets/ui/gunsight.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-screen="hangar" data-entry="stage-test">
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="sym-wing" viewBox="0 0 54 36"><path fill="currentColor" d="M1 3h12l11 13-6 7zM18 3h10l4 5-6 7zM36 3h16L27 34l-8-9z"/></symbol>
+<symbol id="sym-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="sym-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol><symbol id="sym-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+<symbol id="sym-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="sym-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 5 6m0-6-5 6"/></symbol>
+<symbol id="sym-settings" viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="sym-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="sym-brief" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5zM8 10h7m-7 4h8"/></symbol>
+<symbol id="sym-vr" viewBox="0 0 24 24"><path d="m3 7 2-1h14l2 1 1 9-3 2h-4l-3-3-3 3H5l-3-2z"/><circle cx="7" cy="11.5" r="1"/><circle cx="17" cy="11.5" r="1"/></symbol>
+<symbol id="sym-credit" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM16 8h-6l-2 4 2 4h6"/></symbol>
+<symbol id="sym-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="sym-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="sym-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 5"/></symbol>
+</defs></svg>
+<main id="stage-test" hidden aria-labelledby="test-title"><div class="test-wrap"><header class="test-head"><div><h1 id="test-title">전장 테스트</h1><p>작전을 누르면 즉시 출격합니다. 테스트 기록은 이 페이지에서만 유지됩니다.</p></div><div class="test-tools"><label><input type="checkbox" name="test-xr"> VR로 출격</label><a href="./field-review.html">전후 비교</a><a href="./">격납고 ↗</a></div></header><div class="test-receipt" hidden><output aria-live="polite"></output><button type="button">성능 기록 저장</button></div><div class="test-grid" aria-label="작전 목록"></div></div></main>
+<main id="home" hidden>
+<header class="topbar"><div class="brand" aria-label="슈퍼 AI 대전"><svg class="brandmark"><use href="#sym-wing"/></svg><span>SUPER AI WARS</span><b>GULF SORTIE</b></div>
+<nav aria-label="격납고"><button id="nav-ready" class="nav current">출격 준비</button><button id="nav-shop" class="nav">기체 개조</button><a class="nav campaign-link" href="./campaign.html">작전 지도</a><a class="nav campaign-link" href="./?stageTest=1">전장 테스트</a></nav>
+<div class="utilities"><span class="money"><svg><use href="#sym-credit"/></svg><strong id="credits">600</strong><small>C</small></span><span class="divider"></span>
+<button class="icon" id="sound" aria-label="음소거" title="소리"><svg><use href="#sym-sound"/></svg></button>
+<button class="icon" id="settings" aria-label="설정과 조작법" title="설정과 조작법"><svg><use href="#sym-settings"/></svg></button></div></header>
+<section class="hero" aria-labelledby="mission-title">
+<div class="hero-art"></div><div class="hero-shade"></div>
+<div class="hero-copy"><button type="button" id="operation-select" class="mission-id" aria-haspopup="dialog"><span></span><b id="operation-code">MISSION 01 ▾</b></button>
+<h1 id="mission-title" lang="en">HELLO<br>WORLD<em>.</em></h1>
+<h2>로그인: 헬로 월드</h2><p>로그인 게이트에 미인증 트래픽이 몰려온다.<br>파트너와 한 기체에 탑승해 방화벽을 돌파한 적을 격파하라.</p>
+<div id="hangar-return" role="status" hidden></div>
+<div class="hero-actions"><button class="primary vr-cta" id="vr-bay" hidden><svg><use href="#sym-vr"/></svg>VR 격납고 입장</button><button class="primary" id="launch">출격 개시 <svg><use href="#sym-arrow"/></svg></button><button class="ghost vr-cta" id="vr-launch"><svg><use href="#sym-vr"/></svg>VR로 출격</button><button class="ghost brief-link" id="brief"><svg><use href="#sym-brief"/></svg>작전 브리핑</button></div></div>
+<div class="crew-seat" id="crew-seat"><img id="crew-face" alt=""><div><small>공동 조종</small><b id="crew-name"></b></div></div><div class="location"><svg><use href="#sym-pin"/></svg><span>아키텍처 걸프 <i>/</i> 제1 로그인 게이트</span></div>
+</section>
+<section class="fleet" aria-labelledby="fleet-title"><div class="fleet-head"><div><span class="bar"></span><h2 id="fleet-title">공동 탑승 기체</h2><span class="fleet-count" id="frame-count">01 / 09</span></div>
+<div class="fleet-tools">
+<button id="walk-bay" class="spec-button" type="button">3D 격납고 둘러보기</button>
+<button id="frame-details" class="spec-button">기체 제원</button>
+<button id="prev-frame" class="small-icon" title="이전 기체" aria-label="이전 기체"><svg><use href="#sym-left"/></svg></button><button id="next-frame" class="small-icon" title="다음 기체" aria-label="다음 기체"><svg><use href="#sym-right"/></svg></button></div></div>
+<div id="fleet-list" class="fleet-list" role="group" aria-label="출격 기체 선택"></div></section>
+</main>
+<div id="battle" hidden><div id="viewport"></div><button type="button" class="ghost" id="arrival-skip" hidden>접근 비행 건너뛰기</button>
+<div id="hangar-walk" hidden aria-label="격납고 조작">
+  <div class="bay-top"><span>함대 정비 격납고</span><button data-bay-key="exit">나가기</button></div>
+  <div class="bay-strip"><span class="bay-key-help">WASD 이동 · 드래그 시점 · E 조작</span>
+    <button data-bay-key="up" aria-label="이전 항목">↑</button><button data-bay-key="down" aria-label="다음 항목">↓</button>
+    <button data-bay-key="confirm">작전 목록</button><button data-bay-key="detail" hidden>작전 상세</button><button data-bay-key="back">뒤로</button>
+    <button data-bay-key="operations">브리핑</button></div>
+  <div class="bay-pad move" data-bay-pad="move" aria-label="이동 스틱"><i></i></div>
+  <div class="bay-pad look" data-bay-pad="look" aria-label="시점 스틱"><i></i></div>
+</div>
+<div id="hud">
+<div id="visor-layout"><canvas id="sight-glass" aria-hidden="true"></canvas></div>
+<aside id="enemy-comms" class="glass-access" aria-label="적 통신 감청" aria-live="polite" aria-atomic="true"></aside>
+<div class="mission-hud glass-access"><span id="operation-progress" aria-live="polite"></span><div class="micro">MISSION 01 <span>/</span> LOGIN GATE</div><b id="objective"></b><output id="bounty-flash" aria-live="off" hidden></output></div>
+<div id="boss-hud" class="glass-access" aria-label="교전 중인 중장 기체" hidden></div>
+<template id="boss-row"><div class="boss-row"><div class="boss-name"><b></b><small></small></div><div class="line hp" role="meter" aria-valuemin="0"><i></i></div><div class="line stagger" aria-hidden="true"><i></i></div></div></template>
+<button id="vr-switch" class="hud-btn" aria-label="VR로 전환"><svg><use href="#sym-vr"/></svg>VR 전환</button><button id="pause-btn" class="hud-btn" aria-label="일시정지"><svg><use href="#sym-pause"/></svg></button>
+<aside id="comms" class="glass-access" aria-label="아군 무전" aria-live="polite" aria-atomic="true" hidden><div class="radio-art"><img alt=""></div><div class="radio-copy"><div class="radio-head"><b></b><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><p></p></div></aside>
+<div id="warning" class="glass-access" aria-live="polite"></div>
+<div id="marks"><span id="course" class="blip route course-marker" role="img" hidden><i aria-hidden="true"></i><b></b><small></small></span></div><div id="reticle"><i></i></div><div id="target" hidden><i></i><i></i><i></i><i></i><span></span><small></small><div class="target-acs" role="meter" aria-label="표적 누적 충격" aria-valuemin="0" aria-valuemax="100"><b></b></div></div>
+<div class="condition glass-access"><div class="ap" role="meter" aria-label="기체 내구도 HP" aria-valuemin="0"><small>AP</small><b id="ap"></b><div class="line"><i id="ap-bar"></i></div></div>
+<div class="en" role="meter" aria-label="추진 에너지" aria-valuemin="0"><small>EN</small><span id="en"></span><div class="line"><i id="en-bar"></i></div></div>
+<div class="acs" role="meter" aria-label="내 기체 누적 충격" aria-valuemin="0"><small>ACS</small><div class="line self-impact"><i id="self-impact"></i></div><span id="acs-value"></span></div>
+<div class="aux"><span id="repair"></span><span id="copilot-status"></span></div></div>
+<div id="arsenal" class="glass-access"></div><div class="flight glass-access"><span id="mode"></span><b id="motion"></b><span id="flight-telemetry" aria-label="비행 계기"></span></div>
+<span id="radar" class="glass-access" role="img" aria-label="레이더"></span>
+<div id="tip" class="glass-access"></div><div id="damage-flash"></div></div>
+<div id="touch">
+  <div class="touch-wing port">
+    <div data-stick="move" aria-label="왼쪽 이동 스틱"><i></i></div>
+    <button data-act="w3" aria-label="왼쪽 어깨 무장">좌견</button><button data-act="w1" aria-label="왼손 무장">좌수</button>
+    <button data-act="ab" aria-label="어설트 부스트">AB</button>
+  </div>
+  <div class="touch-wing starboard">
+    <div data-stick="aim" aria-label="오른쪽 조준 스틱"><i></i></div>
+    <button data-act="w2" aria-label="오른쪽 어깨 무장">우견</button><button data-act="w0" aria-label="오른손 무장">우수</button>
+    <button data-act="qb" aria-label="퀵부스트">QB</button><button data-act="fly" aria-label="점프 또는 누르고 비행">상승</button>
+  </div>
+  <div class="touch-flight"><button data-act="lock" aria-label="타깃 어시스트 전환">LOCK</button><button data-act="cycle">표적 ›</button><button data-act="repair">수리</button><button data-act="boost">활주</button></div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<section id="sortie-loading" aria-label="출격 준비" hidden>
+  <img alt="" decoding="async"><div class="load-shade"></div>
+  <div class="load-copy"><b class="load-name"></b><p class="load-line"></p></div>
+  <div class="load-progress"><span>출격 준비</span><output aria-hidden="true">0%</output>
+    <progress aria-label="출격 준비 진행률" max="100" value="0"></progress></div>
+</section>
+<div id="scene-fade" aria-hidden="true"></div>
+<dialog id="panel" aria-labelledby="panel-title"><div class="panel-top"><span id="panel-kicker" class="micro"></span><button class="icon" id="panel-close" aria-label="닫기"><svg><use href="#sym-close"/></svg></button></div><h2 id="panel-title"></h2><div id="panel-body"></div></dialog>
+<noscript>게임을 실행하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<script type="module" src="./src/main.mjs"></script>
+</body></html>

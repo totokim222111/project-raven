@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 6 112 92" width="112" height="92" color="#83e5d8" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-miterlimit="1.5" role="img" aria-label="Project Raven emblem">
+  <!-- Project Raven emblem v2 (2026-11-30, heavier hooked beak). Raven head in profile: flat crown, long wedge beak breaking forward,
+       one throat-hackle step, bottom-left neck chamfer (hangar panel cut). Stroke 10 on a 100 grid = RAVEN stroke at cap height.
+       Single colour via currentColor; glow added by the engine. Outline path has pathLength="1" for draw-on; the eye is a filled diamond. -->
+  <path id="rv-emblem-head" stroke-width="10" pathLength="1" d="M16 76L16 14L46 14L88 30L114 54L66 60L76 70L62 76L62 90L30 90Z"/>
+  <path id="rv-emblem-eye" fill="currentColor" stroke="none" d="M38 28L44 34L38 40L32 34Z"/>
+</svg>

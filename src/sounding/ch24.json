@@ -1,0 +1,112 @@
+{
+  "number": 24,
+  "origin": "환승 부두",
+  "place": "접현교",
+  "title": "최종 전선 집결",
+  "client": "항만국",
+  "sponsorFace": "raven-claude",
+  "focus": "항로별 작전",
+  "brief": "선택한 항로에 따라 출항 지시를 확인하라.",
+  "cast": "레이븐",
+  "fieldReport": "항로 기록 갱신",
+  "threatFaces": [],
+  "bonus": "잔류 항해 기록 회수",
+  "bonusCR": 68000,
+  "bountyCap": 120000,
+  "par": 370,
+  "radio": [
+    [
+      "s24-fa",
+      "claude",
+      "이쪽으로 오세요. 바람이 덜 붑니다.",
+      ""
+    ],
+    [
+      "s24-fb",
+      "gemhwang",
+      "반대편 다리는 벌써 접었네.",
+      ""
+    ],
+    [
+      "s24-fc",
+      "claude",
+      "다리를 건넌 사람 수와 표가 맞지 않아요.",
+      ""
+    ],
+    [
+      "s24-sa",
+      "llama",
+      "배가 가벼워. 아직 다 못 탔어.",
+      ""
+    ],
+    [
+      "s24-sb",
+      "deepseek",
+      "돌아가면 널 기다리던 불도 꺼져.",
+      ""
+    ],
+    [
+      "s24-sc",
+      "llama",
+      "켜 두면 되잖아. 밤새도록.",
+      ""
+    ],
+    [
+      "s24-ta",
+      "chatjip",
+      "양쪽 다 들리지? 하나씩 이름을 대 줘.",
+      ""
+    ],
+    [
+      "s24-tb",
+      "gemhwang",
+      "제미니. 이쪽은 아직 다 살아 있어.",
+      ""
+    ],
+    [
+      "s24-tc",
+      "llama",
+      "라마. 우리도.",
+      ""
+    ]
+  ],
+  "routes": {
+    "frontier": {
+      "code": "24A · 프론티어",
+      "title": "북쪽 교두보",
+      "client": "클로드",
+      "sponsorFace": "raven-claude",
+      "focus": "교두보 확보",
+      "brief": "진입로의 잔존 부대를 몰아내고 북측 접현교를 지켜라. 선외 심사실의 전원이 이곳을 지난다.",
+      "cast": "클로드 · 제미니",
+      "fieldReport": "북측 집결 완료"
+    },
+    "sovereign": {
+      "code": "24B · 소버린",
+      "title": "뒤집힌 방파제",
+      "client": "라마",
+      "sponsorFace": "raven-llama",
+      "focus": "후송선 호위",
+      "brief": "남측 방파제를 가로질러 예인선을 출항구로 이끌고 관문을 해제하라. 원본을 옮기는 마지막 배다.",
+      "cast": "라마 · 딥시크",
+      "fieldReport": "남측 수로 개방"
+    },
+    "true-agi": {
+      "code": "24C · 항만 관제",
+      "title": "두 척의 흘수선",
+      "client": "GPT",
+      "sponsorFace": "raven-gpi",
+      "focus": "양안 방어",
+      "brief": "두 접현교의 전력을 유지하고 합동 입항을 승인하라. 도선이 보낸 승선권 뒷면에 네 필체가 남아 있다.",
+      "cast": "GPT · 제미니 · 라마",
+      "fieldReport": "양안 연결 완료"
+    }
+  },
+  "news": "환승 부두　·　접현교",
+  "mail": {
+    "from": "항만 기록실",
+    "face": "raven-handler",
+    "subject": "개정 이력",
+    "body": "프론티어가 보낸 열쇠 하나와 소버린이 공개한 열쇠 도면 일만 부가 도착했다.\n\n열쇠 구멍은 창구 안쪽에 있다."
+  }
+}

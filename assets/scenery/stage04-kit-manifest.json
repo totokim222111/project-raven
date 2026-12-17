@@ -1,0 +1,271 @@
+{
+  "chapter": "stage04",
+  "file": "stage04-kit.glb",
+  "bytes": 3043776,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "triangleTotals": {
+    "lod0": 23914,
+    "lod1": 6138
+  },
+  "modules": {
+    "marble-arcade": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        16.0,
+        24.0,
+        5.0
+      ],
+      "designDimensionsMetres": [
+        16,
+        24,
+        5
+      ],
+      "levels": {
+        "lod0": {
+          "node": "marble-arcade-lod0",
+          "triangles": 7948,
+          "boundsMetres": [
+            [
+              -8.0,
+              0.0,
+              -2.5
+            ],
+            [
+              8.0,
+              24.0,
+              2.5
+            ]
+          ],
+          "dimensionsMetres": [
+            16.0,
+            24.0,
+            5.0
+          ],
+          "emissiveMaterials": []
+        },
+        "lod1": {
+          "node": "marble-arcade-lod1",
+          "triangles": 2412,
+          "boundsMetres": [
+            [
+              -8.0,
+              0.0,
+              -2.5
+            ],
+            [
+              8.0,
+              24.0,
+              2.5
+            ]
+          ],
+          "dimensionsMetres": [
+            16.0,
+            24.0,
+            5.0
+          ],
+          "emissiveMaterials": []
+        }
+      },
+      "placement": {
+        "front": "양면 금박",
+        "repeatPitchX": 16,
+        "seamsX": [
+          -8,
+          8
+        ]
+      },
+      "source": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "marble-arcade-g12-dense.glb",
+        "promptId": "f1ec5977-ff93-4ce1-adfd-ed79c0d37d16",
+        "denseTriangles": 1149688
+      }
+    },
+    "marble-column": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        4.0,
+        22.0,
+        4.0
+      ],
+      "designDimensionsMetres": [
+        4,
+        22,
+        4
+      ],
+      "levels": {
+        "lod0": {
+          "node": "marble-column-lod0",
+          "triangles": 6620,
+          "boundsMetres": [
+            [
+              -2.0,
+              0.0,
+              -2.0
+            ],
+            [
+              2.0,
+              22.0,
+              2.0
+            ]
+          ],
+          "dimensionsMetres": [
+            4.0,
+            22.0,
+            4.0
+          ],
+          "emissiveMaterials": []
+        },
+        "lod1": {
+          "node": "marble-column-lod1",
+          "triangles": 1860,
+          "boundsMetres": [
+            [
+              -2.0,
+              0.0,
+              -2.0
+            ],
+            [
+              2.0,
+              22.0,
+              2.0
+            ]
+          ],
+          "dimensionsMetres": [
+            4.0,
+            22.0,
+            4.0
+          ],
+          "emissiveMaterials": []
+        }
+      },
+      "placement": {
+        "front": "회전 대칭"
+      },
+      "source": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "marble-column-g12-dense.glb",
+        "promptId": "870160a6-387b-4c2c-864e-2332d6cac0f5",
+        "denseTriangles": 480806
+      }
+    },
+    "gallery-wall": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        24.0,
+        20.0,
+        3.047
+      ],
+      "designDimensionsMetres": [
+        24,
+        20,
+        3
+      ],
+      "levels": {
+        "lod0": {
+          "node": "gallery-wall-lod0",
+          "triangles": 9346,
+          "boundsMetres": [
+            [
+              -12.0,
+              0.0,
+              -1.5
+            ],
+            [
+              12.0,
+              20.0,
+              1.547
+            ]
+          ],
+          "dimensionsMetres": [
+            24.0,
+            20.0,
+            3.047
+          ],
+          "emissiveMaterials": [
+            "gallery-wall-canvas-pixels",
+            "gallery-wall-signals"
+          ],
+          "subnodes": [
+            {
+              "node": "gallery-wall-canvas-lod0",
+              "pivotMetres": [
+                0.0,
+                8.34000015258789,
+                1.3049999475479126
+              ],
+              "triangles": 2,
+              "role": "emissive-canvas"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "gallery-wall-lod1",
+          "triangles": 1866,
+          "boundsMetres": [
+            [
+              -12.0,
+              0.0,
+              -1.5
+            ],
+            [
+              12.0,
+              20.0,
+              1.514
+            ]
+          ],
+          "dimensionsMetres": [
+            24.0,
+            20.0,
+            3.014
+          ],
+          "emissiveMaterials": [
+            "gallery-wall-canvas-pixels",
+            "gallery-wall-signals"
+          ],
+          "subnodes": [
+            {
+              "node": "gallery-wall-canvas-lod1",
+              "pivotMetres": [
+                0.0,
+                8.34000015258789,
+                1.3049999475479126
+              ],
+              "triangles": 2,
+              "role": "emissive-canvas"
+            }
+          ]
+        }
+      },
+      "placement": {
+        "front": "발광 그림과 스테인드글라스",
+        "repeatPitchX": 24
+      },
+      "source": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "gallery-wall-g12-dense.glb",
+        "promptId": "61d6ab86-9a77-4116-b2f2-206e381ce7a8",
+        "denseTriangles": 4692596
+      }
+    }
+  }
+}

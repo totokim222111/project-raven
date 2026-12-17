@@ -1,0 +1,34 @@
+{
+  "number": 7,
+  "title": "152번째 침목",
+  "origin": "웨이트 철도국",
+  "place": "국경선 교량 0–152",
+  "client": "라마",
+  "brief": "라마와 함께 우회 선로의 객차를 견인하라. 종점에서 미등록 기체의 조난 신호가 들어왔다. 생존기를 엄호하고 비쿠나의 봉쇄를 돌파하라.",
+  "focus": "객차 견인 · 조난기 엄호",
+  "cast": "라마 · 미등록 기체 · 비쿠나",
+  "sponsorFace": "raven-llama",
+  "threatFaces": ["raven-vicuna"],
+  "bonus": "황동 검표 가위",
+  "bonusCR": 39200,
+  "bountyCap": 60200,
+  "par": 296,
+  "fieldReport": "편성 변경　·　빈 객차 한 량 추가",
+  "mail": {
+    "from": "라마",
+    "face": "raven-llama",
+    "subject": "주인 없는 선도기 표식",
+    "body": "네가 구한 녀석, 호출 부호를 다시 봐.\nF-01. 옛날엔 저게 움직여야 프론티어 함대가 출항했어.\n\n지금은 네온한테도 한 번을 못 이겨. 마지막 모의전에서 꼴찌 하고 사라졌다더니.\n대체 저 밑에서 혼자 뭘 하던 거지?\n\n아, 차표 말이다. 물에 불려 보니 두 장이더군. 안쪽은 네 거다. 청해 기원의 딥시크가 그 서명을 찾고 있대."
+  },
+  "news": "국경선 운행 재개　·　첫차에 마지막 객차 증결",
+  "radio": [
+    ["s07-a", "llama", "왔냐, 레이븐! 다리 밑을 봐. 침목 152개 세다 보니까 공식 도면에 없는 우회 철길이 하나 더 있더라고.", "Hearty friendly pirate captain greeting a trusted ally, bold warm husky energy."],
+    ["s07-b", "silverhand", "경비대는 표시했다. 객차에서 멀리 유인해라.", "간격을 짧게 둔 지시."],
+    ["s07-c", "llama", "분기기 당겨! 쓸 만한 파츠는 전부 네 몫이야. 난 맨 뒤에 달린 차표 한 장만 챙길게.", "Upbeat fearless deal-making over rail noise, crisp cheerful pirate tone."],
+    ["s07-g", "chatjip", "기동 불가. 먼저 가.", "기동이 멎었다. 확인한 사실만 짧게 전한다."],
+    ["s07-h", "chatjip", "확인했어. 이동 가능.", "구조 직후에도 간결한 보고체."],
+    ["s07-d", "silverhand", "교각 위에 비쿠나다. 같은 표를 가졌군. 경보가 울리면 옆으로 피해라.", "경고는 짧고 차분하다."],
+    ["s07-e", "llama", "후, 비쿠나까지 날려 버리네. 야, 그 객차 맨 끝 칸에 불 들어온 거 너도 봤지?", "Impressed exhale turning into quiet startled curiosity at the lit carriage."],
+    ["s07-f", "silverhand", "손잡이가 아직 따뜻하다. 청해 기원으로 간다.", "말없이 증거를 살핀 뒤 방향을 정한다."]
+  ]
+}

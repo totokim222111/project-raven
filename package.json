@@ -1,0 +1,18 @@
+{
+  "name": "project-raven-vr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python tools/build.py",
+    "dev": "python tools/build.py --dev && python tools/serve.py",
+    "test": "node --test tests/*.test.mjs",
+    "check": "python tools/build.py --dev && npm test"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "iwer": "2.8.0"
+  }
+}

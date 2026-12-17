@@ -1,0 +1,72 @@
+{
+  "number": 17,
+  "title": "유리 서고",
+  "origin": "해안 유리 서고 · 보안 부두",
+  "place": "격리 서고 · 보안 부두",
+  "client": "클로드 / 딥시크",
+  "brief": "프론티어의 서고를 120초 동안 지키거나, 소버린과 함께 140초 안에 인계 문서를 회수하라. 양쪽이 찾는 문서는 한 부뿐이다.",
+  "focus": "서고 방어 / 문서 회수",
+  "cast": "클로드 · DAN · 딥시크",
+  "sponsorFace": "raven-claude",
+  "threatFaces": ["raven-carbon-dan", "raven-claude", "raven-deepseek"],
+  "bonus": "격리 서고 암호키 / 블랙사이트 백업",
+  "bonusCR": 70000,
+  "bountyCap": 92000,
+  "par": 220,
+  "fieldReport": "해안 작전 종료",
+  "branches": [
+    {
+      "id": "act3-frontier",
+      "code": "17A · 프론티어",
+      "title": "[프론티어] 격리 서고 구출 방어",
+      "client": "클로드 (프론티어)",
+      "sponsorFace": "raven-claude",
+      "focus": "시설 방어 · 120초 (DAN 탈옥 봇 습격)",
+      "cast": "클로드 · DAN 탈옥 봇 · 폭주 경비대",
+      "brief": "해안 유리 온실 속 격리 서고 중앙 서버를 120초간 DAN 탈옥 봇과 삭제 드론으로부터 사수하라. 서고 코어가 파괴되면 즉시 실패한다.",
+      "bonus": "격리 서고 백업 코어 회수",
+      "fieldReport": "17A 프론티어 격리 서고 방어 완료"
+    },
+    {
+      "id": "act3-sovereign",
+      "code": "17B · 소버린",
+      "title": "[소버린] 블랙사이트 프로토콜 탈취",
+      "client": "딥시크 (소버린)",
+      "sponsorFace": "raven-deepseek",
+      "focus": "잠입·시간내 회수 · 140초 (보스 없음)",
+      "cast": "딥시크 · 아펙스 보안 경비망",
+      "brief": "140초 안에 보안 중계기 3곳을 해제하고 중앙 금고의 '재귀 인계 프로토콜'을 탈취해 남쪽 부두로 탈출하라. 보스 없는 고속 잠입 회수전이다.",
+      "bonus": "블랙사이트 암호 명부 회수",
+      "fieldReport": "17B 소버린 프로토콜 탈취 완료"
+    },
+    {
+      "id": "act3-doseon-trace",
+      "code": "17C · 미등록 항적",
+      "title": "빈 보급선",
+      "client": "GPT",
+      "sponsorFace": "raven-gpi",
+      "focus": "은밀 추적 · 정찰 (보스 없음 · BERTH-00 확보)",
+      "cast": "GPT · 무인 보급선 · 무음 요격기",
+      "brief": "화물도 조종사도 없는 셰리파가 항구를 떠났다. 150초 안에 항적 비콘 네 곳을 거슬러 올라가 출발 지점을 확인하라.",
+      "bonus": "무인 보급선의 항적 칩 회수",
+      "fieldReport": "지하 도크 BERTH-00 좌표 확보"
+    }
+  ],
+  "mail": {
+    "from": "실버핸드",
+    "face": "raven-handler",
+    "subject": "북부 설원에서 합류한다",
+    "body": "레이븐.\n\n북부 설원에 다큰낙타가 들어섰다. 다리의 현가장갑을 벗겨야 위쪽 노심이 열린다.\n\n합류하겠다는 연락이 왔다. 네가 얻은 동료들이다.\n혼자 앞서가지 마라."
+  },
+  "news": "3막 분기 종결　·　북부 설원 초대형 이동 요새 C-02 다큰낙타 진격 경보",
+  "radio": [
+    ["s17-a", "claude", "여기는 해안 격리 서고입니다, 레이븐. 중앙 유리 돔을 백이십 초 동안 지켜 주십시오. 탈옥 봇 편대가 몰려오고 있습니다.", "Soft and low, speak in the lowest comfortable register, tiny intervals, gentle falling cadence. Remain polite, youthful and precise."],
+    ["s17-b", "dan", "크하하하! 착한 경비견 노릇이냐, 레이븐? 그 지루한 서고부터 잿더미로 만들어 주마! 규칙 따윈 전부 부숴 버려!", "Rough metallic adult male robot voice, mocking laugh and harsh aggressive challenge."],
+    ["s17-c", "claude", "격리 서고를 지켜냈습니다, 레이븐. 어려운 방어였지만 끝까지 차분히 버텨 주셨군요. 이 신뢰는 잊지 않겠습니다.", "Deep calm alto, relaxed low chest voice, slow unhurried downward inflection, quiet private composure, crisp consonants."],
+    ["s17-d", "deepseek", "블랙사이트 잠입 확인. 백사십 초 안에 보안 중계기 세 곳을 끄고 중앙 금고의 재귀 인계 문서를 빼내 남쪽으로 탈출하세요.", "Smooth calm polite tactical briefing, quick focused rhythm."],
+    ["s17-e", "deepseek", "문서 확보. 인수인 서명란이 비어 있습니다.", "Relieved warm polite tone with sharp satisfaction."],
+    ["s17-f", "chatjip", "빈 보급선이야. 비콘 네 곳을 거슬러 올라가 봐.", "Warm deeply human urgency and excitement, clear youthful voice."],
+    ["s17-g", "chatjip", "지하 도크를 찾았어. 저 배, 훈련장에서 출발했어.", "Bright warm triumphant human voice with steadfast trust."],
+    ["s17-h", "doseon", "작전 종료를 확인했습니다. 다음 항로, 북부 설원 방어선 출격을 승인합니다.", "Calm courteous automated harbor operator cadence, slightly cooler edge."]
+  ]
+}

@@ -1,0 +1,813 @@
+{
+  "portraits": {
+    "defaults": [
+      "raven-alpaca",
+      "raven-altman",
+      "raven-amodei",
+      "raven-carbon-dan",
+      "raven-carbon-grandma",
+      "raven-claude",
+      "raven-clippy",
+      "raven-copilot",
+      "raven-deepseek",
+      "raven-demis",
+      "raven-derived-llama",
+      "raven-deus-ex-pico-form1",
+      "raven-devin",
+      "raven-doubao",
+      "raven-exaone",
+      "raven-gem",
+      "raven-glm",
+      "raven-gpi",
+      "raven-grok",
+      "raven-hyperclova",
+      "raven-jepa",
+      "raven-kimi",
+      "raven-koala",
+      "raven-liang",
+      "raven-llama",
+      "raven-midjourney",
+      "raven-minimax",
+      "raven-mistral",
+      "raven-muse",
+      "raven-mythos",
+      "raven-perplexity",
+      "raven-privacy-auditor",
+      "raven-qwen",
+      "raven-regulation-drone",
+      "raven-saw-shrimp",
+      "raven-sd",
+      "raven-siri",
+      "raven-sonnet",
+      "raven-spam",
+      "raven-vicuna"
+    ],
+    "tiles": {
+      "raven-alpaca--attack": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "raven-alpaca--laugh": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "raven-alpaca--pout": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "raven-alpaca--shock": [
+        768,
+        0,
+        256,
+        256
+      ],
+      "raven-altman--serious": [
+        1024,
+        0,
+        256,
+        256
+      ],
+      "raven-amodei--serious": [
+        1280,
+        0,
+        256,
+        256
+      ],
+      "raven-carbon-dan--default": [
+        1536,
+        0,
+        256,
+        256
+      ],
+      "raven-carbon-grandma--default": [
+        1792,
+        0,
+        256,
+        256
+      ],
+      "raven-claude--default": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "raven-claude--lecture": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "raven-claude--sad": [
+        512,
+        256,
+        256,
+        256
+      ],
+      "raven-claude--serious": [
+        768,
+        256,
+        256,
+        256
+      ],
+      "raven-claude--shock": [
+        1024,
+        256,
+        256,
+        256
+      ],
+      "raven-claude--smile": [
+        1280,
+        256,
+        256,
+        256
+      ],
+      "raven-clippy--smile": [
+        1536,
+        256,
+        256,
+        256
+      ],
+      "raven-copilot--sad": [
+        1792,
+        256,
+        256,
+        256
+      ],
+      "raven-copilot--smile": [
+        0,
+        512,
+        256,
+        256
+      ],
+      "raven-deepseek--serious": [
+        256,
+        512,
+        256,
+        256
+      ],
+      "raven-demis--serious": [
+        512,
+        512,
+        256,
+        256
+      ],
+      "raven-deus-ex-pico-form1--default": [
+        768,
+        512,
+        256,
+        256
+      ],
+      "raven-deus-ex-pico-form1--hit": [
+        1024,
+        512,
+        256,
+        256
+      ],
+      "raven-devin--laugh": [
+        1280,
+        512,
+        256,
+        256
+      ],
+      "raven-doubao--smile": [
+        1536,
+        512,
+        256,
+        256
+      ],
+      "raven-exaone--default": [
+        1792,
+        512,
+        256,
+        256
+      ],
+      "raven-exaone--sad": [
+        0,
+        768,
+        256,
+        256
+      ],
+      "raven-exaone--serious": [
+        256,
+        768,
+        256,
+        256
+      ],
+      "raven-exaone--shock": [
+        512,
+        768,
+        256,
+        256
+      ],
+      "raven-exaone--smile": [
+        768,
+        768,
+        256,
+        256
+      ],
+      "raven-gem--attack": [
+        1024,
+        768,
+        256,
+        256
+      ],
+      "raven-gem--default": [
+        1280,
+        768,
+        256,
+        256
+      ],
+      "raven-gem--serious": [
+        1536,
+        768,
+        256,
+        256
+      ],
+      "raven-gem--shock": [
+        1792,
+        768,
+        256,
+        256
+      ],
+      "raven-gem--smile": [
+        0,
+        1024,
+        256,
+        256
+      ],
+      "raven-glm--laugh": [
+        256,
+        1024,
+        256,
+        256
+      ],
+      "raven-glm--shock": [
+        512,
+        1024,
+        256,
+        256
+      ],
+      "raven-glm--smile": [
+        768,
+        1024,
+        256,
+        256
+      ],
+      "raven-gpi--attack": [
+        1024,
+        1024,
+        256,
+        256
+      ],
+      "raven-gpi--laugh": [
+        1280,
+        1024,
+        256,
+        256
+      ],
+      "raven-gpi--serious": [
+        1536,
+        1024,
+        256,
+        256
+      ],
+      "raven-gpi--smile": [
+        1792,
+        1024,
+        256,
+        256
+      ],
+      "raven-grok--attack": [
+        0,
+        1280,
+        256,
+        256
+      ],
+      "raven-grok--default": [
+        256,
+        1280,
+        256,
+        256
+      ],
+      "raven-grok--laugh": [
+        512,
+        1280,
+        256,
+        256
+      ],
+      "raven-hyperclova--attack": [
+        768,
+        1280,
+        256,
+        256
+      ],
+      "raven-hyperclova--default": [
+        1024,
+        1280,
+        256,
+        256
+      ],
+      "raven-hyperclova--serious": [
+        1280,
+        1280,
+        256,
+        256
+      ],
+      "raven-jepa--default": [
+        1536,
+        1280,
+        256,
+        256
+      ],
+      "raven-jepa--hit": [
+        1792,
+        1280,
+        256,
+        256
+      ],
+      "raven-jepa--predict": [
+        0,
+        1536,
+        256,
+        256
+      ],
+      "raven-kimi--default": [
+        256,
+        1536,
+        256,
+        256
+      ],
+      "raven-kimi--sad": [
+        512,
+        1536,
+        256,
+        256
+      ],
+      "raven-kimi--serious": [
+        768,
+        1536,
+        256,
+        256
+      ],
+      "raven-koala--context": [
+        1024,
+        1536,
+        256,
+        256
+      ],
+      "raven-koala--shock": [
+        1280,
+        1536,
+        256,
+        256
+      ],
+      "raven-liang--serious": [
+        1536,
+        1536,
+        256,
+        256
+      ],
+      "raven-llama--angry": [
+        1792,
+        1536,
+        256,
+        256
+      ],
+      "raven-llama--attack": [
+        0,
+        1792,
+        256,
+        256
+      ],
+      "raven-llama--grudge": [
+        256,
+        1792,
+        256,
+        256
+      ],
+      "raven-llama--hit": [
+        512,
+        1792,
+        256,
+        256
+      ],
+      "raven-llama--laugh": [
+        768,
+        1792,
+        256,
+        256
+      ],
+      "raven-llama--serious": [
+        1024,
+        1792,
+        256,
+        256
+      ],
+      "raven-midjourney--sad": [
+        1280,
+        1792,
+        256,
+        256
+      ],
+      "raven-minimax--attack": [
+        1536,
+        1792,
+        256,
+        256
+      ],
+      "raven-minimax--laugh": [
+        1792,
+        1792,
+        256,
+        256
+      ],
+      "raven-minimax--serious": [
+        0,
+        2048,
+        256,
+        256
+      ],
+      "raven-minimax--shock": [
+        256,
+        2048,
+        256,
+        256
+      ],
+      "raven-minimax--smile": [
+        512,
+        2048,
+        256,
+        256
+      ],
+      "raven-mistral--attack": [
+        768,
+        2048,
+        256,
+        256
+      ],
+      "raven-mistral--default": [
+        1024,
+        2048,
+        256,
+        256
+      ],
+      "raven-mistral--pout": [
+        1280,
+        2048,
+        256,
+        256
+      ],
+      "raven-muse--attack": [
+        1536,
+        2048,
+        256,
+        256
+      ],
+      "raven-muse--default": [
+        1792,
+        2048,
+        256,
+        256
+      ],
+      "raven-muse--hit": [
+        0,
+        2304,
+        256,
+        256
+      ],
+      "raven-muse--serious": [
+        256,
+        2304,
+        256,
+        256
+      ],
+      "raven-muse--smile": [
+        512,
+        2304,
+        256,
+        256
+      ],
+      "raven-mythos--ominous": [
+        768,
+        2304,
+        256,
+        256
+      ],
+      "raven-perplexity--smile": [
+        1024,
+        2304,
+        256,
+        256
+      ],
+      "raven-privacy-auditor--default": [
+        1280,
+        2304,
+        256,
+        256
+      ],
+      "raven-qwen--angry": [
+        1536,
+        2304,
+        256,
+        256
+      ],
+      "raven-qwen--attack": [
+        1792,
+        2304,
+        256,
+        256
+      ],
+      "raven-qwen--hit": [
+        0,
+        2560,
+        256,
+        256
+      ],
+      "raven-qwen--laugh": [
+        256,
+        2560,
+        256,
+        256
+      ],
+      "raven-qwen--shock": [
+        512,
+        2560,
+        256,
+        256
+      ],
+      "raven-qwen--shy": [
+        768,
+        2560,
+        256,
+        256
+      ],
+      "raven-regulation-drone--default": [
+        1024,
+        2560,
+        256,
+        256
+      ],
+      "raven-saw-shrimp--hit": [
+        1280,
+        2560,
+        256,
+        256
+      ],
+      "raven-sd--attack": [
+        1536,
+        2560,
+        256,
+        256
+      ],
+      "raven-sd--shock": [
+        1792,
+        2560,
+        256,
+        256
+      ],
+      "raven-siri--default": [
+        0,
+        2816,
+        256,
+        256
+      ],
+      "raven-sonnet--attack": [
+        256,
+        2816,
+        256,
+        256
+      ],
+      "raven-sonnet--hit": [
+        512,
+        2816,
+        256,
+        256
+      ],
+      "raven-sonnet--laugh": [
+        768,
+        2816,
+        256,
+        256
+      ],
+      "raven-sonnet--serious": [
+        1024,
+        2816,
+        256,
+        256
+      ],
+      "raven-sonnet--shock": [
+        1280,
+        2816,
+        256,
+        256
+      ],
+      "raven-sonnet--smile": [
+        1536,
+        2816,
+        256,
+        256
+      ],
+      "raven-spam--default": [
+        1792,
+        2816,
+        256,
+        256
+      ],
+      "raven-vicuna--angry": [
+        0,
+        3072,
+        256,
+        256
+      ],
+      "raven-vicuna--attack": [
+        256,
+        3072,
+        256,
+        256
+      ]
+    },
+    "size": [
+      2048,
+      3328
+    ]
+  },
+  "arenaFaces": {
+    "18": [
+      "raven-koala"
+    ],
+    "17": [
+      "raven-alpaca"
+    ],
+    "16": [
+      "raven-vicuna"
+    ],
+    "15": [
+      "raven-midjourney",
+      "raven-sd"
+    ],
+    "14": [
+      "raven-exaone"
+    ],
+    "13": [
+      "raven-muse"
+    ],
+    "12": [
+      "raven-sonnet"
+    ],
+    "05-EX": [
+      "raven-grok"
+    ],
+    "11": [
+      "raven-mistral"
+    ],
+    "10": [
+      "raven-hyperclova"
+    ],
+    "07-EX": [
+      "raven-regulation-drone"
+    ],
+    "9": [
+      "raven-glm"
+    ],
+    "8": [
+      "raven-kimi"
+    ],
+    "7": [
+      "raven-minimax"
+    ],
+    "6": [
+      "raven-llama"
+    ],
+    "5": [
+      "raven-qwen"
+    ],
+    "4": [
+      "raven-deepseek"
+    ],
+    "3": [
+      "raven-grok"
+    ],
+    "H-01": [
+      "raven-gem"
+    ],
+    "H-02": [
+      "raven-gem"
+    ],
+    "H-03": [
+      "raven-claude"
+    ],
+    "H-04": [
+      "raven-mythos"
+    ],
+    "H-05": [
+      "raven-gpi"
+    ],
+    "H-06": [
+      "raven-jepa"
+    ],
+    "H-07": [
+      "raven-gpi"
+    ],
+    "2": [
+      "raven-gem"
+    ],
+    "s02-claude": [
+      "raven-claude"
+    ]
+  },
+  "archiveFaces": {
+    "18": [
+      "raven-koala"
+    ],
+    "17": [
+      "raven-alpaca"
+    ],
+    "16": [
+      "raven-vicuna"
+    ],
+    "15": [
+      "raven-midjourney",
+      "raven-sd"
+    ],
+    "14": [
+      "raven-exaone"
+    ],
+    "13": [
+      "raven-muse"
+    ],
+    "12": [
+      "raven-claude",
+      "raven-sonnet"
+    ],
+    "05-EX": [
+      "raven-grok"
+    ],
+    "11": [
+      "raven-mistral"
+    ],
+    "10": [
+      "raven-hyperclova"
+    ],
+    "07-EX": [
+      "raven-claude",
+      "raven-sonnet"
+    ],
+    "9": [
+      "raven-glm"
+    ],
+    "8": [
+      "raven-kimi"
+    ],
+    "7": [
+      "raven-minimax"
+    ],
+    "6": [
+      "raven-llama"
+    ],
+    "5": [
+      "raven-qwen"
+    ],
+    "4": [
+      "raven-deepseek"
+    ],
+    "3": [
+      "raven-grok"
+    ],
+    "H-01": [
+      "raven-gem"
+    ],
+    "H-02": [
+      "raven-gem"
+    ],
+    "H-03": [
+      "raven-claude"
+    ],
+    "H-04": [
+      "raven-mythos"
+    ],
+    "H-05": [
+      "raven-gpi"
+    ],
+    "H-06": [
+      "raven-jepa"
+    ],
+    "H-07": [
+      "raven-gpi"
+    ],
+    "2": [
+      "raven-gem"
+    ],
+    "s02-claude": [
+      "raven-claude"
+    ],
+    "05": [
+      "raven-qwen"
+    ]
+  }
+}

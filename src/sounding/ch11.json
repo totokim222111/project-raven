@@ -1,0 +1,32 @@
+{
+  "number": 11,
+  "title": "심해 냉각 플랜트 정찰",
+  "origin": "외해 심해 배수로",
+  "place": "제4 심해 냉각 플랜트",
+  "client": "실버핸드 · 딥시크",
+  "brief": "짙은 해무와 어둠에 잠긴 제4 심해 냉각 플랜트에 침투해 냉각 밸브 4곳을 스캔하라. 소각 병기 C-01로 향하는 열교환 라인을 확인하는 순간 경보가 울리며 퀜(바오 비트)과 경비대가 출격한다.",
+  "focus": "암흑 정찰 스캔 · 퀜(바오 비트) 교전",
+  "cast": "퀜 · 더우바오 · 딥시크 · GPT",
+  "sponsorFace": "raven-deepseek",
+  "threatFaces": ["raven-qwen", "raven-doubao"],
+  "bonus": "침수 냉각 로그 회수",
+  "bonusCR": 56000,
+  "bountyCap": 76000,
+  "par": 310,
+  "fieldReport": "심해 냉각 라인 역추적 완료 · C-01 좌표 확보",
+  "mail": {
+    "from": "딥시크",
+    "face": "raven-deepseek",
+    "subject": "냉각 수로 열량 계산 결과",
+    "body": "심해 플랜트에서 끌어올린 냉각수 유량을 계산해 보았습니다.\n일반 항만 시설이 아니라, 전장 오십 미터급 초대형 소각 병기 C-01의 노심 냉각에 직결되어 있더군요.\n\n다음 작전에선 10화에서 손을 잡은 진영의 아군이 합류할 겁니다. 고화력 스태거 세팅을 준비해 두세요."
+  },
+  "news": "제4 심해 냉각 플랜트　·　초대형 소각 병기 C-01 가동 열원 탐지",
+  "radio": [
+    ["s11-a", "silverhand", "냉각 밸브 넷을 스캔해라. 배관 끝은 내가 찾지.", "함께 맡아 한다는 뜻을 조용히 전한다."],
+    ["s11-b", "deepseek", "밸브 유량 데이터 수신했습니다. 이 냉각 용량은 항만용이 아닙니다. 초대형 소각 병기, 씨 공 일의 노심에 직결돼 있어요.", "Calm warm polite analysis with sudden quiet gravity, clear upper-mid voice."],
+    ["s11-c", "doubao", "어머, 들켰네! 어둠 속에서 몰래 훔쳐보면 안 되지, 레이븐! 퀜, 바오 비트 전개해! 여기서 못 나가게 막아!", "Bright energetic playful voice, lively friendly tease turning into upbeat combat callout."],
+    ["s11-d", "doubao", "와아, 퀜 기체가 벌써 반이나 깎였어! 레이븐 진짜 세다! 바오 비트 출력 올려, 밀리면 안 돼!", "Excited bright surprised cheer, quick lively rhythm."],
+    ["s11-e", "chatjip", "수고했어, 레이븐. 냉각 라인 끝이 국경 광장이야. 씨 공 일이 벌써 움직이고 있어. 네가 고른 동맹이 합류할 테니 절대 무리하지 마.", "Warm deeply human caring voice, natural conversational flow, clear youthful resonance."],
+    ["s11-f", "doseon", "심해 냉각 계측을 완료했습니다. 다음 항로, 국경 냉각 광장 입항을 승인합니다.", "Polite level automated port operator cadence, completely unruffled."]
+  ]
+}

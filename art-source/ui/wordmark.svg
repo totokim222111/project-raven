@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -9 434 164" width="434" height="164" color="#83e5d8" fill="none" stroke="currentColor" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.5" role="img" aria-label="PROJECT RAVEN">
+  <!-- Project Raven wordmark v1 (2026-11-30). Centerline strokes only: no text, no fill, no filter.
+       Grid: RAVEN cap 100 / stroke 10, PROJECT cap 30 / stroke 4.4, rule 2.5. Corners: top-right and bottom-left chamfers (hangar panel cut).
+       Floating bars (R knee, A crossbar, E bar) stop one stroke short of the stem and share one line at 56% cap height.
+       Colour = currentColor (root color is the default cyan). Glow is added by the engine.
+       Draw-on: every path has pathLength="1" -> stroke-dasharray:1; stroke-dashoffset:1 -> 0. Document order = draw order. -->
+  <g id="rv-project">
+    <path data-glyph="P" stroke-width="4.4" pathLength="1" d="M2.2 27.8L2.2 2.2L12.8 2.2L18.8 8.2L18.8 16.5L8.36 16.5"/>
+    <path data-glyph="R" stroke-width="4.4" pathLength="1" d="M32.7 27.8L32.7 2.2L44.3 2.2L50.3 8.2L50.3 16.5L41.36 16.5L50.3 27.8"/>
+    <path data-glyph="O" stroke-width="4.4" pathLength="1" d="M64.2 2.2L76.8 2.2L82.8 8.2L82.8 27.8L70.2 27.8L64.2 21.8Z"/>
+    <path data-glyph="J" stroke-width="4.4" pathLength="1" d="M110.3 2.2L110.3 27.8L101.7 27.8L95.7 21.8L95.7 17"/>
+    <path data-glyph="E" stroke-width="4.4" pathLength="1" d="M138.8 2.2L124.2 2.2L124.2 21.8L130.2 27.8L138.8 27.8M130.36 15L136.8 15"/>
+    <path data-glyph="C" stroke-width="4.4" pathLength="1" d="M169.3 2.2L152.7 2.2L152.7 21.8L158.7 27.8L169.3 27.8"/>
+    <path data-glyph="T" stroke-width="4.4" pathLength="1" d="M182.2 2.2L198.8 2.2M190.5 2.2L190.5 27.8"/>
+    <path data-glyph="rule" stroke-width="2.5" pathLength="1" d="M215 15L409 15L416 22"/>
+  </g>
+  <g id="rv-raven">
+    <path data-glyph="R" stroke-width="10" pathLength="1" d="M5 141L5 51L50 51L67 68L67 102L28 102L67 141"/>
+    <path data-glyph="A" stroke-width="10" pathLength="1" d="M84 141L113 51L129 51L158 141M111.87 102L130.13 102"/>
+    <path data-glyph="V" stroke-width="10" pathLength="1" d="M178 51L207 141L223 141L252 51"/>
+    <path data-glyph="E" stroke-width="10" pathLength="1" d="M321 51L271 51L271 124L288 141L321 141M286 102L315 102"/>
+    <path data-glyph="N" stroke-width="10" pathLength="1" d="M345 141L345 51L358 51L398 141L411 141L411 51"/>
+  </g>
+</svg>

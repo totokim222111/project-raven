@@ -1,0 +1,337 @@
+{
+  "chapter": "stage02",
+  "file": "stage02-hd.glb",
+  "bytes": 6749808,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "루트는 바닥 기준의 로컬 원점. 하위 가동 노드의 피벗은 각 LOD에 기록."
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "maxSize": 1024,
+    "lodAtlas": "LOD0와 LOD1은 구조물별 동일 아틀라스 사용"
+  },
+  "triangleTotals": {
+    "lod0": 53335,
+    "lod1": 16590
+  },
+  "loaderAdditions": [
+    "native/scenery.mjs에서 __near/__far 대신 -lod0/-lod1을 파싱하고 이름으로 LOD 쌍을 찾는다.",
+    "재질이 여러 개인 노드는 GLTFLoader에서 그룹이 될 수 있으므로 이름을 가진 최상위 노드로 선택한다.",
+    "subnodes에 열거된 캔버스·고리는 해당 LOD의 루트에 딸린다. 복제할 때 자식 계층과 로컬 피벗을 유지한다.",
+    "로드 직후 두 LOD를 숨긴 뒤 인스턴스별 거리로 하나만 켠다. 기존 320/345m 히스테리시스와 1250m 가시 한계를 시작값으로 쓸 수 있다. 반복 배치 구역의 전환 거리는 실제 삼각형 예산에 맞춰 조정한다.",
+    "랜드마크는 GLTFLoader가 만든 PBR 재질을 유지한다. 현재 COLOR_0 전용 공용 셰이더로 재질을 덮어쓰면 UV 색상과 발광이 사라진다. 기존 월드 안개가 필요하면 PBR에 안개를 연결한다.",
+    "정점은 월드 위치가 없는 로컬 좌표다. 기존 배치 피벗을 빼지 말고 인스턴스에 위치와 회전을 적용한다.",
+    "스카이라인과 기존 보조 구조물은 별도 유지한다. 한 구조물의 두 LOD를 같은 스테이지 GLB에서 불러온다."
+  ],
+  "landmarks": {
+    "sodium-gantry": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        98.042,
+        59.548,
+        30.042
+      ],
+      "levels": {
+        "lod0": {
+          "node": "A__sodium-gantry-lod0",
+          "triangles": 13654,
+          "boundsMetres": [
+            [
+              -49.0589,
+              -0.0278,
+              -15.0591
+            ],
+            [
+              48.9833,
+              59.52,
+              14.9832
+            ]
+          ],
+          "dimensionsMetres": [
+            98.042,
+            59.548,
+            30.042
+          ],
+          "emissiveMaterials": [
+            "gantry-cyan-panel",
+            "gantry-sodium-panels",
+            "sodium-gantry-paint-and-signals"
+          ]
+        },
+        "lod1": {
+          "node": "A__sodium-gantry-lod1",
+          "triangles": 4909,
+          "boundsMetres": [
+            [
+              -48.7766,
+              0.0275,
+              -14.8354
+            ],
+            [
+              48.8038,
+              59.52,
+              14.6736
+            ]
+          ],
+          "dimensionsMetres": [
+            97.58,
+            59.493,
+            29.509
+          ],
+          "emissiveMaterials": [
+            "gantry-cyan-panel",
+            "gantry-sodium-panels",
+            "sodium-gantry-paint-and-signals"
+          ]
+        }
+      },
+      "concept": "sodium-gantry.png",
+      "placement": "Zone A. 기존 좌표 [0,0,1800]을 배치 기준점으로 쓰고 +Z에서 트러스와 훅이 보이게 한다. 원거리의 다른 크레인은 동일 모델을 복제할 수 있다.",
+      "source": {
+        "dense": "sodium-gantry-dense.glb",
+        "promptId": "97b602d9-d9b9-498d-9a5a-6c52f8ea63fa",
+        "denseTriangles": 1602152,
+        "bakeTriangles": 1109738,
+        "keptTriangles": 531600,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "weight-server-vault": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        26.767,
+        39.158,
+        20.013
+      ],
+      "levels": {
+        "lod0": {
+          "node": "B__weight-server-vault-lod0",
+          "triangles": 11206,
+          "boundsMetres": [
+            [
+              -13.3835,
+              0.0786,
+              -9.9623
+            ],
+            [
+              13.3835,
+              39.2366,
+              10.051
+            ]
+          ],
+          "dimensionsMetres": [
+            26.767,
+            39.158,
+            20.013
+          ],
+          "emissiveMaterials": [
+            "vault-amber-marker",
+            "vault-louver-emissive",
+            "weight-server-vault-paint-and-signals"
+          ]
+        },
+        "lod1": {
+          "node": "B__weight-server-vault-lod1",
+          "triangles": 3630,
+          "boundsMetres": [
+            [
+              -13.3835,
+              0.103,
+              -9.452
+            ],
+            [
+              13.3835,
+              38.7431,
+              9.6501
+            ]
+          ],
+          "dimensionsMetres": [
+            26.767,
+            38.64,
+            19.102
+          ],
+          "emissiveMaterials": [
+            "vault-amber-marker",
+            "vault-louver-emissive",
+            "weight-server-vault-paint-and-signals"
+          ]
+        }
+      },
+      "concept": "weight-server-vault.png",
+      "placement": "Zone B. 서버 슬롯 네 곳에 인스턴스로 배치한다. 플레이어 접근 방향을 +Z 면으로 돌린다.",
+      "source": {
+        "dense": "weight-server-vault-dense.glb",
+        "promptId": "dfbddc45-8c63-4ea0-b1eb-2a31d6d929fd",
+        "denseTriangles": 4585400,
+        "bakeTriangles": 1210507,
+        "keptTriangles": 1210507,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "workshop-slip": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        62.0,
+        29.235,
+        37.25
+      ],
+      "levels": {
+        "lod0": {
+          "node": "C__workshop-slip-lod0",
+          "triangles": 14844,
+          "boundsMetres": [
+            [
+              -31.0,
+              0.0,
+              -18.5
+            ],
+            [
+              31.0,
+              29.235,
+              18.75
+            ]
+          ],
+          "dimensionsMetres": [
+            62.0,
+            29.235,
+            37.25
+          ],
+          "emissiveMaterials": [
+            "workshop-slip-signals"
+          ]
+        },
+        "lod1": {
+          "node": "C__workshop-slip-lod1",
+          "triangles": 3608,
+          "boundsMetres": [
+            [
+              -31.0,
+              0.0,
+              -18.5
+            ],
+            [
+              31.0,
+              29.235,
+              18.75
+            ]
+          ],
+          "dimensionsMetres": [
+            62.0,
+            29.235,
+            37.25
+          ],
+          "emissiveMaterials": [
+            "workshop-slip-signals"
+          ]
+        }
+      },
+      "concept": "workshop-slip.png",
+      "placement": "Zone C. 정비 입구 +Z 방향을 샛길로 향하게 한다. 선택 보급 구역의 높이 15m에 바닥 피벗을 맞춘다.",
+      "source": {
+        "dense": "workshop-slip-dense.glb",
+        "promptId": "21083a7a-ed89-4890-b143-79b74e66ad35",
+        "denseTriangles": 3272402,
+        "keptTriangles": 3121417,
+        "blenderVersion": "4.4.0"
+      },
+      "retouch2": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "workshop-slip-g12-dense.glb",
+        "promptId": "9ad9d3f7-ccb7-40a9-91f0-566992b8fdce",
+        "denseTriangles": 8824398
+      }
+    },
+    "broken-freighter": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        159.373,
+        24.764,
+        32.1
+      ],
+      "levels": {
+        "lod0": {
+          "node": "D__pirate-flagship-lod0",
+          "triangles": 13631,
+          "boundsMetres": [
+            [
+              -79.9134,
+              0.1557,
+              -15.5999
+            ],
+            [
+              79.4594,
+              24.92,
+              16.5001
+            ]
+          ],
+          "dimensionsMetres": [
+            159.373,
+            24.764,
+            32.1
+          ],
+          "emissiveMaterials": [
+            "freighter-amber-signal",
+            "freighter-bridge-glass",
+            "freighter-cyan-port"
+          ]
+        },
+        "lod1": {
+          "node": "D__pirate-flagship-lod1",
+          "triangles": 4443,
+          "boundsMetres": [
+            [
+              -79.6426,
+              0.3434,
+              -16.0633
+            ],
+            [
+              79.4594,
+              24.92,
+              16.0677
+            ]
+          ],
+          "dimensionsMetres": [
+            159.102,
+            24.577,
+            32.131
+          ],
+          "emissiveMaterials": [
+            "freighter-amber-signal",
+            "freighter-bridge-glass",
+            "freighter-cyan-port"
+          ]
+        }
+      },
+      "concept": "broken-freighter-v2.png",
+      "placement": "Zone D. 긴 축 X를 드라이독 벽에 평행하게 놓고 파단과 선체 패널이 보이는 면을 경기장으로 향하게 한다. 바닥 피벗을 침수선에 맞춘다.",
+      "source": {
+        "dense": "broken-freighter-dense.glb",
+        "promptId": "b1f10725-1878-4188-98da-a96e2a9205f2",
+        "denseTriangles": 751326,
+        "keptTriangles": 635632,
+        "blenderVersion": "4.4.0"
+      }
+    }
+  }
+}

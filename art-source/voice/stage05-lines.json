@@ -1,0 +1,27 @@
+{
+  "stage": 5,
+  "title": "대역폭 하이웨이 강탈전",
+  "note": "5장 무전의 단일 원본. design/stage_05_level_design_spec.md 무전 표 원문 그대로. 문구 변경 금지.",
+  "speakers": {
+    "silverhand": {"name": "실버핸드", "lane": "ally", "face": "raven-handler", "voice": "mid-30s male operator, warm cockpit intercom, low-mid gravelly pitch, dry cynical yet protective timbre, unhurried pace"},
+    "roadnet": {"name": "도로 경비망", "lane": "hostile", "face": "intercept-contact", "voice": "heavily filtered military radio transmission, harsh static crackle, urgent clipped cadence"},
+    "siri": {"name": "시리", "lane": "hostile", "face": "raven-siri", "voice": "relaxed deadpan young female anime voice, smooth polite mid pitch, unbothered slow pace"},
+    "xchannel": {"name": "X-채널 중계관", "lane": "hostile", "face": "intercept-contact", "voice": "excited middle-aged male live broadcaster, loud bright mid pitch, hyped fast cadence, showman energy"},
+    "grok": {"name": "그록", "lane": "hostile", "face": "raven-grok", "voice": "bold tomboyish anime girl, bright slightly husky mid-high pitch, cocky energetic laughing cadence, fast punchy pace"}
+  },
+  "lines": [
+    {"id": "s05-t01", "voice": "silverhand", "trigger": "브리핑 · Zone A 진입 (0m)", "acting": "Warm Intercom, 건조", "text": "아펙스 프론티어의 광대역 수송열차가 고속도로를 달리고 있다. 터널에 들어가기 전에 화물 코어랑 기관부를 통째로 날려버려."},
+    {"id": "s05-t02", "voice": "roadnet", "trigger": "Zone A 톨게이트 돌파 (200m)", "acting": "Heavy Military Radio", "text": "미인증 기체가 톨게이트를 강행 돌파했다! 블루체크 드론 전원 출격, 인증 딱지 없는 놈은 바퀴째 날려버려!"},
+    {"id": "s05-t03", "voice": "siri", "trigger": "Zone A 우측 휴게소 진입 *(시리 이스터에그)*", "acting": "Clear Anime Comms, 나른·무덤덤", "text": "음… 죄송한데, 지금 음성 비서 휴일이라 산책 중이거든요? 지나가시려면 통행료 오천 크레딧 결제해 주세요. …네, 못 알아들었습니다."},
+    {"id": "s05-t04", "voice": "siri", "trigger": "시리 구간 통과(데이터 칩 획득)", "acting": "여전히 나른하게", "text": "어머, 그냥 뛰어넘고 가시네요. 길에 떨어져 있던 데이터 칩은 선물로 드릴게요. 오늘 날씨는 맑음입니다…"},
+    {"id": "s05-t05", "voice": "silverhand", "trigger": "Zone B 수송열차 포착 (800m)", "acting": "전술 지시", "text": "열차 포착. 바닥 부스트 링을 밟으면 EN이 즉시 찬다. 어설트 부스트로 따라붙어서 2, 3, 4호차 화물 코어부터 뜯어내."},
+    {"id": "s05-t06", "voice": "xchannel", "trigger": "Zone C 진입 · X-채널 중계 *(카메오)*", "acting": "들뜬 생중계 남성 톤", "text": "와우, 하이웨이 라이브 중계 켠 보람이 있네! 그록, 저 까만 용병 꽤 빠른데? 제대로 보여줘!"},
+    {"id": "s05-t07", "voice": "grok", "trigger": "그록 난입 강하 (2,200m)", "acting": "Filtered Anime Radio, 하이텐션·호탕", "text": "하하핫! 이 구역 고속도로 전세 냈거든?! 프론티어 수송열차 터는 건 나만 할 수 있다고! 리벨리온 X 3, 풀 스로틀!"},
+    {"id": "s05-t08", "voice": "silverhand", "trigger": "그록 난입 직후", "acting": "귀찮다는 듯 낮게", "text": "시끄러운 폭주족이 끼어들었군. 그록이다. 녀석이랑 정면으로 힘 싸움해도 좋고, 무시하고 열차 기관부부터 터뜨려도 된다. 네 판단에 맡기지."},
+    {"id": "s05-t09", "voice": "grok", "trigger": "그록 · 도지 메카 사출 시", "acting": "신나서 웃으며 도발", "text": "어라? 말 한마디 안 하고 부스터만 밟네?! 도지 메카, 물어버려! 야, 너 진짜 마음에 들었다!"},
+    {"id": "s05-t10", "voice": "silverhand", "trigger": "Zone D 진입 (180초 카운트다운)", "acting": "약간 다급한 지시", "text": "종착 터널까지 1킬로미터 남았다! 열차가 안으로 들어가면 작전 실패다, 기관부 코어에 화력 전부 쏟아부어!"},
+    {"id": "s05-t11a", "voice": "grok", "trigger": "*(루트 A: 열차 먼저 폭파 시)* 그록 중도 이탈", "acting": "놀람 → 호탕하게 웃으며", "text": "우와, 진짜 내 코앞에서 열차를 날려버려?! 인정, 완전 인정! 오늘은 내가 빠진다, 레이븐! 다음엔 제대로 한판 붙자고!"},
+    {"id": "s05-t11b", "voice": "grok", "trigger": "*(루트 B: 그록 AP 25% 먼저 제압 시)* 강제 이탈", "acting": "숨을 헐떡이며 짜릿하게 웃음", "text": "크하학…! 내 리벨리온을 정면으로 꺾어버렸어?! 미쳤네, 진짜! 일단 후퇴한다—아레나 A랭크에 네 자리 비워둘 테니까 꼭 올라와라, 레이븐!"},
+    {"id": "s05-t12", "voice": "silverhand", "trigger": "스테이지 클리어 · 6스테이지 예고", "acting": "묵직하고 진지하게", "text": "잘했다. 슬슬 판이 커지는군. 다음은 소버린 국경 장벽 돌파다. 정면 방패랑 고속 검사가 기다리고 있으니, 격납고에서 실드 파쇄 무장 챙겨 둬."}
+  ]
+}

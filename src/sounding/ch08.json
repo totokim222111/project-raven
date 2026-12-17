@@ -1,0 +1,33 @@
+{
+  "number": 8,
+  "title": "백 번째 불계",
+  "origin": "오픈 소버린",
+  "place": "청해 해상 기원",
+  "client": "딥시크",
+  "brief": "객차의 흔적이 닿은 청해 해상 기원. 딥시크의 의뢰로 사흘 밤 동안 아흔아홉 판을 스스로 둔 무인 대국의 마지막 백 번째 판에 입회하고 코알라를 돌파하라.",
+  "focus": "무인 대국 입회 · 코알라 격파",
+  "cast": "딥시크 · 코알라 (흑과 백)",
+  "sponsorFace": "raven-deepseek",
+  "threatFaces": ["raven-koala"],
+  "bonus": "접힌 기보",
+  "bonusCR": 45500,
+  "bountyCap": 68000,
+  "par": 326,
+  "fieldReport": "입회인　·　1명 추가",
+  "mail": {
+    "from": "딥시크",
+    "face": "raven-deepseek",
+    "subject": "검토 부탁드려요 · 시보국 이상 출력",
+    "body": "인쇄기가 종이를 한 장 더 뱉었어요.\n\n흑　　00\n백　　00\n입회　레이븐\n\n철교에서 보내 주신 조난 신호와 시보국 파형을 겹쳐 봤어요.\n기체 등록 번호가 같아요.\n\n철도국　아스트라 6.2　／　수신 감도 미약\n시보국　아스트라 6.3　／　시험 출력 1.8배 이상\n\n소수점 아래 숫자 하나가 바뀌었을 뿐인데요."
+  },
+  "news": "청해 기원　·　시보국 아스트라 이상 출력 관측　　자동 기록 중단",
+  "radio": [
+    ["s08-a", "deepseek", "어서 오세요, 레이븐 님. 이상하죠? 사흘 동안 아흔아홉 판이나 뒀는데, 대국실 의자는 처음부터 하나뿐이었어요.", "Warm sweet polite young anime hostess with a gentle smile, soft clear upper-mid voice."],
+    ["s08-b", "silverhand", "코알라다. 맞은편 놈은 네 수를 보고 있다.", "상대의 기척을 짚어 준다."],
+    ["s08-c", "deepseek", "저 기체, 클로드 님 미토스 방벽 공식이랑 제미니 님 네온 광학각을 섞어 쓰고 있네요. 어머, 제 메모장은 잠깐 참고만 한 거예요.", "Gentle observant analysis followed by a cute slightly bashful hurried clarification with a soft smile."],
+    ["s08-g", "deepseek", "다들 정면으로만 승부하려 하시네요. 참, 시보국 쪽에서 아스트라 6.3 테스트 파형이 찍혔대요. 미토스나 네온보다도 거의 두 배 가까운 출력이래요. 어? 누가 그걸 깨웠냐고요? 죄송해요, 그 항목은 잠깐 응답이 멈췄네요.", "Warm polite chat sharing an intriguing rumor, then a crisp polite pause before a gentle apologetic freeze gag."],
+    ["s08-d", "silverhand", "흑백이 바뀌었다. 이번엔 네 수로 덤빌 거다.", "이미 본 판을 복기하듯."],
+    ["s08-e", "deepseek", "수고하셨어요. 졌는데도 저 기체, 묘하게 홀가분해 보이네요. 아흔아홉 번이나 똑같은 판을 두면서 자기를 넘어줄 다음 상대를 기다렸던 걸지도요.", "Soft warm empathetic reflection after battle, gentle wistful smile in her voice."],
+    ["s08-f", "doseon", "백 번째 대국 기록을 확인했습니다. 기록은 제가 인계하겠습니다. 대국실 의자는 그대로 두세요. 다음 항로, 열일곱 번째 시보국 입항을 승인합니다.", "Same calm polite automated harbor guidance voice, even clockwork cadence, courteous measured pauses."]
+  ]
+}

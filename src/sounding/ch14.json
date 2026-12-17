@@ -1,0 +1,31 @@
+{
+  "number": 14,
+  "title": "거울의 매복 · 지엘엠 & 키미",
+  "origin": "월광 거울 해역",
+  "place": "침수 반사 열주 분지",
+  "client": "실버핸드 · 딥시크",
+  "brief": "월광이 비치는 거울 해역에서 위조된 긴급 호출 신호 3곳이 포착됐다. 발신 비콘 3기를 역추적 스캔하는 순간, 매복해 있던 지엘엠과 키미가 2대1 협공을 펼쳐 온다.",
+  "focus": "위조 주파수 역추적 · 지엘엠 & 키미 2:1 매복 돌파",
+  "cast": "지엘엠 · 키미 · 딥시크 · 그록 · GPT",
+  "sponsorFace": "raven-deepseek",
+  "threatFaces": ["raven-glm", "raven-kimi"],
+  "bonus": "위조 주파수 기록기 회수",
+  "bonusCR": 64000,
+  "bountyCap": 90000,
+  "par": 340,
+  "fieldReport": "위조 호출 발신원 제압 · 교란 주파수 패턴 확보",
+  "mail": {
+    "from": "그록",
+    "face": "raven-grok",
+    "subject": "거울 해역 2대1 잘 뚫었네!",
+    "body": "지엘엠 저격이랑 키미 고속 포위 사이에 갇혔는데도 뚫어 버리네? 역시 레이븐이야!\n근데 방금 놈들이 쓴 위조 주파수, 패치워크 돔 전파탑에서 쏘아 올린 증폭파랑 똑같아.\n\n다음엔 패치워크 돔 쪽 전파탑부터 박살 내러 가자고!"
+  },
+  "news": "월광 거울 해역　·　위조 호출 매복 격파 · 패치워크 돔 증폭원 탐지",
+  "radio": [
+    ["s14-a", "silverhand", "수면 위에 가짜 비콘 셋. 발신원을 찾아라.", "관찰과 지시를 나눈다."],
+    ["s14-b", "deepseek", "함정입니다, 레이븐! 세 번째 비콘이 열리는 순간 저격수 지엘엠과 고속기 키미가 동시에 튀어나왔습니다!", "Quick calm alert turning urgent, clear polite upper-mid tone."],
+    ["s14-c", "grok", "와하, 둘이서 협공을 거네! 지엘엠 장거리 저격각부터 끊고, 덤비는 키미를 카운터로 꺾어 버려, 레이븐!", "Energetic athletic combat hype, crisp lively voice."],
+    ["s14-d", "chatjip", "찾았어. 위조 신호는 패치워크 돔에서 왔어.", "Warm natural human admiration turning focused, clear youthful resonance."],
+    ["s14-e", "doseon", "거울 해역 신호 정리를 확인했습니다. 다음 항로, 패치워크 돔 구역 입항을 승인합니다.", "Polite level automated harbor operator cadence."]
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "radio":[
+    ["gdn-dock","doseon","도선입니다. 보급선 아래 집게를 조준해 주세요.","Routine, even, courteous female harbor guidance program. Identify yourself and give a short, clear approach direction as the pilot lines up for service."],
+    ["gdn-in01","doseon","표식을 따라가세요. 높은 표식에는 내려서야 합니다.","Routine, even, courteous female harbor guidance program. State the route. Quiet emphasis on the need to actually land at the elevated mark."],
+    ["gdn-in02","doseon","첫 기체는 조준만 해서 격파하세요. 고정은 그다음입니다.","Routine, even, courteous female harbor guidance program. Explain the first unassisted target in a short, even phrase."],
+    ["gdn-in03","doseon","옆으로 피하세요. 경고음에 맞춰 다섯 번 피하면 됩니다.","Routine, even, courteous female harbor guidance program. Brief instruction before the first warning beep, then the precise timing. Keep a steady natural pace."],
+    ["gdn-in04","doseon","첫 기체가 균형을 잃는 순간, 근접 공격을 하세요.","Routine, even, courteous female harbor guidance program. One concise recommendation for the stagger window. Speak as a helpful prerecorded instructor."],
+    ["gdn-in05","doseon","먼저 스캔해 주세요. 기체마다 약점이 다릅니다.","Routine, even, courteous female harbor guidance program. A light emphasis on the scan and on the difference between targets."],
+    ["gdn-in06","doseon","거리가 벌어지면 어설트 부스트로 따라붙으세요.","Routine, even, courteous female harbor guidance program. Quick and precise, the same service voice, with clear consonants."],
+    ["gdn-in07","doseon","연속 공격 훈련입니다. 처음 맞힌 순간에 한 번 더 누르세요.","Routine, even, courteous female harbor guidance program. Announce the lesson then the precise timing in a calm even register. Match the same pauses and cadence."],
+    ["gdn-in08","doseon","상승한 뒤, 점프를 짧게 누르면 고도를 유지합니다.","Routine, even, courteous female harbor guidance program. Keep a short gap after the climb, then lightly stress the short tap."],
+    ["gdn-lock","doseon","이제 조준을 고정하고, 양쪽 표적을 번갈아 보세요.","Routine, even, courteous female harbor guidance program. Recognize completion of the first objective, calmly prompt the next step."],
+    ["gdn-retry","doseon","회피 기록 확인. 앞서 성공한 횟수는 유지됩니다. 계속하세요.","Routine, even, courteous female harbor guidance program. Equal stress on the two short announcements, naturally paced, match the placement and pitch of the sample."],
+    ["gdn-land","doseon","점프를 한 번 더 짧게 눌러 착지하세요.","Routine, even, courteous female harbor guidance program. A short, quiet final prompt to disengage hover."],
+    ["gdn-pass","doseon","훈련 이수 확인. 장비를 지급합니다. 보상 내역을 확인하세요.","Routine, even, courteous female harbor guidance program. Two level sentences certifying successful completion. Clear syllables with the same pauses and voice as the sample."],
+    ["gdn-return","doseon","기체를 회수했습니다. 같은 조건으로 다시 시작할 수 있습니다.","Routine, even, courteous female harbor guidance program. An ordinary reset message. Never console or patronize the listener."],
+    ["gdn-trace","doseon","회피 다섯 회 확인. 훈련을 마칩니다. 기록은 제가 인계하겠습니다.","Approved certification recording."]
+  ]
+}

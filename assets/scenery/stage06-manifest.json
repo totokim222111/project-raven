@@ -1,0 +1,462 @@
+{
+  "chapter": "stage06",
+  "file": "stage06-hd.glb",
+  "bytes": 3557556,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "size": [
+      960,
+      768
+    ]
+  },
+  "loaderAdditions": [
+    "인스턴스마다 LOD 하나를 표시한다.",
+    "활주로 상판은 해당 LOD의 여섯 자식 노드이며 교각은 루트에 있다.",
+    "LOD 전환 중 각 파편의 그래픽 상태를 해당 번호에 전달한다."
+  ],
+  "triangleTotals": {
+    "lod0": 26652,
+    "lod1": 9432
+  },
+  "landmarks": {
+    "customs-arch-gate": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        80.0,
+        45.0,
+        18.0
+      ],
+      "placement": {
+        "size": [
+          80,
+          45,
+          18
+        ],
+        "driveAxis": "Z",
+        "laneCount": 6,
+        "lanePitchMetres": 9,
+        "laneCentersXMetres": [
+          -22.5,
+          -13.5,
+          -4.5,
+          4.5,
+          13.5,
+          22.5
+        ],
+        "springlineYMetres": 20,
+        "openingWidthMetres": 58,
+        "openingCrownYMetres": 37
+      },
+      "levels": {
+        "lod0": {
+          "node": "customs-arch-gate-lod0",
+          "triangles": 13148,
+          "boundsMetres": [
+            [
+              -40.0,
+              0.0,
+              -9.0
+            ],
+            [
+              40.0,
+              45.0,
+              9.0
+            ]
+          ],
+          "dimensionsMetres": [
+            80.0,
+            45.0,
+            18.0
+          ],
+          "emissiveMaterials": [
+            "customs-arch-gate-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "customs-arch-gate-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 992,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "customs-arch-gate-lod1",
+          "triangles": 3596,
+          "boundsMetres": [
+            [
+              -40.0,
+              0.0,
+              -9.0
+            ],
+            [
+              40.0,
+              45.0,
+              9.0
+            ]
+          ],
+          "dimensionsMetres": [
+            80.0,
+            45.0,
+            18.0
+          ],
+          "emissiveMaterials": [
+            "customs-arch-gate-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "customs-arch-gate-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 632,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "customs-arch-gate.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "customs-arch-gate.png",
+        "promptId": "17c63a25-a775-4623-9098-1764806bc310",
+        "dense": "customs-arch-gate-dense.glb",
+        "denseTriangles": 3035126,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "observation-pod": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        16.0,
+        12.0,
+        16.0
+      ],
+      "placement": {
+        "size": [
+          16,
+          12,
+          16
+        ],
+        "front": "+Z",
+        "pivotSurface": "broken plinth underside"
+      },
+      "levels": {
+        "lod0": {
+          "node": "observation-pod-lod0",
+          "triangles": 4524,
+          "boundsMetres": [
+            [
+              -8.0,
+              0.0,
+              -8.0
+            ],
+            [
+              8.0,
+              12.0,
+              8.0
+            ]
+          ],
+          "dimensionsMetres": [
+            16.0,
+            12.0,
+            16.0
+          ],
+          "emissiveMaterials": [
+            "observation-pod-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "observation-pod-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 36,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "observation-pod-lod1",
+          "triangles": 1972,
+          "boundsMetres": [
+            [
+              -8.0,
+              0.0,
+              -8.0
+            ],
+            [
+              8.0,
+              12.0,
+              8.0
+            ]
+          ],
+          "dimensionsMetres": [
+            16.0,
+            12.0,
+            16.0
+          ],
+          "emissiveMaterials": [
+            "observation-pod-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "observation-pod-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 36,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "observation-pod.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "observation-pod.png",
+        "promptId": "ad14056a-ab84-46b6-bc22-ecad3eb07100",
+        "dense": "observation-pod-dense.glb",
+        "denseTriangles": 5449132,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "border-watchtower": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        14.0,
+        35.0,
+        14.0
+      ],
+      "placement": {
+        "size": [
+          14,
+          35,
+          14
+        ],
+        "searchlightFaces": [
+          "+Z",
+          "-Z"
+        ]
+      },
+      "levels": {
+        "lod0": {
+          "node": "border-watchtower-lod0",
+          "triangles": 3920,
+          "boundsMetres": [
+            [
+              -7.0,
+              0.0,
+              -7.0
+            ],
+            [
+              7.0,
+              35.0,
+              7.0
+            ]
+          ],
+          "dimensionsMetres": [
+            14.0,
+            35.0,
+            14.0
+          ],
+          "emissiveMaterials": [
+            "border-watchtower-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "border-watchtower-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 696,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "border-watchtower-lod1",
+          "triangles": 1696,
+          "boundsMetres": [
+            [
+              -7.0,
+              0.0,
+              -7.0
+            ],
+            [
+              7.0,
+              35.0,
+              7.0
+            ]
+          ],
+          "dimensionsMetres": [
+            14.0,
+            35.0,
+            14.0
+          ],
+          "emissiveMaterials": [
+            "border-watchtower-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "border-watchtower-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 368,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "border-watchtower.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "border-watchtower.png",
+        "promptId": "ac2b4d72-8c94-470a-a265-0b180b7dfa1a",
+        "dense": "border-watchtower-dense.glb",
+        "denseTriangles": 12990354,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "sovereign-server-core": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        22.0,
+        30.0,
+        22.0
+      ],
+      "placement": {
+        "size": [
+          22,
+          30,
+          22
+        ],
+        "front": "+Z",
+        "platformTopYMetres": 2.15
+      },
+      "levels": {
+        "lod0": {
+          "node": "sovereign-server-core-lod0",
+          "triangles": 5060,
+          "boundsMetres": [
+            [
+              -11.0,
+              0.0,
+              -11.0
+            ],
+            [
+              11.0,
+              30.0,
+              11.0
+            ]
+          ],
+          "dimensionsMetres": [
+            22.0,
+            30.0,
+            22.0
+          ],
+          "emissiveMaterials": [
+            "sovereign-server-core-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "sovereign-server-core-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 840,
+              "role": "emissive"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "sovereign-server-core-lod1",
+          "triangles": 2168,
+          "boundsMetres": [
+            [
+              -11.0,
+              0.0,
+              -11.0
+            ],
+            [
+              11.0,
+              30.0,
+              11.0
+            ]
+          ],
+          "dimensionsMetres": [
+            22.0,
+            30.0,
+            22.0
+          ],
+          "emissiveMaterials": [
+            "sovereign-server-core-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "sovereign-server-core-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 648,
+              "role": "emissive"
+            }
+          ]
+        }
+      },
+      "concept": "sovereign-server-core.png",
+      "source": {
+        "method": "ImageGen → TRELLIS dense 표면색 전사 → Blender 형상 재구성·평면 감축·각도 법선 → LOD",
+        "concept": "sovereign-server-core.png",
+        "promptId": "c26a79b1-c2cf-4abd-bb16-64d11399b6a0",
+        "dense": "sovereign-server-core-dense.glb",
+        "denseTriangles": 10051284,
+        "blenderVersion": "4.4.0"
+      }
+    }
+  }
+}

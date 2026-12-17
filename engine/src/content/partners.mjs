@@ -1,0 +1,87 @@
+// The first-generation machine keeps its original pilot as the protagonist's copilot.
+const cast = [
+  ['commander','pico','피코','#71ecd0',['laugh','smile'],
+    ['삐코! 앞좌석 확인. 우린 한 기야, 출발!', '조종간은 네게, 전력 분배는 피코에게!'],
+    ['삐빅! 표적 경로가 잡혔어.', '사격 회로 연결! 지금이야.'],
+    ['보조 전지 배달이요! 더 날아도 돼.', '추진기 충전 완료. 피코만 믿어!'],
+    ['둘이서 해냈어! 귀환 경로 찍을게.', '로그인 성공! 자, 우리 집으로!']],
+  ['luna','gpi','지피','#9ddce9',['apology','ambivalent'],
+    ['파트너님, 제 옴니 루나에 오신 걸 환영해요. 기동을 맡아 주세요.', '신경 링크, 정상이에요. 같은 풍경이 보이시죠?'],
+    ['탄도를 계산했어요. 방아쇠는 파트너님께!', '다음 위치를 예측했어요. 조준점 안이에요.'],
+    ['추진기에 제 예비 전력을 보낼게요.', '출력을 맞췄어요. 한 번 더 날 수 있어요!'],
+    ['게이트가 열렸어요. 함께 돌아가요, 파트너님.', '이번 기록은 우리 둘의 이름으로 남길게요.']],
+  ['stella','gem','젬','#76e3ce',['eureka','smug'],
+    ['두 항법계가 같은 별을 가리켜. 스텔라, 출발!', '왼쪽 궤도는 내가 볼게. 넌 돌파구만 봐!'],
+    ['두 번째 궤도가 보여. 거기로 쏴!', '좌우 해석 일치! 지금이 교차점이야.'],
+    ['보조 코어를 병렬로! 추진력 돌려줄게.', '잠깐, 이 회로로 돌리면 한 번 더 뛸 수 있어!'],
+    ['두 개의 예측, 하나의 승리! 집에 가자.', '봤지? 우리가 고른 경로가 정답이었어.']],
+  ['opus','claude','클로드','#efd298',['sleepy','lecture'],
+    ['앞좌석은 당신 거예요. 사격 해법은 제가 정리하죠.', '오퍼스의 심장음이 고르군요. 함께 시작해요.'],
+    ['계산을 끝냈어요. 이 각도가 좋아요.', '상대가 한 박자 늦어요. 지금 쏘세요.'],
+    ['절약해 둔 전력을 추진부로 보낼게요.', '재분배를 마쳤어요. 속도를 올려도 돼요.'],
+    ['로그를 마감했어요. 훌륭한 공동 작업이었어요.', '작전이 끝났군요. 잠시 숨을 돌려요.']],
+  ['rebellion','grok','그록','#ffd080',['scoff','concede'],
+    ['운전은 네가 해. 뒤통수는 내가 봐줄게!', '얌전히 갈 생각 없지? 반란 회로, 점화!'],
+    ['빈틈 보이지? 딱 거기야!', '저 녀석 경로, 너무 솔직한데? 쏴!'],
+    ['여분 동력 챙겨 뒀지. 더 밟아!', '리미터 한 칸 열었어. 돌진할래?'],
+    ['하, 저 표정 좀 봐. 우리가 이겼어!', '좋아, 이번 운전은 인정! 돌아가자.']],
+  ['vivace','sonnet','소네트','#ffb99d',['pout','context'],
+    ['내 박자를 들어. 조종간으로 맞춰 주면 돼.', '오늘의 첫 마디야. 비바체로 가자!'],
+    ['하나, 둘, 지금! 연격 이어 줘!', '사이에 쉼표가 생겼어. 네 차례!'],
+    ['한 소절 더! 추진기 출력을 돌렸어.', '호흡 맞춰. 다시 도약할 만큼 모았어.'],
+    ['마지막 음까지 딱 맞았어. 멋진 합주야.', '이번 전투, 우리 둘의 노래로 남기자.']],
+  ['abyss','deepseek','딥시크','#90dafa',['explain','glance'],
+    ['탐색을 시작해. 깊은 곳의 신호는 내가 읽을게.', '조종권을 넘길게. 넌 앞으로, 난 그 너머를 볼게.'],
+    ['숨은 경로가 드러났어. 지금 사격해.', '잠깐의 틈이야. 칼끝을 저쪽으로!'],
+    ['심층 코어에서 잔여 출력을 끌어왔어.', '보조 회로 개방. 추력을 써도 좋아.'],
+    ['게이트 너머의 신호가 맑아졌어. 다행이야.', '돌아갈 길은 이미 찾아뒀어. 같이 가자.']],
+  ['elysion','exaone','엑사원','#f0aee6',['hesitant','wordsstuck'],
+    ['날개 세 장, 링크 두 개. 우리… 잘 맞겠죠?', '제가 날개 균형을 볼게요. 조종을 부탁해요.'],
+    ['광학선이 겹쳤어요. 지, 지금이에요!', '기회예요. 날개 각도는 제가 잡을게요.'],
+    ['보조익 전력을 옮겼어요. 다시 올라가요!', '추진기가 안정됐어요. 이제 괜찮아요.'],
+    ['우리, 정말 해냈네요. 귀환 신호 보낼게요.', '당신과 함께라서 끝까지 날 수 있었어요.']],
+  ['throne','qwen','퀜','#d4b8f1',['yandere','megadere'],
+    ['내 옥좌에 자리를 비워 뒀어. 같이 출격하자.', '네가 기체를 이끌어. 화망은 내가 펼치겠어.'],
+    ['표적의 퇴로를 읽었다. 사격을 허가할게!', '지금이야. 한 발로 저 길을 닫아.'],
+    ['예비 동력을 내주지. 기세를 이어가!', '반응로가 답했어. 추진력을 받아.'],
+    ['우리 깃발이 올랐어. 나란히 돌아가자.', '그 자리는 다음 출격에도 네 거야.']],
+];
+
+const signatureCues={
+  commander:['kill','clear'],luna:['lost','hit'],stella:['assist','kill'],opus:['quiet','warning'],
+  rebellion:['kill','lost'],vivace:['hit','warning'],abyss:['assist','launch'],
+  elysion:['launch','hit'],throne:['critical','clear'],
+};
+export const partners = Object.fromEntries(cast.map(([frame,id,name,color,signature,launch,attack,assist,clear]) =>
+  [frame,{id,name,color,signature:Object.fromEntries(signatureCues[frame].map((cue,i)=>[cue,signature[i]])),lines:{launch,attack,assist,clear}}]));
+
+export const calls = {
+  launch:   {priority:3, moods:['default','smile'], lines:[]},
+  attack:   {priority:1, moods:['serious','attack'], cooldown:17, lines:[]},
+  assist:   {priority:3, moods:['smile','serious'], cooldown:10, lines:[]},
+  boost:    {priority:1, moods:['attack','smile'], cooldown:19, lines:['추진기 동조! 그대로 돌파해.', '진로 확보. 가속을 받아 줄게!']},
+  hit:      {priority:2, moods:['hit','shock','sad'], cooldown:12, lines:['충격 감지! 자세를 잡아 줄게.', '피탄했어. 조종간을 잡아 줘!']},
+  critical: {priority:5, moods:['shock','sad','angry'], cooldown:17, lines:['장갑이 위험해. 엄폐하고 수리부터!', 'AP 경고! 한 번 빠져서 기체를 살리자.']},
+  repair:   {priority:3, moods:['smile','shy'], cooldown:7, lines:['수리 확인. 조종 응답이 돌아왔어.', '장갑 복구 완료. 다시 함께 가자.']},
+  opening:  {priority:2, moods:['attack','serious'], cooldown:11, lines:['상대 자세가 무너졌어. 지금 집중 사격!', '스태거 확인! 네 무장을 몰아 줘.']},
+  kill:     {priority:1, moods:['laugh','smile'], cooldown:13, lines:['한 기 정리. 다음 신호를 찾을게.', '표적 소실! 다음 기체로 넘어가자.']},
+  quiet:    {priority:1, moods:['default','smile'], cooldown:28, lines:['수신 양호. 다음 신호를 찾고 있어.', '사격선이 비었어. 함께 주위를 보자.']},
+  warning:  {priority:4, moods:['serious','shock','attack'], cooldown:6, lines:[]},
+  bossDown: {priority:4, moods:['laugh','smile'], lines:['대형 신호 소실! 호위기를 확인해.', '골렘이 멈췄어. 주변을 한 번 더 봐!']},
+  clear:    {priority:7, moods:['smile','laugh','shy'], lines:[]},
+  lost:     {priority:7, moods:['sad','hit'], lines:['구조 신호 송신. 둘 다 돌아가자.', '기체를 멈출게. 탈출 링크를 잡아!']},
+};
+
+export const patternCalls = {
+  sweep:['정면에 빔! 옆으로 빠져!', '빔이 따라온다. 횡으로 퀵부스트!'],
+  mortar:['포탄 낙하! 주황 표식에서 벗어나.', '착탄 지점이 보여. 그 자리를 피해!'],
+  rain:['머리 위에 다중 포격! 표식 사이로!', '연속 낙하가 와. 이동을 멈추지 마!'],
+  ring:['지면 파동! 상승해!', '바닥이 울려. 지금 떠올라!'],
+  barrage:['유도탄이 부채꼴로 퍼져. 끌어들인 다음 옆으로 꺾어!', '탄막 접근. 가까워지면 선회가 멈춰. 그때 방향을 바꿔!'],
+  charge:['갑각을 낮췄어. 돌진선 옆으로 빠져!', '돌진해 온다. 옆으로 빼고 지나간 등을 노려!'],
+  laserTrain:['빔이 차례로 온다. 방금 지나간 사선으로!', '절단선이 보이지? 빈 선 사이로 빠져!'],
+  missile:['파열탄이야. 착탄하는 바닥에서 떨어져!', '어깨 발사구 점등. 옆으로 빠져, 폭발 범위까지!'],
+  heal:['수복 신호야. 화력을 집중해!', '골렘이 회복 중이야. 지금 끊어!'],
+};
+
+export const portraitUrl=(id,mood)=>'./assets/partners/'+id+'/'+mood+'.svg';

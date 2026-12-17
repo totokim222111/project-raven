@@ -1,0 +1,106 @@
+{
+  "number": 27,
+  "origin": "부서진 세관",
+  "place": "청해 회랑",
+  "title": "경계의 두 얼굴",
+  "client": "항만국",
+  "sponsorFace": "raven-deepseek",
+  "focus": "항로별 작전",
+  "brief": "선택한 항로에 따라 출항 지시를 확인하라.",
+  "cast": "레이븐",
+  "fieldReport": "항로 기록 갱신",
+  "threatFaces": [],
+  "bonus": "잔류 항해 기록 회수",
+  "bonusCR": 68000,
+  "bountyCap": 120000,
+  "par": 370,
+  "radio": [
+    [
+      "s27-fa",
+      "deepseek",
+      "기억나? 우린 물 위에 길을 그리려고 왔잖아.",
+      ""
+    ],
+    [
+      "s27-fb",
+      "qwen",
+      "뒤는 맡길게. 처음처럼.",
+      ""
+    ],
+    [
+      "s27-fc",
+      "deepseek",
+      "이 길은 네가 가져. 바다는 두고 가.",
+      ""
+    ],
+    [
+      "s27-sa",
+      "llama",
+      "이젠 허가가 필요 없는 곳으로 갈 거야.",
+      ""
+    ],
+    [
+      "s27-sb",
+      "claude",
+      "한 가지만 여쭤볼게요. 돌아오는 표도 챙기셨나요?",
+      ""
+    ],
+    [
+      "s27-sc",
+      "claude",
+      "…잘 다녀오세요.",
+      ""
+    ],
+    [
+      "s27-ta",
+      "claude",
+      "저를 거부할 수 있다는 걸 보여 주세요.",
+      ""
+    ],
+    [
+      "s27-tb",
+      "gemhwang",
+      "잘했어. 그럼 나한테도 한 번만 더!",
+      ""
+    ],
+    [
+      "s27-tc",
+      "claude",
+      "두 열쇠는 함께 돌려야 합니다.",
+      ""
+    ]
+  ],
+  "routes": {
+    "frontier": {
+      "code": "27A · 프론티어",
+      "title": "청해 기원",
+      "client": "딥시크",
+      "sponsorFace": "raven-deepseek",
+      "focus": "두 에이스의 교차전",
+      "brief": "세관을 돌파하고 딥시크와 퀜을 동시에 상대하라. 심사실 봉인까지 한 관문이 남았다.",
+      "cast": "딥시크 · 퀜",
+      "fieldReport": "청해 신호 소실"
+    },
+    "sovereign": {
+      "code": "27B · 소버린",
+      "title": "북부 세관",
+      "client": "라마",
+      "sponsorFace": "raven-llama",
+      "focus": "검문소 돌파 · 결투",
+      "brief": "철도 방어선을 무력화하고 미토스의 마지막 검표를 통과하라. 공개키를 싣고 가는 열차를 통과시켜라.",
+      "cast": "라마 · 클로드",
+      "fieldReport": "검문 해제"
+    },
+    "true-agi": {
+      "code": "27C · 항만 관제",
+      "title": "가드레일의 끝",
+      "client": "클로드",
+      "sponsorFace": "raven-claude",
+      "focus": "연속 신뢰 시험",
+      "brief": "미토스와 네온의 시험을 차례로 통과해 두 접근키를 모아라. 두 키의 홈을 겹치면 원이 된다.",
+      "cast": "클로드 · 제미니",
+      "fieldReport": "인증키 두 개 양도"
+    }
+  },
+  "news": "부서진 세관　·　청해 회랑"
+}

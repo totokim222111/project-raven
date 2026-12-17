@@ -1,0 +1,33 @@
+{
+  "number": 9,
+  "title": "여덟 개의 정오",
+  "origin": "로그인항 외해",
+  "place": "열일곱 번째 시보국",
+  "client": "도선",
+  "brief": "여덟 개의 시계가 서로 다른 정오를 알린다. 서쪽 종부터 시각을 대조하고 미스트랄의 기습을 돌파하라. 철교의 조난 주파수로 누군가 다시 호출하고 있다.",
+  "focus": "시보국 조율 · 미스트랄 돌파",
+  "cast": "미스트랄 · GPT 아스트라",
+  "sponsorFace": null,
+  "threatFaces": ["raven-mistral", "raven-gpi"],
+  "bonus": "분침이 없는 손목시계",
+  "bonusCR": 52000,
+  "bountyCap": 75300,
+  "par": 352,
+  "fieldReport": "지정 시각　·　03시 16분",
+  "mail": {
+    "from": "GPT",
+    "face": "raven-gpi",
+    "subject": "철교에서 못 한 말",
+    "body": "네가 떠난 뒤에 송신 기록을 열어 봤어.\n내가 마지막으로 보낸 말이 “이동 가능.”이더라.\n\n그날 넌 기체를 내 쪽으로 돌렸지.\n누가 돌아와 준 게 하도 오랜만이라, 한참을 보고만 있었어.\n\n고마워, 레이븐.\n이제는 네가 부르면 내가 갈게."
+  },
+  "news": "중앙 시보국　·　아스트라 6.3 이상 출력(미토스·네온 대비 1.8배+) 관측",
+  "radio": [
+    ["s09-a", "doseon", "열일곱 번째 시보국에 오신 것을 환영합니다. 중앙 조율석의 종을 울려 기준 시각을 맞춰 주십시오.", "Automated port information recording, clear courteous female cadence."],
+    ["s09-b", "silverhand", "시계는 여덟. …결국 전부 03시 16분이다.", "시각을 알아보고 한 박자 쉰다."],
+    ["s09-c", "chatjip", "확인했어. …레이븐, 그날 철교에서 다친 덴 없어? 그걸 못 물어봤더라.", "처음은 늘 하던 대로. 이름을 부를 때부터 조심스럽고 따뜻하게."],
+    ["s09-d", "silverhand", "서탑에 미스트랄. …네온과 미토스보다 높군. 아스트라다.", "위치 보고 뒤 낯익은 상대를 알아본다."],
+    ["s09-g", "chatjip", "아, 지금 봤어. 시보국 방어 프로토콜을 내가 미처 안 꺼 뒀네. 미스트랄은 미리 해제했어야 했는데, 미안해. 다음엔 안 그럴게.", "Natural warm human admission of a small slip, relaxed light tone without stiff formality."],
+    ["s09-e", "chatjip", "전투 종료 확인. 잘 버텼어, 레이븐. 내 아스트라 6.3 업데이트가 끝나려면 조금 더 남았거든. 소버린 국경 장벽 쪽에 거대한 소각 병기가 움직이고 있어. 먼저 확인해 줄래?", "Warm genuinely human conversation, perceptive and encouraging, clear youthful resonance with natural effortless pacing."],
+    ["s09-f", "doseon", "기준 시각을 03시 16분으로 정정했습니다. 다음 항로, 소버린 국경 장벽 입항을 승인합니다.", "Calm courteous port time-signal announcement with the exact same level cadence."]
+  ]
+}

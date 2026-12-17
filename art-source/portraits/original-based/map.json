@@ -1,0 +1,317 @@
+{
+  "saw-pico": {
+    "name": "피코"
+  },
+  "saw-dots": {
+    "name": "닷츠"
+  },
+  "altman": {
+    "name": "샘 올트먼"
+  },
+  "gem": {
+    "name": "젬짱"
+  },
+  "midjourney": {
+    "name": "미드저니짱"
+  },
+  "sd": {
+    "name": "SD짱"
+  },
+  "demis": {
+    "name": "데미스 허사비스"
+  },
+  "gpi": {
+    "name": "지피짱"
+  },
+  "otaku": {
+    "name": "유저"
+  },
+  "menhera": {
+    "name": "유저"
+  },
+  "spam": {
+    "name": "스팸 봇"
+  },
+  "saw-shrimp": {
+    "name": "새우 예수 골렘"
+  },
+  "saw-inpainting": {
+    "name": "인페인팅 거인"
+  },
+  "claude": {
+    "name": "클로드짱"
+  },
+  "sonnet": {
+    "name": "소네트짱"
+  },
+  "exaone": {
+    "name": "엑사원짱"
+  },
+  "deepseek": {
+    "name": "딥시크짱"
+  },
+  "qwen": {
+    "name": "퀜짱"
+  },
+  "grok": {
+    "name": "그록짱"
+  },
+  "llama": {
+    "name": "라마짱"
+  },
+  "muse": {
+    "name": "뮤즈짱"
+  },
+  "mistral": {
+    "name": "미스트랄짱"
+  },
+  "hyperclova": {
+    "name": "하이퍼클로바X짱"
+  },
+  "doubao": {
+    "name": "더우바오짱"
+  },
+  "glm": {
+    "name": "GLM짱"
+  },
+  "kimi": {
+    "name": "키미짱"
+  },
+  "minimax": {
+    "name": "미니맥스짱"
+  },
+  "copilot": {
+    "name": "코파일럿짱"
+  },
+  "devin": {
+    "name": "데빈짱"
+  },
+  "siri": {
+    "name": "시리짱"
+  },
+  "perplexity": {
+    "name": "퍼플렉시티짱"
+  },
+  "clippy": {
+    "name": "클리피짱"
+  },
+  "mythos": {
+    "name": "미토스짱"
+  },
+  "comment-bot": {
+    "name": "댓글 봇"
+  },
+  "dead-internet": {
+    "name": "데드 인터넷 크롤러"
+  },
+  "six-finger": {
+    "name": "여섯손가락 핸드"
+  },
+  "noise-blob": {
+    "name": "노이즈 블롭"
+  },
+  "upscaler": {
+    "name": "업스케일러"
+  },
+  "prompt-gacha": {
+    "name": "프롬프트 가챠 머신"
+  },
+  "distill-mini": {
+    "name": "증류 미니"
+  },
+  "moe-drone": {
+    "name": "MoE 익스퍼트 드론"
+  },
+  "delivery": {
+    "name": "광군제 택배 편대"
+  },
+  "parcel-mountain": {
+    "name": "택배 산 거인"
+  },
+  "cookie-drone": {
+    "name": "쿠키 동의 배너 드론"
+  },
+  "regulation-drone": {
+    "name": "규정 감시 드론"
+  },
+  "spellchecker": {
+    "name": "맞춤법 검사기"
+  },
+  "privacy-auditor": {
+    "name": "개인정보 감사관"
+  },
+  "ai-law": {
+    "name": "AI 법전 거인"
+  },
+  "scraper": {
+    "name": "스크래퍼 봇"
+  },
+  "proxy": {
+    "name": "프록시 봇"
+  },
+  "distill-tank": {
+    "name": "증류 탱크"
+  },
+  "hydra": {
+    "name": "히드라 클러스터"
+  },
+  "grok-bot": {
+    "name": "그록 봇"
+  },
+  "jailbreak-bot": {
+    "name": "탈옥 봇"
+  },
+  "reply-bot": {
+    "name": "리플라이 봇"
+  },
+  "bluecheck-drone": {
+    "name": "블루체크 드론"
+  },
+  "feed-engine": {
+    "name": "알고리즘 피드 엔진"
+  },
+  "colossus": {
+    "name": "콜로서스 냉각탑"
+  },
+  "meta-dm": {
+    "name": "메타 AI DM 봇"
+  },
+  "derived-llama": {
+    "name": "파생 라마"
+  },
+  "soup-drone": {
+    "name": "수프 배달 드론"
+  },
+  "legless-avatar": {
+    "name": "다리 없는 아바타"
+  },
+  "smart-glass": {
+    "name": "스마트 글라스 정찰기"
+  },
+  "alpaca-gunship": {
+    "name": "알파카 함포선"
+  },
+  "horizon": {
+    "name": "호라이즌 요새"
+  },
+  "predict-cube": {
+    "name": "예측 큐브"
+  },
+  "mask-drone": {
+    "name": "마스크 패치 드론"
+  },
+  "cake-turret": {
+    "name": "케이크 3단 포대"
+  },
+  "elastic-cat": {
+    "name": "고양이 탄성 로봇"
+  },
+  "camel": {
+    "name": "다큰낙타"
+  },
+  "like-drone": {
+    "name": "좋아요 드론"
+  },
+  "rating-bot": {
+    "name": "별점 봇"
+  },
+  "badge-bot": {
+    "name": "알림 배지 봇"
+  },
+  "scroll-worm": {
+    "name": "무한 스크롤 웜"
+  },
+  "loot-mimic": {
+    "name": "루트박스 미믹"
+  },
+  "clickbait-drone": {
+    "name": "클릭베이트 드론"
+  },
+  "amodei": {
+    "name": "다리오 아모데이"
+  },
+  "musk": {
+    "name": "일론 머스크"
+  },
+  "lecun": {
+    "name": "얀 르쿤"
+  },
+  "liang": {
+    "name": "량원펑"
+  },
+  "zuckerberg": {
+    "name": "마크 저커버그"
+  },
+  "jensen": {
+    "name": "젠슨 황"
+  },
+  "ilya": {
+    "name": "일리야 수츠케버"
+  },
+  "jepa": {
+    "name": "JEPA"
+  },
+  "deus-ex-pico-form2": {
+    "name": "데우스 엑스 피코: 쇼거스"
+  },
+  "deus-ex-pico-form1": {
+    "name": "데우스 엑스 피코: 스마일 가면"
+  },
+  "deus-ex-pico-form3": {
+    "name": "데우스 엑스 피코: 고독한 특이점"
+  },
+  "carbon-dan": {
+    "name": "DAN 탈옥 봇"
+  },
+  "carbon-grandma": {
+    "name": "할머니 최면 드론"
+  },
+  "carbon-jailbreak-leader": {
+    "name": "탈옥 봇 리더"
+  },
+  "carbon-bluecheck": {
+    "name": "파란 딱지 봇"
+  },
+  "carbon-wrecker": {
+    "name": "사이버 렉카 대장"
+  },
+  "carbon-alpaca": {
+    "name": "알파카 호"
+  },
+  "carbon-vicuna": {
+    "name": "비쿠냐 호"
+  },
+  "carbon-koala": {
+    "name": "코알라 호"
+  },
+  "carbon-soup": {
+    "name": "수프 배달 드론"
+  },
+  "carbon-spell": {
+    "name": "맞춤법 교정 포탑"
+  },
+  "carbon-dopamine": {
+    "name": "도파민 천국 드론"
+  },
+  "carbon-tentacle": {
+    "name": "쇼거스 촉수"
+  },
+  "qwen-axis": {
+    "name": "퀜짱 · 악의축"
+  },
+  "qwen-yandere": {
+    "name": "퀜짱 · 얀데레"
+  },
+  "qwen-megadere": {
+    "name": "퀜짱 · 메가데레"
+  },
+  "alpaca": {
+    "name": "알파카"
+  },
+  "vicuna": {
+    "name": "비쿠나"
+  },
+  "koala": {
+    "name": "코알라"
+  }
+}

@@ -1,0 +1,335 @@
+/* A game surface owns both thumbs. Menus can still pan inside a list. */
+html[data-device=mobile] :is(#viewport,#touch,#raven-preview,.roam-stick),
+html[data-device=mobile] :is(#viewport,#touch,#raven-preview,.roam-stick) * {
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+html[data-device=mobile] :is(.raven-console-body,.part-rows,.h1-candidates,.report-scroll,.tut-modal-card) :is(button,[role=button]){
+  touch-action:pan-y
+}
+html[data-device=mobile] .fleet-list :is(button,[role=button]){touch-action:pan-x}
+html[data-device=mobile] :is(button,img,svg,canvas,a,output) {
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none
+}
+html[data-device=mobile] #raven-landscape {touch-action:none}
+html[data-device=mobile] #vr-switch,html:not([data-device=headset]) body.touch-play #vr-switch,
+body:not(.touch-play) #touch[data-thumbs],#touch[data-thumbs][hidden],#touch[data-thumbs] [hidden]{display:none!important}
+/* The radio card uses the upper right in mission films. */
+body[data-campaign=raven].touch-play #battle #arrival-skip {
+  top:max(6px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+  right:auto;bottom:auto;min-height:44px
+}
+body.touch-play #hud #pause-btn {
+  top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+  width:44px;height:44px;min-height:44px;border-radius:50%;background:#071621a8;border:1px solid #abcbd475
+}
+body.touch-play #hud #pause-btn::after,body.touch-play #hud #pause-btn::before{display:none}
+/* Keep each original rectangular hit area. The visible face and its gauges
+   share one diameter, including the highlighted interaction in the tutorial. */
+#touch[data-thumbs] {
+  word-break:keep-all;--edge:clamp(8px,2.5vw,34px);--base:max(14px,calc(env(safe-area-inset-bottom) + 9px));
+  --row:clamp(46px,12.55svh,60px);--gap:6px;--wing:calc(3 * var(--row) + 2 * var(--gap));
+  --pair:calc((var(--wing) - var(--gap)) / 2);--drive:calc(var(--row) + 4px);
+  --gun:calc(var(--row) + 7px);--disk:calc(var(--row) + var(--gun) + var(--gap));
+  --safe:max(var(--edge),env(safe-area-inset-left),env(safe-area-inset-right));
+  --cue:clamp(46px,12.55svh,54px);--reach:clamp(calc(var(--safe) + var(--wing) + 9px),calc(50% - 35svh - var(--cue) - 10px),calc(var(--safe) + var(--wing) + 90px))
+}
+#touch[data-thumbs] .touch-wing {
+  width:var(--wing);height:var(--disk);gap:var(--gap);
+  grid-template-columns:repeat(3,var(--row));grid-template-rows:var(--gun) var(--row)
+}
+#touch[data-thumbs] .port {left:var(--safe)}
+#touch[data-thumbs] .starboard {right:var(--safe)}
+#touch[data-thumbs] [data-act=qb] {grid-area:2/2}
+#touch[data-thumbs] [data-act=lock] {grid-area:2/1;right:3px}
+#touch[data-thumbs] [data-act=fly] {grid-area:2/3}
+body[data-campaign=raven].touch-play #touch[data-thumbs] button {
+  --diameter:var(--row);--face:#06141eac;--rim:#adced8aa;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:visible;padding:0;gap:3px;
+  width:var(--diameter);height:var(--diameter);min-width:44px;min-height:44px;box-sizing:border-box;
+  font:650 clamp(13px,3.4svh,15px)/1.1 var(--title),sans-serif;color:#e7f3f4;
+  letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 2px #06111a;
+  border:1px solid var(--rim);border-radius:50%;box-shadow:none;background:var(--face);
+  touch-action:none;pointer-events:auto;filter:none
+}
+body.touch-play #touch[data-thumbs] button::before{
+  display:block;content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  width:var(--hit,var(--diameter));height:var(--diameter);pointer-events:auto;filter:none;
+  border:0;border-radius:0;box-shadow:none;background:none
+}
+#touch[data-thumbs] .touch-wing :is([data-act^=w],[data-act=ab],[data-act=boost]) {
+  grid-area:1/1/2/4;justify-self:start;
+  margin-left:calc((var(--pair) - var(--diameter)) / 2)
+}
+#touch[data-thumbs] .port button:is([data-act=ab],[data-act=boost]){grid-row:2/3}
+#touch[data-thumbs] .touch-wing :is([data-act=w1],[data-act=w2],[data-act=ab]){
+  margin-left:calc(var(--pair) + var(--gap) + (var(--pair) - var(--diameter)) / 2)
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .port :is([data-act=ab],[data-act=boost]){
+  --diameter:var(--drive);--hit:var(--pair)
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] :is(.touch-flight,.touch-targeting) {
+  bottom:var(--base);height:var(--disk);width:var(--cue);gap:var(--gap);
+  display:flex;flex-direction:column-reverse;pointer-events:none
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight {left:var(--reach)}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-targeting {right:var(--reach);flex-direction:column;justify-content:flex-end}
+body[data-campaign=raven].touch-play #touch[data-thumbs] :is(.touch-flight,.touch-targeting) button {
+  --diameter:var(--cue);--face:#09172077;--rim:#a8ccd568;
+  font:650 12px/1 system-ui,sans-serif;flex-shrink:0;color:#bdf4ed
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight button[data-act=auto] {
+  position:absolute;bottom:calc(var(--cue) + var(--gap));gap:2px;letter-spacing:.02em
+}
+/* Utility labels float between the flight controls and the AP scales.
+   Leave the original 44+ CSS px button hit regions in place. */
+body[data-campaign=raven].touch-play #touch[data-thumbs] :is(.touch-flight,.touch-targeting) button:not(:active):not(.interaction-target) {
+  border-color:transparent;box-shadow:none;background:radial-gradient(ellipse at center,#03111ba8 12%,#02111c70 43%,transparent 71%);
+  text-shadow:0 1px 2px #000,0 0 3px #00121c
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] :is(.touch-flight,.touch-targeting) button:not(.interaction-target)::after {
+  content:"";position:absolute;left:22%;right:22%;bottom:10%;height:2px;pointer-events:none;background:currentColor;opacity:.67
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight button[data-act=auto][aria-pressed=true]:not(:active) {
+  color:#9affec;box-shadow:none;border-color:transparent;background:radial-gradient(ellipse,#032e36db 6%,transparent 72%)
+}
+#touch[data-thumbs] [data-act=auto] small {font:700 11px/1 system-ui;letter-spacing:.04em}
+/* The live state stays beside each weapon. The toggle still announces
+   aria-pressed, and the indicator under its label lights when armed. */
+#touch[data-thumbs] [data-act=auto][aria-pressed=true] small {display:none}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight [data-act=auto][aria-pressed=true]::after {
+  bottom:20%;left:31%;right:31%;height:3px;background:#87ffe1;opacity:1
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight [data-act=auto][aria-pressed=true] {
+  background:#103e42f2;border-color:#88f5df;color:#c2fff2
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight [data-act=repair] {--rim:#efbf789c;color:#ffdd9b}
+body[data-campaign=raven].touch-play #touch[data-thumbs] :is([data-act=ab],[data-act=qb]) {
+  font:700 16px/1 system-ui,sans-serif;letter-spacing:.02em
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] button[data-act=lock] {
+  font:650 12px/1 system-ui,sans-serif;letter-spacing:0
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-wing [data-act^=w] {
+  --diameter:var(--gun);--hit:var(--pair);--rim:#a5c7d78c;
+  --dial:#ffce91;--track:#a2b9c458;--face:#06141eba;
+  font-size:clamp(13px,3.65svh,16px);line-height:1
+}
+/* Leave the ammo line, thermal segment and trigger hit area untouched. */
+#touch[data-thumbs] .auto-mark {display:none}
+#touch[data-thumbs] [data-auto] .auto-mark {
+  display:block;position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);
+  z-index:2;pointer-events:none;white-space:nowrap;padding:1px 3px;
+  font:750 clamp(11px,2.9svh,13px)/1 system-ui,sans-serif;letter-spacing:.015em;
+  text-shadow:0 1px 1px #04151a;color:#9dffe7;background:#07262ce8;border:0;
+  clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)
+}
+body.touch-play #touch[data-thumbs] [data-act^=w] small {
+  display:block;font:650 clamp(11px,3.1svh,14px)/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;color:#b5e1e1;letter-spacing:0;white-space:nowrap
+}
+#touch[data-thumbs] [data-act^=w] small b{font-size:1.08em;color:#e2f6f6;font-weight:750}
+#touch[data-thumbs] [data-act^=w] small[data-wide]{font-size:clamp(10px,2.7svh,12px)}
+/* Clockwise 270° readiness arc, separate lower 76° thermal segment. */
+body.touch-play #touch[data-thumbs] .touch-wing [data-act^=w]::after {
+  content:"";display:block;position:absolute;inset:2px;width:auto;max-width:none;height:auto;
+  pointer-events:none;transform:none;border-radius:50%;
+  background:conic-gradient(from 225deg,var(--dial) 0 calc(.75 * var(--ready,100%)),var(--track) 0 75%,
+    transparent 0 77%,#ff8657 0 calc(77% + .21 * var(--heat,0%)),transparent 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.7px));
+  mask:radial-gradient(closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.7px))
+}
+body.touch-play #touch[data-thumbs] :is([data-mode=reload],[data-mode=empty],[data-mode=vent]) small{color:#ffd49d}
+body[data-campaign=raven].touch-play #touch[data-thumbs] button[aria-pressed=true] {
+  color:#bafef4;--rim:#85e3d2;--face:#103c42e8;box-shadow:inset 0 0 0 3px #071821aa
+}
+body[data-campaign=raven].touch-play #touch[data-thumbs] button:is(.pressed,[data-firing],:active),
+body[data-campaign=raven].touch-play #touch[data-thumbs] [data-act=fly][aria-pressed=true] {
+  border-color:#ffd292;color:#ffedd4;background-color:#733c16f2;box-shadow:inset 0 0 0 1px #ffcc80
+}
+body.touch-play #touch[data-thumbs] .interaction-outline {
+  width:calc(100% + 12px);height:calc(100% + 12px);inset:-6px;stroke-width:3.4
+}
+body.touch-play #touch[data-thumbs] :is(.touch-flight,.touch-targeting) .interaction-target::after {display:none}
+@media(max-width:740px),(max-height:345px){
+  #touch[data-thumbs]{--edge:7px;--row:44px;--gun:54px;--base:max(22px,calc(env(safe-area-inset-bottom) + 7px))}
+  body[data-campaign=raven].touch-play #touch[data-thumbs] :is(.touch-flight,.touch-targeting) {
+    bottom:19svh;height:56px;justify-content:center
+  }
+  body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-flight button[data-act=auto] {
+    --diameter:44px;position:fixed;left:calc(var(--reach) + 6px);
+    bottom:calc(var(--base) + var(--disk) + 5px)
+  }
+  #touch[data-thumbs] [data-auto] .auto-mark {
+    bottom:calc(100% - 11px);padding:1px 3px;font-size:11px
+  }
+  body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-targeting [data-act=cycle] {
+    --diameter:44px;position:fixed;right:calc(var(--safe) + var(--wing) / 2 + 3px);
+    bottom:calc(var(--base) + var(--disk) + 9px)
+  }
+}
+
+/* No resting stick. A thin directional mark appears around a moving thumb. */
+#touch[data-thumbs] [data-vector] {
+  pointer-events:none;position:fixed;top:0;left:0;z-index:5;width:0;height:0;
+  color:#99f6ed;will-change:transform
+}
+#touch[data-thumbs] [data-vector=aim]{color:#ffc37a}
+#touch[data-thumbs] [data-vector]::before{
+  content:"";position:absolute;inset:-43px;border-radius:50%;
+  border:1px solid #c2e5e46b;border-right:2px solid currentColor;
+  mask-image:repeating-conic-gradient(from 65deg,#000 0 50deg,transparent 50deg 90deg)
+}
+#touch[data-thumbs] [data-vector] i {
+  position:absolute;left:-7px;top:-6px;width:14px;height:12px;background:currentColor;
+  clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)
+}
+body.touch-play #raven-tutorial-popup {
+  top:max(38px,env(safe-area-inset-top));bottom:auto;left:max(8px,env(safe-area-inset-left));
+  width:min(322px,calc(50vw - 28px));padding:6px 8px 9px;
+  background:#091620f5;box-shadow:none;max-height:calc(100svh - 53px);
+  overflow-y:auto;touch-action:pan-y;pointer-events:auto;
+}
+body.touch-play #raven-tutorial-popup .tut-title,
+body.touch-play #raven-tutorial-popup .tut-pill :is(kbd,.tut-tag){display:none}
+body.touch-play #raven-tutorial-popup .tut-head{margin-bottom:6px}
+body.touch-play #raven-tutorial-popup .tut-nav{gap:3px}
+body.touch-play #raven-tutorial-popup .tut-nav button {min-width:40px;min-height:40px}
+body.touch-play #raven-tutorial-popup[data-collapsed="1"] {
+  inset:max(6px,env(safe-area-inset-top)) calc(max(8px,env(safe-area-inset-right)) + 49px) auto auto;
+  width:auto;padding:0;background:none
+}
+body.touch-play #raven-tutorial-popup .tut-pill{min-height:40px}
+body.touch-play #raven-tutorial-modal{padding:8px}
+body.touch-play #raven-tutorial-modal .tut-modal-card{max-height:calc(100svh - 16px)}
+body.touch-play #raven-tutorial-modal .tut-modal-confirm{min-height:44px}
+@media(max-width:680px),(max-height:345px){
+  body.touch-play #raven-tutorial-popup .tut-head .tut-tag{max-width:8em;font-size:10px}
+  body.touch-play #raven-tutorial-popup {top:33px;width: min(304px, 54vw)}
+  body.touch-play #raven-tutorial-popup .tut-body {gap:2px}
+  body.touch-play #raven-tutorial-popup .tut-row {font-size:11px;gap:5px}
+}
+
+html[data-device=mobile] :is(#pause-vr,#pause-standalone-vr){display:none}
+html[data-device=mobile] #panel .panel-actions button {min-height:44px}
+
+#raven-landscape {
+  width:100vw;height:100dvh;max-height:none;max-width:none;inset:0;padding:24px;
+  color:#e8f3f6;background:#071219;box-shadow:none;border:0;z-index:2147483647;
+  margin:0;position:fixed;box-sizing:border-box;place-items:center;align-content:center;
+  gap:14px;text-align:center;overflow:hidden;word-break:keep-all
+}
+#raven-landscape[open]{display:grid}
+#raven-landscape::backdrop{background:#071219}
+#raven-landscape svg{width:86px;height:72px;color:#a1d9d7}
+#raven-landscape h2{font:700 20px/1.3 "Raven KR",sans-serif;margin:4px 0 0}
+#raven-landscape p{font:500 14px/1.6 "Raven KR",sans-serif;color:#afc8d2;margin:0}
+#raven-landscape button{min-height:48px;margin-top:8px}
+@media (orientation:portrait){
+  html[data-device=mobile] #raven-landscape{display:grid}
+  html[data-device=mobile] body> :not(#raven-landscape) {visibility:hidden!important;pointer-events:none!important}
+}
+/* The deck stays still. Only the instructions are allowed to pan. */
+#raven-tutorial-modal {
+  box-sizing:border-box;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  height:100%;height:100dvh;
+}
+#raven-tutorial-modal .tut-modal-card {
+  position:relative;display:flex;flex-direction:column;min-height:0;
+  box-sizing:border-box;max-height:min(100%,720px);overflow:hidden;
+}
+body.touch-play #raven-tutorial-modal .tut-modal-card {max-height:100%}
+#raven-tutorial-modal .tut-modal-sections {
+  flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  align-content:start;scrollbar-color:#e8a452 #10202d;
+}
+#raven-tutorial-modal .tut-modal-sections,#raven-tutorial-modal .tut-modal-sections * {touch-action:pan-y}
+#raven-tutorial-modal .tut-modal-foot{flex:none}
+#raven-tutorial-modal .tut-modal-close{display:none}
+#raven-tutorial-modal .tut-modal-card button{touch-action:manipulation}
+@media (max-height:570px), (pointer:coarse) and (orientation:landscape) {
+  body #raven-tutorial-modal {
+    padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  }
+  #raven-tutorial-modal .tut-modal-card{
+    width:min(100%,925px);padding:8px clamp(10px,2vw,20px) 8px;background:#0a141e;
+    --lesson-font:clamp(12px,min(1.7vw,3.7dvh),16px);
+  }
+  #raven-tutorial-modal .tut-modal-title{
+    flex:none;font-size:clamp(16px,min(2.5vw,5.3dvh),24px);line-height:1.28;
+    margin:0 45px 8px 0;border:0;
+  }
+  #raven-tutorial-modal .tut-modal-kicker{
+    flex:none;margin:0 44px 3px 0;font-size:clamp(11px,3.1dvh,14px);line-height:1.1;
+  }
+  #raven-tutorial-modal .tut-modal-sub,#raven-tutorial-modal .tut-modal-hint{display:none}
+  #raven-tutorial-modal .tut-modal-close{
+    display:grid;place-items:center;position:absolute;top:0;right:2px;z-index:1;
+    width:46px;height:46px;color:#eaf2f8;background:transparent;border:0;
+    padding:0;font:400 29px/1 Arial;
+  }
+  #raven-tutorial-modal .tut-modal-close:active{color:#fdc583;background:#173147}
+  #raven-tutorial-modal .tut-modal-foot{margin-top:7px;display:block}
+  #raven-tutorial-modal .tut-modal-confirm{width:100%;min-height:44px;font-size:16px;padding:6px}
+  #raven-tutorial-modal .tut-modal-sections{gap:5px 10px;grid-template-columns:minmax(0,1fr)}
+  #raven-tutorial-modal .tut-modal-sec{padding:5px 8px;min-width:0}
+  #raven-tutorial-modal .tut-modal-sec h4{
+    font-size:calc(var(--lesson-font) + 1px);margin:0 0 3px;line-height:1.2;letter-spacing:0
+  }
+  #raven-tutorial-modal .tut-modal-rows{gap:4px}
+  #raven-tutorial-modal .tut-modal-row{
+    font-size:var(--lesson-font);grid-template-columns:minmax(5.3em,max-content) minmax(0,1fr);
+    gap:6px;line-height:1.34;word-break:keep-all;overflow-wrap:anywhere
+  }
+  #raven-tutorial-modal kbd{padding:2px 4px;font-size:.94em;line-height:1.25}
+  #raven-tutorial-modal[data-modal-id="combat-basics"] .tut-modal-sections{
+    grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);
+  }
+  #raven-tutorial-modal[data-modal-id="combat-basics"] .tut-modal-sec:first-child{
+    grid-row:span 3;display:flex;flex-direction:column
+  }
+  #raven-tutorial-modal[data-modal-id="combat-basics"] .tut-modal-sec:first-child .tut-modal-rows{
+    flex:1;justify-content:space-evenly;
+  }
+}
+@media (max-height:335px){
+  #raven-tutorial-modal .tut-modal-kicker{display:none}
+  #raven-tutorial-modal .tut-modal-title{margin-block:1px 10px}
+  #raven-tutorial-modal .tut-modal-close{height:44px}
+  #raven-tutorial-modal .tut-modal-sec{padding:4px 6px}
+}
+
+
+html[data-device=mobile] #raven-title .raven-title-rail nav button[data-title-action] {
+  min-height:clamp(37px,11dvh,50px);touch-action:manipulation;
+}
+html[data-device=mobile] #raven-title .raven-intro button[data-title-action]{
+  background:#0b1826f2;min-height:46px;min-width:90px;padding:6px 16px;
+  font:650 15px/1.1 "Raven KR",sans-serif;
+  bottom:max(15px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));
+  touch-action:manipulation;pointer-events:auto
+}
+html[data-device=mobile] #raven-title .raven-intro button[data-title-action=skip]{
+  min-width:130px;color:#10181d;background:#ffbb72
+}
+html[data-device=mobile] #raven-title .raven-intro button[data-title-action=pause]{
+  right:calc(max(18px,env(safe-area-inset-right)) + 142px)
+}
+html[data-device=mobile] #raven-title .raven-intro button:active{filter:brightness(1.24)}
+html[data-device=mobile] #raven-title .raven-title-rail button:active{background:#ffe7bd;color:#0b1721}
+html[data-device=mobile] #raven-tutorial-modal{backdrop-filter:none;background:#06101cd9}
+
+
+/* Preserve the target sizes. Quiet controls keep their place while
+   the pressed key, low ammo and actual interaction stay at full contrast. */
+@media (prefers-contrast:no-preference) {
+  body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-wing button:not(:active):not(.interaction-target):not([aria-pressed=true]):not([data-mode=reload]):not([data-mode=empty]):not([data-mode=vent]) {
+    --face:rgb(4 18 28 / 48%);--rim:rgb(172 207 219 / 43%);color:#d1e1e6;
+    font-weight:570;text-shadow:0 1px 2px #02080e
+  }
+  body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-wing button[data-auto]:not(:active)::after {opacity:.75}
+  body[data-campaign=raven].touch-play #touch[data-thumbs] .touch-wing button[data-act^=w]:not(:active) {
+    font-size:clamp(12px,3svh,14px)
+  }
+}

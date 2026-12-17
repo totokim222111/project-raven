@@ -1,0 +1,60 @@
+{
+  "number": 10,
+  "title": "국경 결단 · 중계탑 / 수송선",
+  "origin": "소버린 국경선",
+  "place": "국경 중계 능선 · 보급 부두",
+  "client": "클로드 / 라마 (진영 결단)",
+  "brief": "프론티어와 소버린의 국경 충돌이 시작됐다. 격납고에서 프론티어 측 중계탑 120초 방어(10A) 또는 소버린 측 수송선 150초 화물 탈취(10B) 중 하나를 선택해 출격하라. 이 선택은 12화 거대 병기전의 동맹과 이후 항로에 반영된다.",
+  "focus": "결단 분기 · 10A 시설 방어 / 10B 시간내 회수",
+  "cast": "클로드 · 라마 · 딥시크 (보스 없음)",
+  "sponsorFace": "raven-claude",
+  "threatFaces": ["raven-llama", "raven-claude", "raven-deepseek"],
+  "bonus": "기밀 릴레이 코어 / 암호화 항로 명부",
+  "bonusCR": 54000,
+  "bountyCap": 68000,
+  "par": 210,
+  "fieldReport": "국경 결단 작전 완료 · 진영 기록 반영",
+  "branches": [
+    {
+      "id": "act2-frontier",
+      "code": "10A · 프론티어",
+      "title": "[프론티어] 중계탑 통신 방어",
+      "client": "클로드 (프론티어)",
+      "sponsorFace": "raven-claude",
+      "focus": "시설 방어 · 120초 (보스 없음)",
+      "cast": "클로드 · 라마 해적 침투조",
+      "brief": "프론티어 국경 중계 안테나 3기를 120초간 폭격 드론과 침투기로부터 사수하라. 보스 교전 없는 순수 방어전이며, 안테나 3기가 모두 파괴되면 즉시 실패한다.",
+      "bonus": "기밀 릴레이 코어 회수",
+      "fieldReport": "10A 프론티어 중계탑 방어 완료"
+    },
+    {
+      "id": "act2-sovereign",
+      "code": "10B · 소버린",
+      "title": "[소버린] 국경 장벽 수송선 습격",
+      "client": "라마 (소버린)",
+      "sponsorFace": "raven-llama",
+      "focus": "시간내 회수 · 150초 (보스 없음)",
+      "cast": "라마 · 딥시크 · 프론티어 경비대",
+      "brief": "150초 안에 국경 보급 부두의 봉인 화물 4개를 탈취하고 남쪽 탈출 부두로 복귀하라. 보스 교전 없는 고속 강습·시간내 회수 작전이다.",
+      "bonus": "암호화 항로 명부 회수",
+      "fieldReport": "10B 소버린 보급 화물 탈취 완료"
+    }
+  ],
+  "mail": {
+    "from": "도선",
+    "face": null,
+    "subject": "국경 항로 결단 기록 갱신",
+    "body": "국경선 작전 선택 기록이 정상 반영되었습니다.\n선택하신 진영의 지원 편대가 다음 심해 구역 및 국경 소각로 작전에 연동됩니다.\n\n격납고 의뢰 화면에서 다른 분기로 전환해 재출격할 수도 있습니다."
+  },
+  "news": "소버린 국경선　·　프론티어·소버린 양 진영 전면 교전 돌입",
+  "radio": [
+    ["s10-a", "claude", "여기는 중계 능선입니다, 레이븐. 국경 중계탑 세 기를 백이십 초 동안 지켜 주십시오. 소버린 침투조가 접근하고 있습니다.", "Soft and low, speak in the lowest comfortable register, tiny intervals, gentle falling cadence. Remain polite, youthful and precise."],
+    ["s10-b", "llama", "하하, 프론티어 쪽에 붙었구먼! 미안하지만 그 안테나는 우리 항로를 막고 있거든. 전원, 중계탑부터 부숴!", "Hearty bold pirate captain energy, slightly husky energetic delivery with confident challenge."],
+    ["s10-c", "silverhand", "절반 지났다. 북쪽에 2차 편대. 남은 탑을 지켜라.", "피로를 드러내지 않고 짧게 보고한다."],
+    ["s10-d", "claude", "백이십 초 경과, 중계망을 지켜냈습니다. 훌륭한 방어였습니다, 레이븐. 다음 국경 작전에서도 프론티어가 지원하겠습니다.", "Calm grateful acknowledgement, steady low-mid register with quiet warmth."],
+    ["s10-e", "doseon", "국경 결단 작전 기록을 갱신했습니다. 다음 항로, 심해 냉각 플랜트 정찰 입항을 승인합니다.", "Automated courteous harbor operator cadence, calm and level."],
+    ["s10-f", "llama", "잘 골랐어, 레이븐! 백오십 초 안에 프론티어 보급 부두의 봉인 화물 네 개를 싹 쓸어 담아 남쪽 부두로 빼내라!", "Boisterous encouraging pirate leader, brisk energetic raid command."],
+    ["s10-g", "deepseek", "경비 순찰대가 포위망을 좁히고 있습니다. 남은 화물만 신속히 확보하고 남쪽 탈출 비콘으로 빠져나오세요.", "Smooth warm polite tactical briefing, quick calm urgency."],
+    ["s10-h", "llama", "화물 네 개 전부 확보 확인! 깔끔하게 털어 왔군. 이 은혜는 거대 병기전에서 제대로 갚아 주지!", "Triumphant hearty laugh and warm camaraderie, strong lively finish."]
+  ]
+}

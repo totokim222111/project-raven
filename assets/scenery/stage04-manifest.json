@@ -1,0 +1,537 @@
+{
+  "chapter": "stage04",
+  "file": "stage04-hd.glb",
+  "bytes": 9753844,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "루트는 바닥 기준의 로컬 원점. 하위 가동 노드의 피벗은 각 LOD에 기록."
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "maxSize": 1024,
+    "lodAtlas": "LOD0와 LOD1은 구조물별 동일 아틀라스 사용"
+  },
+  "triangleTotals": {
+    "lod0": 71991,
+    "lod1": 18726
+  },
+  "loaderAdditions": [
+    "native/scenery.mjs에서 __near/__far 대신 -lod0/-lod1을 파싱하고 이름으로 LOD 쌍을 찾는다.",
+    "재질이 여러 개인 노드는 GLTFLoader에서 그룹이 될 수 있으므로 이름을 가진 최상위 노드로 선택한다.",
+    "subnodes에 열거된 캔버스·고리는 해당 LOD의 루트에 딸린다. 복제할 때 자식 계층과 로컬 피벗을 유지한다.",
+    "로드 직후 두 LOD를 숨긴 뒤 인스턴스별 거리로 하나만 켠다. 기존 320/345m 히스테리시스와 1250m 가시 한계를 시작값으로 쓸 수 있다. 반복 배치 구역의 전환 거리는 실제 삼각형 예산에 맞춰 조정한다.",
+    "랜드마크는 GLTFLoader가 만든 PBR 재질을 유지한다. 현재 COLOR_0 전용 공용 셰이더로 재질을 덮어쓰면 UV 색상과 발광이 사라진다. 기존 월드 안개가 필요하면 PBR에 안개를 연결한다.",
+    "정점은 월드 위치가 없는 로컬 좌표다. 기존 배치 피벗을 빼지 말고 인스턴스에 위치와 회전을 적용한다.",
+    "스카이라인과 기존 보조 구조물은 별도 유지한다. 한 구조물의 두 LOD를 같은 스테이지 GLB에서 불러온다."
+  ],
+  "landmarks": {
+    "frame-colonnade": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        52.69,
+        55.145,
+        78.929
+      ],
+      "levels": {
+        "lod0": {
+          "node": "A__frame-colonnade-lod0",
+          "triangles": 14881,
+          "boundsMetres": [
+            [
+              -26.7904,
+              -5.8654,
+              -38.7164
+            ],
+            [
+              25.9,
+              49.28,
+              40.2131
+            ]
+          ],
+          "dimensionsMetres": [
+            52.69,
+            55.145,
+            78.929
+          ],
+          "emissiveMaterials": [
+            "frame-colonnade-paint-and-signals"
+          ]
+        },
+        "lod1": {
+          "node": "A__frame-colonnade-lod1",
+          "triangles": 3784,
+          "boundsMetres": [
+            [
+              -25.9,
+              -5.9862,
+              -38.8266
+            ],
+            [
+              25.9,
+              49.28,
+              38.9072
+            ]
+          ],
+          "dimensionsMetres": [
+            51.8,
+            55.266,
+            77.734
+          ],
+          "emissiveMaterials": [
+            "frame-colonnade-paint-and-signals"
+          ]
+        }
+      },
+      "concept": "frame-colonnade-v2.png",
+      "placement": "Zone A. 진행 축 Z. Y=0이 통과 바닥이고 하단 금틀은 그 아래에 있다.",
+      "source": {
+        "dense": "frame-colonnade-dense.glb",
+        "promptId": "8690c127-0ed2-4fdd-a958-b81f8c3d9a39",
+        "denseTriangles": 839892,
+        "keptTriangles": 291961,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "rendering-gallery": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        99.096,
+        46.825,
+        18.652
+      ],
+      "levels": {
+        "lod0": {
+          "node": "B__rendering-gallery-lod0",
+          "triangles": 12335,
+          "boundsMetres": [
+            [
+              -49.5995,
+              0.0803,
+              -9.4104
+            ],
+            [
+              49.4961,
+              46.9054,
+              9.2414
+            ]
+          ],
+          "dimensionsMetres": [
+            99.096,
+            46.825,
+            18.652
+          ],
+          "emissiveMaterials": [
+            "gallery-canvas-pixels",
+            "rendering-gallery-paint-and-signals"
+          ],
+          "subnodes": [
+            {
+              "node": "B__rendering-gallery-canvas-lod0",
+              "pivotMetres": [
+                0.0,
+                22.350000381469727,
+                5.409999847412109
+              ],
+              "triangles": 2,
+              "role": "emissive-canvas"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "B__rendering-gallery-lod1",
+          "triangles": 2969,
+          "boundsMetres": [
+            [
+              -49.4763,
+              0.0712,
+              -9.1112
+            ],
+            [
+              49.2791,
+              46.7118,
+              8.9684
+            ]
+          ],
+          "dimensionsMetres": [
+            98.755,
+            46.641,
+            18.08
+          ],
+          "emissiveMaterials": [
+            "gallery-canvas-pixels",
+            "rendering-gallery-paint-and-signals"
+          ],
+          "subnodes": [
+            {
+              "node": "B__rendering-gallery-canvas-lod1",
+              "pivotMetres": [
+                0.0,
+                22.350000381469727,
+                5.409999847412109
+              ],
+              "triangles": 2,
+              "role": "emissive-canvas"
+            }
+          ]
+        }
+      },
+      "concept": "rendering-gallery-v2.png",
+      "placement": "Zone B. +Z에 발광 캔버스가 있다. 각 LOD의 canvas 하위 노드를 별도로 표시할 수 있다.",
+      "source": {
+        "dense": "rendering-gallery-dense.glb",
+        "promptId": "cd65d1ca-08fc-4412-b24b-9d7c45fc07a8",
+        "denseTriangles": 1864470,
+        "bakeTriangles": 1134141,
+        "keptTriangles": 991448,
+        "blenderVersion": "4.4.0"
+      },
+      "retouch2": {
+        "method": "ImageGen 창작 풍경화, sRGB 발광 맵과 4픽셀 주사선",
+        "painting": "gallery-night-cathedral.png",
+        "canvasTexturePixels": [
+          1024,
+          357
+        ]
+      }
+    },
+    "stained-glass-dome": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        214.84,
+        162.0,
+        215.4
+      ],
+      "levels": {
+        "lod0": {
+          "node": "C__stained-glass-dome-lod0",
+          "triangles": 20216,
+          "boundsMetres": [
+            [
+              -107.42,
+              0.0,
+              -107.7002
+            ],
+            [
+              107.42,
+              162.0,
+              107.7002
+            ]
+          ],
+          "dimensionsMetres": [
+            214.84,
+            162.0,
+            215.4
+          ],
+          "emissiveMaterials": [
+            "dome-drum-signals",
+            "dome-leaded-glass"
+          ]
+        },
+        "lod1": {
+          "node": "C__stained-glass-dome-lod1",
+          "triangles": 4798,
+          "boundsMetres": [
+            [
+              -107.42,
+              0.0,
+              -107.7002
+            ],
+            [
+              107.42,
+              162.0,
+              107.7002
+            ]
+          ],
+          "dimensionsMetres": [
+            214.84,
+            162.0,
+            215.4
+          ],
+          "emissiveMaterials": [
+            "dome-drum-signals",
+            "dome-leaded-glass"
+          ]
+        }
+      },
+      "concept": "stained-glass-dome-v2.png",
+      "placement": "Zone C. 명세의 경기장 돔 지름 220m. +Z 방향에 주 출입구.",
+      "source": {
+        "dense": "stained-glass-dome-dense.glb",
+        "promptId": "901e1c82-5ef7-4ffc-801b-2dda14bcbe32",
+        "denseTriangles": 4930364,
+        "bakeTriangles": 954470,
+        "keptTriangles": 670756,
+        "blenderVersion": "4.4.0"
+      },
+      "retouch2": {
+        "method": "원래 유리와 지붕 유지, Blender의 대리석 원통형 아케이드·기둥·계단",
+        "openingMetres": {
+          "width": 33.0,
+          "direction": "+Z and -Z",
+          "stairsRise": 2.64,
+          "lowerArchSpring": 38.2
+        }
+      }
+    },
+    "orbital-telescope-pair": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        31.62,
+        37.202,
+        31.98
+      ],
+      "levels": {
+        "lod0": {
+          "node": "D__orbital-telescope-pair-lod0",
+          "triangles": 10281,
+          "boundsMetres": [
+            [
+              -15.81,
+              0.0,
+              -15.81
+            ],
+            [
+              15.81,
+              37.2021,
+              16.17
+            ]
+          ],
+          "dimensionsMetres": [
+            31.62,
+            37.202,
+            31.98
+          ],
+          "emissiveMaterials": [
+            "dish-feed-signal",
+            "dish-service-blue"
+          ]
+        },
+        "lod1": {
+          "node": "D__orbital-telescope-pair-lod1",
+          "triangles": 3285,
+          "boundsMetres": [
+            [
+              -15.81,
+              0.0,
+              -15.81
+            ],
+            [
+              15.81,
+              37.2021,
+              16.17
+            ]
+          ],
+          "dimensionsMetres": [
+            31.62,
+            37.202,
+            31.98
+          ],
+          "emissiveMaterials": [
+            "dish-feed-signal",
+            "dish-service-blue"
+          ]
+        }
+      },
+      "concept": "orbital-telescope-pair-v2.png",
+      "placement": "Zone D. 망원경 한 기. 2회 배치하고 접시가 향하는 +Z를 기준으로 회전.",
+      "source": {
+        "dense": "orbital-telescope-pair-dense.glb",
+        "promptId": "3e881986-78c4-41c6-a563-799b09de1cb2",
+        "denseTriangles": 5723926,
+        "bakeTriangles": 1166331,
+        "keptTriangles": 418885,
+        "blenderVersion": "4.4.0"
+      },
+      "retouch2": {
+        "method": "기존 지지부의 평면 감축·각도 법선, 원래 받침의 윤곽에 맞춘 평면 석재 판과 띠",
+        "region": "망원경 받침. 접시, 요크, 급전부, 청색등 보존"
+      }
+    },
+    "armillary-sphere": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        30.062,
+        31.342,
+        29.846
+      ],
+      "levels": {
+        "lod0": {
+          "node": "C__armillary-sphere-lod0",
+          "triangles": 14278,
+          "boundsMetres": [
+            [
+              -15.0308,
+              0.0384,
+              -14.8436
+            ],
+            [
+              15.0308,
+              31.38,
+              15.0022
+            ]
+          ],
+          "dimensionsMetres": [
+            30.062,
+            31.342,
+            29.846
+          ],
+          "emissiveMaterials": [
+            "armillary-orb-lamp"
+          ],
+          "subnodes": [
+            {
+              "node": "C__armillary-sphere-ring-01-lod0",
+              "pivotMetres": [
+                0.0,
+                16.700000762939453,
+                0.0
+              ],
+              "triangles": 2272,
+              "role": "rotate-axis",
+              "rotationAxis": [
+                0.05993410870073356,
+                0.9489567210949481,
+                0.30965956162045677
+              ]
+            },
+            {
+              "node": "C__armillary-sphere-ring-02-lod0",
+              "pivotMetres": [
+                0.0,
+                16.700000762939453,
+                0.0
+              ],
+              "triangles": 2272,
+              "role": "rotate-axis",
+              "rotationAxis": [
+                0.7758014118813452,
+                0.49369180756085607,
+                -0.39293837744639565
+              ]
+            },
+            {
+              "node": "C__armillary-sphere-ring-03-lod0",
+              "pivotMetres": [
+                0.0,
+                16.700000762939453,
+                0.0
+              ],
+              "triangles": 2272,
+              "role": "rotate-axis",
+              "rotationAxis": [
+                -0.7495129747981631,
+                0.31979220258054963,
+                -0.5796233671772462
+              ]
+            }
+          ]
+        },
+        "lod1": {
+          "node": "C__armillary-sphere-lod1",
+          "triangles": 3890,
+          "boundsMetres": [
+            [
+              -15.0187,
+              0.0019,
+              -14.8627
+            ],
+            [
+              15.0187,
+              31.38,
+              14.9122
+            ]
+          ],
+          "dimensionsMetres": [
+            30.037,
+            31.378,
+            29.775
+          ],
+          "emissiveMaterials": [
+            "armillary-orb-lamp"
+          ],
+          "subnodes": [
+            {
+              "node": "C__armillary-sphere-ring-01-lod1",
+              "pivotMetres": [
+                0.0,
+                16.700000762939453,
+                0.0
+              ],
+              "triangles": 496,
+              "role": "rotate-axis",
+              "rotationAxis": [
+                0.05993410870073356,
+                0.9489567210949481,
+                0.30965956162045677
+              ]
+            },
+            {
+              "node": "C__armillary-sphere-ring-02-lod1",
+              "pivotMetres": [
+                0.0,
+                16.700000762939453,
+                0.0
+              ],
+              "triangles": 496,
+              "role": "rotate-axis",
+              "rotationAxis": [
+                0.7758014118813452,
+                0.49369180756085607,
+                -0.39293837744639565
+              ]
+            },
+            {
+              "node": "C__armillary-sphere-ring-03-lod1",
+              "pivotMetres": [
+                0.0,
+                16.700000762939453,
+                0.0
+              ],
+              "triangles": 496,
+              "role": "rotate-axis",
+              "rotationAxis": [
+                -0.7495129747981631,
+                0.31979220258054963,
+                -0.5796233671772462
+              ]
+            }
+          ]
+        }
+      },
+      "concept": "armillary-sphere-v2.png",
+      "placement": "Zone C. 고리 외경 약 30m. 세 하위 고리는 공통 구 중심에서 각각 회전.",
+      "source": {
+        "dense": "armillary-sphere-dense.glb",
+        "promptId": "babf6ba9-d3e4-4e85-855c-508b3f4688c2",
+        "denseTriangles": 2763972,
+        "bakeTriangles": 889398,
+        "keptTriangles": 108441,
+        "blenderVersion": "4.4.0"
+      }
+    }
+  }
+}

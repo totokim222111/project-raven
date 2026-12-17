@@ -1,0 +1,623 @@
+{
+  "chapter": "stage05",
+  "file": "stage05-train.glb",
+  "bytes": 4616860,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "triangleTotals": {
+    "lod0": 32504,
+    "lod1": 7768
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "size": [
+      960,
+      768
+    ]
+  },
+  "loaderAdditions": [
+    "인스턴스마다 LOD 하나를 표시한다.",
+    "PBR 재질과 발광 자식 노드를 보존한다."
+  ],
+  "consist": "HYPER-TRAIN-09",
+  "consistGapMetres": 2,
+  "consistLengthMetres": 144,
+  "cars": {
+    "train-loco": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        6.0,
+        7.0,
+        32.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "train-loco-lod0",
+          "triangles": 7196,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -16.0
+            ],
+            [
+              3.0,
+              7.0,
+              16.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            32.0
+          ],
+          "emissiveMaterials": [
+            "train-loco-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-loco-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 1512,
+              "role": "발광부"
+            },
+            {
+              "node": "train-loco-engine-hatch-lod0",
+              "pivotMetres": [
+                0.0,
+                3.5299999713897705,
+                15.59000015258789
+              ],
+              "triangles": 144,
+              "role": "기관부 코어를 가리는 장갑판"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "train-loco-lod1",
+          "triangles": 1764,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -16.0
+            ],
+            [
+              3.0,
+              7.0,
+              16.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            32.0
+          ],
+          "emissiveMaterials": [
+            "train-loco-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-loco-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 528,
+              "role": "발광부"
+            },
+            {
+              "node": "train-loco-engine-hatch-lod1",
+              "pivotMetres": [
+                0.0,
+                3.5299999713897705,
+                15.59000015258789
+              ],
+              "triangles": 48,
+              "role": "기관부 코어를 가리는 장갑판"
+            }
+          ]
+        }
+      },
+      "concept": "train-loco.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "a7f47af6-b6b4-4ab6-bd88-c1244954ba99",
+        "dense": "train-loco-dense.glb",
+        "denseTriangles": 2079144,
+        "blenderVersion": "4.4.0"
+      },
+      "node": "train-loco",
+      "consistOffsetZ": 0,
+      "sockets": [
+        {
+          "node": "socket-turret-1-1",
+          "translationMetres": [
+            0,
+            7,
+            7.1
+          ]
+        },
+        {
+          "node": "socket-turret-1-2",
+          "translationMetres": [
+            0,
+            7,
+            -7.1
+          ]
+        },
+        {
+          "node": "socket-engine-core",
+          "translationMetres": [
+            0,
+            3.64,
+            15.84
+          ]
+        }
+      ]
+    },
+    "train-car-2": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        6.0,
+        7.0,
+        26.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "train-car-2-lod0",
+          "triangles": 7116,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-2-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-2-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 1512,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "train-car-2-lod1",
+          "triangles": 1756,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-2-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-2-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 528,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "train-car-2.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "dd09b3a2-bf31-41dc-a16c-398d94bdc011",
+        "dense": "train-car-2-dense.glb",
+        "denseTriangles": 1249258,
+        "blenderVersion": "4.4.0"
+      },
+      "node": "train-car-2",
+      "consistOffsetZ": -31,
+      "sockets": [
+        {
+          "node": "socket-turret-2-1",
+          "translationMetres": [
+            0,
+            7,
+            7.1
+          ]
+        },
+        {
+          "node": "socket-turret-2-2",
+          "translationMetres": [
+            0,
+            7,
+            -7.1
+          ]
+        },
+        {
+          "node": "socket-core-2",
+          "translationMetres": [
+            0,
+            7,
+            0
+          ]
+        }
+      ]
+    },
+    "train-car-3": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        6.0,
+        7.0,
+        26.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "train-car-3-lod0",
+          "triangles": 7116,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-3-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-3-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 1512,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "train-car-3-lod1",
+          "triangles": 1756,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-3-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-3-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 528,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "train-car-3.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "80096af6-4614-43c1-99fa-fa57133a2117",
+        "dense": "train-car-3-dense.glb",
+        "denseTriangles": 1506566,
+        "blenderVersion": "4.4.0"
+      },
+      "node": "train-car-3",
+      "consistOffsetZ": -59,
+      "sockets": [
+        {
+          "node": "socket-turret-3-1",
+          "translationMetres": [
+            0,
+            7,
+            7.1
+          ]
+        },
+        {
+          "node": "socket-turret-3-2",
+          "translationMetres": [
+            0,
+            7,
+            -7.1
+          ]
+        },
+        {
+          "node": "socket-core-3",
+          "translationMetres": [
+            0,
+            7,
+            0
+          ]
+        }
+      ]
+    },
+    "train-car-4": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        6.0,
+        7.0,
+        26.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "train-car-4-lod0",
+          "triangles": 5604,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-4-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-4-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 360,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "train-car-4-lod1",
+          "triangles": 1252,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-4-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-4-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 240,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "train-car-4.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "9c9a2ffa-e1e4-47a7-89ce-e78803fec59c",
+        "dense": "train-car-4-dense.glb",
+        "denseTriangles": 1874670,
+        "blenderVersion": "4.4.0"
+      },
+      "node": "train-car-4",
+      "consistOffsetZ": -87,
+      "sockets": [
+        {
+          "node": "socket-core-4",
+          "translationMetres": [
+            0,
+            7,
+            0
+          ]
+        }
+      ]
+    },
+    "train-car-5": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        6.0,
+        7.0,
+        26.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "train-car-5-lod0",
+          "triangles": 5472,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-5-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-5-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 360,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "train-car-5-lod1",
+          "triangles": 1240,
+          "boundsMetres": [
+            [
+              -3.0,
+              0.0,
+              -13.0
+            ],
+            [
+              3.0,
+              7.0,
+              13.0
+            ]
+          ],
+          "dimensionsMetres": [
+            6.0,
+            7.0,
+            26.0
+          ],
+          "emissiveMaterials": [
+            "train-car-5-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "train-car-5-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 240,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "train-car-5.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "18190b52-4549-4b8d-aedf-a34a2859b77e",
+        "dense": "train-car-5-dense.glb",
+        "denseTriangles": 2634068,
+        "blenderVersion": "4.4.0"
+      },
+      "node": "train-car-5",
+      "consistOffsetZ": -115,
+      "sockets": []
+    }
+  }
+}

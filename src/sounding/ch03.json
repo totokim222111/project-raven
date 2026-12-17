@@ -1,0 +1,37 @@
+{
+  "number": 3,
+  "title": "한 칸의 밤",
+  "origin": "로그인항 상공",
+  "place": "제97 현상소",
+  "client": "실버핸드",
+  "brief": "배관에서 건진 타 버린 필름 한 칸을 복원하기 위해 상공 제97 현상소로 올라가라. 비주얼 모델 에이스 뮤즈가 옥상 촬영장을 장악하고 있다.",
+  "focus": "필름 한 칸 복원 · 뮤즈 격파",
+  "cast": "뮤즈 · 인피니티 스파크",
+  "sponsorFace": "raven-handler",
+  "bonus": "검은 네거티브",
+  "bonusCR": 35000,
+  "bountyCap": 100850,
+  "par": 372,
+  "fieldReport": "상영 시간　·　한 프레임",
+  "mail": {
+    "from": "뮤즈",
+    "face": "raven-muse",
+    "subject": "무편집본",
+    "body": "나, 빈 의자를 찍은 게 아니야.\n방금까지 거기 앉아 있던 사람—세관 감별기에 찍어 봐.\n\n동봉　원본 1매\n유효 기간　다음 상영까지"
+  },
+  "news": "제97 현상소　·　무기한 휴관　　예매 1석",
+  "radio": [
+    ["s03-a", "silverhand", "아직 전기가 들어온다. 옥상 영사기를 돌려라.", "낡은 설비를 확인하는 건조한 목소리."],
+    ["s03-b", "muse", "잠깐, 거기 그대로 서 봐. 역광에 부스터 불꽃까지, 너 프레임 안에 꽤 예쁘게 들어오네?", "Amused alluring rival director framing a shot, smooth knowing smile, unhurried teasing cadence.", "hostile"],
+    ["s03-c", "muse", "얘들아, 조명 망치지 마. 저 신입은 내 메인 컷에 쓸 거니까 적당히 몰아 세워 줘.", "Playful elegant command to her camera drones, warm confident teasing authority.", "hostile"],
+    ["s03-j", "muse", "오른쪽 조명 좀 올려 줄래? 그림자가 하나 모자라.", "A film director asking a friend for a tiny favour. Smile softly, then lower your voice in genuine curiosity.", "hostile"],
+    ["s03-d", "silverhand", "불이 꺼져도 움직이지 마라.", "짧게, 아주 낮은 경고."],
+    ["s03-k", "silverhand", "왼쪽 영사기가 거꾸로 돈다. 조명탑부터 꺼라.", "시선을 고정하고 간결히 일러 준다."],
+    ["s03-l", "muse", "잠깐. 너, 아까도 그쪽으로 피했어. 또 해 봐.", "The director is riveted by a repeated movement. Amused recognition followed by an almost intimate request.", "hostile"],
+    ["s03-e", "muse", "이상하네. 방금 인화한 사진에 네 그림자만 두 개야.", "Brief genuine surprise catching her breath, then smooth intrigued curiosity.", "hostile"],
+    ["s03-f", "muse", "좋아, 여기서부턴 내가 직접 찍어 줄게. 인피니티 스파크 전개! 도망쳐도 돼, 쫓아가는 컷이 더 근사하거든.", "Thrilling poised boss entrance, glamorous playful danger and crisp rhythm.", "hostile"],
+    ["s03-g", "muse", "눈부시지? 사방에서 터지는 플래시 사이로 뚫고 들어와 봐. 웃어, 레이븐. 딱 한 번만.", "Rhythmic teasing challenge in high-speed flight, bright sharp smile, sincere final request.", "hostile"],
+    ["s03-h", "muse", "컷! 완패네. 방금 마지막에 보인 그 기동은 나만 소장할게. 인화지는 가져가. 세관에 찍어 봐야 진짜 주인이 나올 거야.", "Graceful concession with a wry smile, poised private warmth as she hands over the clue."],
+    ["s03-i", "silverhand", "빈 의자가 아직 흔들리는군. …세관으로 보내라.", "잠시 보고 나서 결정을 내린다."]
+  ]
+}

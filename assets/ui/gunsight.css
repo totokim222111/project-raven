@@ -1,0 +1,141 @@
+@font-face{font-family:'Gulf Instruments';src:url('../fonts/GulfInstruments.woff2') format('woff2');font-display:swap}
+/* The canvas supplies the projected instruments. The transparent anchors reserve their footprints. */
+#visor-layout{position:absolute;inset:0;pointer-events:none}
+#sight-glass{display:block;width:100%;height:100%;background:transparent}
+#visor-layout .glass-space{position:absolute;pointer-events:none}
+#hud .glass-access,#hud .glass-access *{pointer-events:none}
+#hud .glass-access{position:absolute!important;width:1px!important;height:1px!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);border:0!important;white-space:nowrap!important}
+#hud #reticle{width:0;height:0;border:0;box-shadow:none}
+#hud #reticle i,#hud #target>i,#hud #target.hard:after{display:none}
+#hud #target{width:var(--contact-size,80px);height:var(--contact-size,80px);filter:none;pointer-events:none}
+#hud #target .contact-glyph{opacity:0;display:block;width:100%;height:100%}
+/* A single set of visible target numbers is painted on the shared sight.
+   The DOM meters remain available to assistive technology. */
+#hud #target>span,#hud #target>small,#hud #target .target-acs{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#hud #target:before,#hud #target:after{display:none}
+#touch .touch-wing [data-act] small{display:none}
+#marks .blip.courier{color:#ffe4a3;background:#28302baf;padding:1px 4px;border-left:2px solid #eab86b}
+
+#battle.aftermath #visor-layout,#battle.aftermath #marks,#battle.aftermath #target,#battle.aftermath #tip,#battle.aftermath #warning,#battle.aftermath #touch{opacity:0;pointer-events:none;transition:opacity .16s ease-out}
+
+#hud :is(#vr-switch,#pause-btn){top:var(--ally-foot,105px)}
+
+/* Auxiliary symbology is an optical overlay. Only the strokes are backed,
+   so a cloud, horizon or enemy crossing an instrument stays visible. */
+#hud,#touch{
+  --optical-white:color-mix(in srgb,var(--sensor-color,#b0ebdf) 50%,white);
+  --optical-dim:color-mix(in srgb,var(--sensor-color,#b0ebdf) 73%,#c3d1cd);
+  --optical-active:color-mix(in srgb,var(--sensor-color,#b0ebdf) 69%,white);
+  --optical-shadow:0 1px 1px #182a30,0 0 2px #13232c;
+}
+#hud #marks .blip:not(.course-marker){background:none;border:0;box-shadow:none;text-shadow:var(--optical-shadow)}
+#hud #marks .blip:not(.relic):not(.course-marker):not(.courier){color:#ebd6c7;font-size:12px}
+#hud #marks .blip.courier,#hud #marks .blip.relic{
+  color:#e5e8d1;font:570 11px/1.3 system-ui,sans-serif;padding:1px 3px;
+}
+#hud #marks .blip.courier{border-inline-start:1px solid #e3d6ad}
+#marks .course-marker{
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;text-align:center;
+  width:clamp(104px,10vw,146px);height:42px;padding:0;column-gap:0;
+  font:600 clamp(12px,.92vw,14px)/1.12 system-ui,sans-serif;letter-spacing:.01em;
+  text-shadow:var(--optical-shadow);color:var(--course-color);
+}
+#marks .course-marker::before,#marks .course-marker::after{content:none}
+#marks .course-marker b,#marks .course-marker small{
+  background:none;border:0;box-shadow:none;border-radius:0;padding:0;
+}
+#marks .course-marker b{grid-row:2;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff1c5;font-weight:600}
+#marks .course-marker small{grid-row:1;font:700 clamp(17px,1.37vw,23px)/1.12 'Gulf Instruments',system-ui,sans-serif;color:var(--course-color);letter-spacing:.015em}
+#hud #marks .course-marker s{display:block;position:absolute;pointer-events:none;height:1.5px;background:var(--course-color);box-shadow:0 0 1px 1px #342b1cd9;transform-origin:0 50%}
+#hud #marks .course-marker i{
+  display:block;left:calc(50% + var(--pin-x,0px));top:calc(50% + var(--pin-y,0px));width:27px;height:27px;padding:0;
+  background:none;border:0;border-radius:0;clip-path:none;box-shadow:none;filter:none;
+  transform:translate(-50%,-50%);
+}
+#hud #marks .course-marker i::before,#hud #marks .course-marker i::after{content:none}
+#hud #marks .course-marker[data-placement=edge] i{transform:translate(-50%,-50%) rotate(var(--course-angle,0rad))}
+#hud #marks .course-marker i canvas{display:block;width:100%;height:100%}
+
+#hud :is(#pause-btn,#vr-switch){
+  background:transparent;border:0;border-radius:0;box-shadow:none;min-height:42px;
+  font:550 12px/1 system-ui,sans-serif;color:var(--optical-white);text-shadow:var(--optical-shadow);
+  transition:color .1s;
+}
+#hud #pause-btn{right:max(2.2%,env(safe-area-inset-right));min-width:42px}
+#hud #vr-switch{right:calc(max(2.2%,env(safe-area-inset-right)) + 47px);padding:4px 7px}
+#hud :is(#pause-btn,#vr-switch) svg{filter:drop-shadow(0 1px 1px #26383d)}
+#hud :is(#pause-btn,#vr-switch)::after{
+  content:'';position:absolute;left:8px;right:8px;bottom:5px;height:1px;
+  background:linear-gradient(to right,#daebe8 0 5px,#b7d3d773 5px 62%,transparent);
+}
+#hud :is(#pause-btn,#vr-switch):is(:hover,:focus-visible){color:#fff9e8}
+#hud :is(#pause-btn,#vr-switch):focus-visible,#touch button:focus-visible{outline:1.5px solid #d4f5ed;outline-offset:-2px}
+
+#touch{--key:clamp(44px,6vw,58px);--row:clamp(44px,10.9vh,48px)}
+#touch .touch-wing [data-stick]{
+  border:0;box-shadow:none;background:transparent;border-radius:50%;
+  color:var(--optical-dim);filter:drop-shadow(0 1px .9px #26393d);
+}
+#touch .touch-wing [data-stick]::before,#touch .touch-wing [data-stick]::after{
+  content:'';position:absolute;pointer-events:none;inset:3%;border:1.15px solid currentColor;border-radius:50%;
+  mask-image:repeating-conic-gradient(from 14deg,#000 0 52deg,transparent 52deg 90deg);
+}
+#touch .touch-wing [data-stick]::after{
+  inset:10%;border-width:.75px;color:var(--optical-dim);opacity:.72;
+  mask-image:repeating-conic-gradient(from -2deg,#000 0 4deg,transparent 4deg 45deg);
+}
+#touch .touch-wing [data-stick] i{
+  position:relative;width:37%;height:37%;background:transparent;box-shadow:none;border:1px solid currentColor;color:var(--optical-active);
+}
+#touch .touch-wing [data-stick] i::after{
+  content:'';position:absolute;top:50%;left:50%;width:5px;height:5px;
+  border-top:1px solid currentColor;border-left:1px solid currentColor;transform:translate(-50%,-35%) rotate(45deg);
+}
+#touch .touch-wing [data-stick=aim] i::after{width:4px;height:4px;border:1px solid currentColor;border-radius:50%;transform:translate(-50%,-50%)}
+body.touch-play #touch .touch-wing button,body.touch-play #touch .touch-flight button{
+  position:relative;isolation:isolate;color:var(--optical-white);text-shadow:var(--optical-shadow);font-family:'Barlow C',system-ui,sans-serif;
+  font-weight:590;line-height:1.05;letter-spacing:.03em;border:0;border-radius:0;background:transparent;box-shadow:none;
+  -webkit-tap-highlight-color:transparent;
+}
+body.touch-play #touch .touch-wing button{font-size:clamp(13px,1.6vw,16px)}
+body.touch-play #touch .touch-flight button{padding:3px 5px;min-width:43px;min-height:42px;font-size:11px}
+#touch .touch-wing button::before,#touch .touch-flight button::before{
+  content:'';position:absolute;left:5px;right:5px;top:5px;bottom:5px;pointer-events:none;
+  --tick:color-mix(in srgb,var(--optical-dim) 85%,transparent);
+  background:
+    linear-gradient(var(--tick),var(--tick)) left bottom/6px 1px no-repeat,
+    linear-gradient(var(--tick),var(--tick)) left bottom/1px 5px no-repeat,
+    linear-gradient(var(--tick),var(--tick)) right top/6px 1px no-repeat,
+    linear-gradient(var(--tick),var(--tick)) right top/1px 5px no-repeat;
+  filter:drop-shadow(0 .6px .7px #27353c);
+}
+#touch .touch-flight button::before{
+  top:auto;bottom:6px;left:5px;right:5px;height:2px;
+  background:linear-gradient(90deg,#d6e7e7 0 3px,#bcd2d477 3px 71%,transparent 71%);
+}
+body.touch-play #touch .touch-wing [data-act^=w]{
+  background:linear-gradient(90deg,var(--optical-active) 0 var(--ready,100%),#748b9187 var(--ready,100%) 100%) center calc(100% - 8px)/calc(100% - 20px) 1.5px no-repeat;
+}
+#touch .touch-wing [data-act^=w]::after{
+  top:auto;bottom:5px;left:10px;width:var(--heat,0%);max-width:calc(100% - 20px);
+  height:1px;background:#f1bba0;pointer-events:none;
+}
+#touch .touch-wing [data-act^=w] small{display:none}
+#touch .touch-wing [data-act^=w]:is([data-mode=reload],[data-mode=vent],[data-mode=empty]) small{
+  display:block;color:#f9c49d;font-size:9px;line-height:1;
+}
+body.touch-play #touch [aria-pressed=true]{color:var(--optical-active)}
+body.touch-play #touch [aria-pressed=true]::before{background:linear-gradient(90deg,#d4fff3 0 81%,transparent 81%)}
+body.touch-play #touch button:is(.pressed,:active){color:#fff4d6;background-color:rgba(172,216,214,.11)}
+#touch button:is(.pressed,:active)::before{--tick:#ffe9b8}
+@media(max-height:500px),(max-width:700px){
+  #marks .course-marker{font-size:11px;height:34px;width:98px}
+  #hud #marks .course-marker i{width:22px;height:22px}
+  #hud :is(#pause-btn,#vr-switch){min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  #hud .hud-btn,#touch button,#boss-hud .line i{transition:none}
+}
+

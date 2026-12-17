@@ -1,0 +1,462 @@
+{
+  "chapter": "stage05",
+  "file": "stage05-hd.glb",
+  "bytes": 5568564,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "triangleTotals": {
+    "lod0": 42750,
+    "lod1": 15264
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "size": [
+      960,
+      768
+    ]
+  },
+  "loaderAdditions": [
+    "인스턴스마다 LOD 하나를 표시한다.",
+    "PBR 재질과 발광 자식 노드를 보존한다."
+  ],
+  "landmarks": {
+    "tollgate-arch": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        70.0,
+        35.208,
+        15.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "tollgate-arch-lod0",
+          "triangles": 6408,
+          "boundsMetres": [
+            [
+              -35.0,
+              0.0,
+              -7.5
+            ],
+            [
+              35.0,
+              35.2085,
+              7.5
+            ]
+          ],
+          "dimensionsMetres": [
+            70.0,
+            35.208,
+            15.0
+          ],
+          "emissiveMaterials": [
+            "tollgate-arch-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "tollgate-arch-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 1104,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "tollgate-arch-lod1",
+          "triangles": 2504,
+          "boundsMetres": [
+            [
+              -35.0,
+              0.0,
+              -7.5
+            ],
+            [
+              35.0,
+              35.2085,
+              7.5
+            ]
+          ],
+          "dimensionsMetres": [
+            70.0,
+            35.208,
+            15.0
+          ],
+          "emissiveMaterials": [
+            "tollgate-arch-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "tollgate-arch-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 880,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "tollgate-arch.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "adad521d-c979-434d-b776-4341492ae0de",
+        "dense": "tollgate-arch-dense.glb",
+        "denseTriangles": 3965050,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "through": "Z",
+        "lanes": 8,
+        "lanePitchMetres": 7.5,
+        "deckClearWidthMetres": 60,
+        "centerClearHeightMetres": 21
+      }
+    },
+    "rest-area-deck": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        60.0,
+        15.914,
+        40.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "rest-area-deck-lod0",
+          "triangles": 10002,
+          "boundsMetres": [
+            [
+              -30.0,
+              0.0,
+              -20.0
+            ],
+            [
+              30.0,
+              15.9143,
+              20.0
+            ]
+          ],
+          "dimensionsMetres": [
+            60.0,
+            15.914,
+            40.0
+          ],
+          "emissiveMaterials": [
+            "rest-area-deck-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "rest-area-deck-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 516,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "rest-area-deck-lod1",
+          "triangles": 3780,
+          "boundsMetres": [
+            [
+              -30.0,
+              0.0,
+              -20.0
+            ],
+            [
+              30.0,
+              15.9143,
+              20.0
+            ]
+          ],
+          "dimensionsMetres": [
+            60.0,
+            15.914,
+            40.0
+          ],
+          "emissiveMaterials": [
+            "rest-area-deck-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "rest-area-deck-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 516,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "rest-area-deck.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "35871e28-5000-4764-876b-ec9ad59a3988",
+        "dense": "rest-area-deck-dense.glb",
+        "denseTriangles": 4709320,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "entry": "+Z 쪽 열린 데크",
+        "footprintMetres": [
+          60,
+          40
+        ],
+        "deckYMetres": 2.9
+      }
+    },
+    "bay-bridge-pylon": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        78.4,
+        160.0,
+        205.41
+      ],
+      "levels": {
+        "lod0": {
+          "node": "bay-bridge-pylon-lod0",
+          "triangles": 15352,
+          "boundsMetres": [
+            [
+              -39.2,
+              0.0,
+              -102.705
+            ],
+            [
+              39.2,
+              160.0,
+              102.705
+            ]
+          ],
+          "dimensionsMetres": [
+            78.4,
+            160.0,
+            205.41
+          ],
+          "emissiveMaterials": [
+            "bay-bridge-pylon-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "bay-bridge-pylon-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 1032,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "bay-bridge-pylon-lod1",
+          "triangles": 4560,
+          "boundsMetres": [
+            [
+              -39.2,
+              0.0,
+              -102.705
+            ],
+            [
+              39.2,
+              160.0,
+              102.705
+            ]
+          ],
+          "dimensionsMetres": [
+            78.4,
+            160.0,
+            205.41
+          ],
+          "emissiveMaterials": [
+            "bay-bridge-pylon-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "bay-bridge-pylon-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 840,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "bay-bridge-pylon.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "1bef9993-a5f2-4e17-a7a8-0c64fd3b9405",
+        "dense": "bay-bridge-pylon-dense.glb",
+        "denseTriangles": 1605722,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "through": "Z",
+        "deckYMetres": 42,
+        "towerCentresZ": [
+          -49,
+          49
+        ],
+        "mainCablePlanesX": [
+          -23,
+          23
+        ],
+        "spanMetres": 98
+      }
+    },
+    "terminal-tunnel-portal": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        90.0,
+        50.0,
+        52.185
+      ],
+      "levels": {
+        "lod0": {
+          "node": "terminal-tunnel-portal-lod0",
+          "triangles": 10988,
+          "boundsMetres": [
+            [
+              -45.0,
+              0.0,
+              -26.0
+            ],
+            [
+              45.0,
+              50.0,
+              26.185
+            ]
+          ],
+          "dimensionsMetres": [
+            90.0,
+            50.0,
+            52.185
+          ],
+          "emissiveMaterials": [
+            "terminal-tunnel-portal-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "terminal-tunnel-portal-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 4344,
+              "role": "발광부"
+            },
+            {
+              "node": "terminal-tunnel-portal-interior-baffle-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                -24
+              ],
+              "triangles": 12,
+              "role": "터널 깊이를 가리는 후단 시야막"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "terminal-tunnel-portal-lod1",
+          "triangles": 4420,
+          "boundsMetres": [
+            [
+              -45.0,
+              0.0,
+              -26.0
+            ],
+            [
+              45.0,
+              50.0,
+              26.185
+            ]
+          ],
+          "dimensionsMetres": [
+            90.0,
+            50.0,
+            52.185
+          ],
+          "emissiveMaterials": [
+            "terminal-tunnel-portal-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "terminal-tunnel-portal-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 1332,
+              "role": "발광부"
+            },
+            {
+              "node": "terminal-tunnel-portal-interior-baffle-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                -24
+              ],
+              "triangles": 12,
+              "role": "터널 깊이를 가리는 후단 시야막"
+            }
+          ]
+        }
+      },
+      "concept": "terminal-tunnel-portal.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "ef1e7b89-a39a-450a-9263-a79e1b71e624",
+        "dense": "terminal-tunnel-portal-dense.glb",
+        "denseTriangles": 9919706,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "entrance": "+Z",
+        "interior": "-Z",
+        "openingWidthMetres": 57,
+        "openingCrownMetres": 31,
+        "baffleZMetres": -24.0
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "size": 1024,
+  "decals": [
+    {
+      "name": "hazard-strip-a",
+      "x": 8,
+      "y": 8,
+      "w": 496,
+      "h": 64,
+      "blend": "alpha",
+      "metersWide": 12
+    },
+    {
+      "name": "hazard-strip-b",
+      "x": 520,
+      "y": 8,
+      "w": 496,
+      "h": 64,
+      "blend": "alpha",
+      "metersWide": 10
+    },
+    {
+      "name": "arrow-a",
+      "x": 8,
+      "y": 88,
+      "w": 176,
+      "h": 128,
+      "blend": "alpha",
+      "metersWide": 3.2
+    },
+    {
+      "name": "arrow-b",
+      "x": 200,
+      "y": 88,
+      "w": 176,
+      "h": 128,
+      "blend": "alpha",
+      "metersWide": 3.2
+    },
+    {
+      "name": "crack-a",
+      "x": 392,
+      "y": 88,
+      "w": 192,
+      "h": 128,
+      "blend": "multiply",
+      "metersWide": 5
+    },
+    {
+      "name": "crack-b",
+      "x": 600,
+      "y": 88,
+      "w": 192,
+      "h": 128,
+      "blend": "multiply",
+      "metersWide": 4.8
+    },
+    {
+      "name": "crack-c",
+      "x": 808,
+      "y": 88,
+      "w": 208,
+      "h": 128,
+      "blend": "multiply",
+      "metersWide": 6
+    },
+    {
+      "name": "scorch-a",
+      "x": 8,
+      "y": 232,
+      "w": 190,
+      "h": 168,
+      "blend": "multiply",
+      "metersWide": 4.8
+    },
+    {
+      "name": "scorch-b",
+      "x": 214,
+      "y": 232,
+      "w": 190,
+      "h": 168,
+      "blend": "multiply",
+      "metersWide": 6
+    },
+    {
+      "name": "scorch-c",
+      "x": 420,
+      "y": 232,
+      "w": 190,
+      "h": 168,
+      "blend": "multiply",
+      "metersWide": 7.2
+    },
+    {
+      "name": "puddle-a",
+      "x": 626,
+      "y": 232,
+      "w": 190,
+      "h": 168,
+      "blend": "alpha",
+      "metersWide": 4.2
+    },
+    {
+      "name": "puddle-b",
+      "x": 832,
+      "y": 232,
+      "w": 184,
+      "h": 168,
+      "blend": "alpha",
+      "metersWide": 3.8
+    },
+    {
+      "name": "oil-stain",
+      "x": 8,
+      "y": 416,
+      "w": 224,
+      "h": 146,
+      "blend": "alpha",
+      "metersWide": 4.5
+    },
+    {
+      "name": "rust-stain",
+      "x": 248,
+      "y": 416,
+      "w": 224,
+      "h": 146,
+      "blend": "alpha",
+      "metersWide": 4
+    },
+    {
+      "name": "frame-fragment",
+      "x": 488,
+      "y": 416,
+      "w": 528,
+      "h": 218,
+      "blend": "alpha",
+      "metersWide": 6
+    },
+    {
+      "name": "scanline-band",
+      "x": 8,
+      "y": 650,
+      "w": 472,
+      "h": 366,
+      "blend": "add",
+      "metersWide": 9
+    },
+    {
+      "name": "constellation-lines",
+      "x": 496,
+      "y": 650,
+      "w": 520,
+      "h": 366,
+      "blend": "add",
+      "metersWide": 10
+    }
+  ]
+}

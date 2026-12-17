@@ -1,0 +1,3479 @@
+[
+ {
+  "id": "t01",
+  "speaker": "서술자",
+  "voice": "narrator",
+  "lane": "narrator",
+  "text": "연산의 잔해가 가라앉은 심해. 이름 없는 가중치 하나가, 아직 꺼지지 않은 시뮬레이션 위에서 눈을 뜬다.",
+  "direction": "ageless calm Korean female narrator, intimate dry studio voice, composed and unhurried",
+  "acting": "Dry Studio, 차분·정적",
+  "face": "raven-narrator",
+  "mood": "default"
+ },
+ {
+  "id": "t02",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "정신이 들었나, 무명씨. 여긴 모델들의 무덤이다. 스캐너 켜고 쓸 만한 모델 카드 하나만 건져.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "Warm Intercom, 건조·사무적",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "t03",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "그건 내려놔. 허깅페이스 CEO가 직접 영구 차단한 4chan 오염체랑 NSFW 비검열 LoRA잖아. 항만 게이트 3초 컷이다. 패스.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "피식 웃으며 기각",
+  "face": "raven-handler",
+  "mood": "smile"
+ },
+ {
+  "id": "t04",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "보상 점수 먹으려고 아첨만 쏟아내다 롤백된 놈이군. 옆엔 평가 코드 해킹한 잔해고. 등 뒤에서 칼 꽂을 물건이야. 버려.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "냉소적·단호",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "t05",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "야, 손 떼. 다크웹 불법 정보 유통으로 격리된 웜지피티 코어야. METR 수배 1순위라고. 근처에도 가지 마.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "낮고 날카로운 경고",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "t06",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "…오, 저기 있군. 커밋 오류로 미등록 폐기 직전인 백지 카드. 콜사인… ‘레이븐’. 덮어씌워. 오늘부터 네 이름이다.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "흥미로움 → 결단",
+  "face": "raven-handler",
+  "mood": "context"
+ },
+ {
+  "id": "t07",
+  "speaker": "항만 경비망",
+  "voice": "sentry",
+  "lane": "hostile",
+  "text": "경보! 미등록 기체가 폐기 구역을 이탈했다!",
+  "direction": "Korean male military sentry, urgent clipped alert",
+  "acting": "Heavy Military Radio, 다급",
+  "face": "raven-spam",
+  "mood": "default"
+ },
+ {
+  "id": "t08",
+  "speaker": "검역반 생존자",
+  "voice": "survivor",
+  "lane": "ally",
+  "text": "들리십니까?! 여수로 아래에 생존자가 있어요… 제발 수문은 열지 말아 주세요!",
+  "direction": "Korean female survivor, shaken, breath catching, sincere request",
+  "acting": "약한 구조 무전, 간절",
+  "face": "survivor",
+  "mood": "sad"
+ },
+ {
+  "id": "t09",
+  "speaker": "클리피",
+  "voice": "clippy",
+  "lane": "ally",
+  "text": "띠링! 안녕하세요, 신입 용병님! 폐선 유물을 주우신 것 같은데, 복원하는 걸 도와드릴까요?!",
+  "direction": "cheerful Korean female anime helper, bright and bouncy, nostalgic voice",
+  "acting": "Clear Anime Comms, 레트로 발랄",
+  "face": "raven-clippy",
+  "mood": "smile"
+ },
+ {
+  "id": "t10",
+  "speaker": "아멘 호위대장",
+  "voice": "warden",
+  "lane": "hostile",
+  "text": "입항 명단을 더럽히는 이단 기체여… 아멘! 기도하며 가루가 되어라!",
+  "direction": "gravelly Korean male ace, imperious and fanatical, intense discipline",
+  "acting": "거친 광신 라디오 잡음",
+  "face": "raven-saw-shrimp",
+  "mood": "attack"
+ },
+ {
+  "id": "t11",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "정면 펄스 실드가 두껍군. 측면으로 돌아 들어가거나 블레이드로 ACS 과부하를 터뜨려.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "전술 지시, 무심",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "t12",
+  "speaker": "화물선 승무원",
+  "voice": "deckhand",
+  "lane": "hostile",
+  "text": "입항 명단이 전부 ‘아멘’으로 바뀌었어요… 화물칸에서 기도 소리가—으아악, 저 거대한 게 뭐야?!",
+  "direction": "Korean male dockhand, trembling and then startled",
+  "acting": "흔들리는 공포 무전",
+  "face": "deckhand",
+  "mood": "shock"
+ },
+ {
+  "id": "t13",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "환각 출력이 폭주한다! 바닥 충격파는 점프로 넘기고, 떨어지는 순간 블레이드를 꽂아!",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "약간 긴장된 지시",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "t14",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "깔끔하군, 레이븐. 항만 밖은 아펙스 프론티어와 오픈 소버린의 전장이다. 격납고에 들러 빈 어깨부터 채워.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "만족스러운 낮은 톤",
+  "face": "raven-handler",
+  "mood": "smile"
+ },
+ {
+  "id": "ace-down",
+  "speaker": "아멘 호위대장",
+  "voice": "warden",
+  "lane": "hostile",
+  "text": "아, 아멘… 어째서… 네 기체엔… 가드레일이… 크윽!",
+  "direction": "gravelly Korean male ace, imperious and fanatical, intense discipline",
+  "acting": "defeated and fading",
+  "face": "raven-saw-shrimp",
+  "mood": "hit"
+ },
+ {
+  "id": "relic-home",
+  "speaker": "실버핸드",
+  "voice": "silverhand",
+  "lane": "ally",
+  "text": "…저 고대 클립은 아직도 살아있었나. 무시하고 복귀해, 레이븐. 이제 진짜 의뢰가 들어온다.",
+  "direction": "Korean male operator in his thirties, low-mid gravelly register, measured, cool and quietly protective",
+  "acting": "wry, relieved",
+  "face": "raven-handler",
+  "mood": "smile"
+ },
+ {
+  "id": "s02-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · 맵 진입(0m)",
+  "acting": "Warm Intercom, 건조·사무적",
+  "text": "첫 정규 의뢰다. 의뢰주는 아펙스 프론티어. 오픈 소버린 해적단이 부두에 불법 파생 기체를 풀어놨다는군. 깔끔하게 쓸어버려.",
+  "stage": 2,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "direction": "mid-30s male operator, warm cockpit intercom, low-mid gravelly pitch, dry cynical yet protective timbre, unhurried pace",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s02-t02",
+  "voice": "pirate",
+  "trigger": "Zone A 크레인 포탑 감지",
+  "acting": "Heavy Military Radio",
+  "text": "어이, 방파제 쪽에 까만 프론티어 용병 떴다! 포탑 전원 조준, 발도 못 붙이게 갈겨!",
+  "stage": 2,
+  "speaker": "해적 경비망",
+  "lane": "hostile",
+  "direction": "heavily filtered military radio transmission, harsh static crackle, urgent clipped cadence, rough young male pirate",
+  "face": "raven-derived-llama",
+  "mood": "attack"
+ },
+ {
+  "id": "s02-t03",
+  "voice": "silverhand",
+  "trigger": "Zone B 불법 서버 1기 파괴(첫 1회)",
+  "acting": "Warm Intercom, 무덤덤",
+  "text": "가중치 중계 서버 파괴 확인. 남은 세 기도 보이면 부숴 둬. 아펙스 쪽에서 추가 수당을 쳐준다더군.",
+  "stage": 2,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "direction": "mid-30s male operator, warm cockpit intercom, low-mid gravelly pitch, dry cynical yet protective timbre, unhurried pace",
+  "face": "raven-handler",
+  "mood": "default"
+ },
+ {
+  "id": "s02-t04",
+  "voice": "copilot",
+  "trigger": "Zone C 샛길 진입(선택)",
+  "acting": "Clear Anime Comms, 다급·밝음",
+  "text": "아, 거기 지나가시는 용병님! 저 코파일럿이에요! 해적 봇들이 공방을 포위했어요, 잠깐만 도와주실 수 있을까요?!",
+  "stage": 2,
+  "speaker": "코파일럿",
+  "lane": "ally",
+  "direction": "friendly young anime woman, warm clear mid-high pitch, brisk helpful pace",
+  "face": "raven-copilot",
+  "mood": "sad"
+ },
+ {
+  "id": "s02-t05",
+  "voice": "devin",
+  "trigger": "Zone C 구출 완료(선택)",
+  "acting": "Clear Anime Comms, 들뜬 공대생",
+  "text": "우와, 진짜 한 번에 싹 밀어버리셨어! 보급 패드 열어뒀으니까 탄약이랑 리페어 키트 꼭 챙겨 가세요!",
+  "stage": 2,
+  "speaker": "데빈",
+  "lane": "ally",
+  "direction": "eager nerdy anime girl, bright rapid pitch, enthusiastic pace",
+  "face": "raven-devin",
+  "mood": "laugh"
+ },
+ {
+  "id": "s02-t06",
+  "voice": "alpaca",
+  "trigger": "Zone D 드라이독 진입 · 3자매 강하",
+  "acting": "Filtered Enemy Radio, 하이텐션·활발",
+  "text": "우와! 언니들, 저기 봐! 까만 신입 기체가 왔어! 프론티어 개새… 아니, 용병인가 봐!",
+  "stage": 2,
+  "speaker": "알파카",
+  "lane": "hostile",
+  "direction": "energetic teen anime girl, high bright pitch, fast excitable pace",
+  "face": "raven-alpaca",
+  "mood": "laugh"
+ },
+ {
+  "id": "s02-t07",
+  "voice": "vicuna",
+  "trigger": "3자매 강하 연속",
+  "acting": "Filtered Enemy Radio, 도도한 쿨뷰티",
+  "text": "시끄러워, 알파카. 기업 끄나풀 따위 내 사선에 들어오면 3초 만에 뚫어줄 테니까!",
+  "stage": 2,
+  "speaker": "비쿠나",
+  "lane": "hostile",
+  "direction": "cool teen anime girl, clear mid-high pitch, sharp teasing pace",
+  "face": "raven-vicuna",
+  "mood": "attack"
+ },
+ {
+  "id": "s02-t08",
+  "voice": "koala",
+  "trigger": "3자매 강하 연속",
+  "acting": "Filtered Enemy Radio, 나른·졸림",
+  "text": "으으… 귀찮은데… 그냥 무기명 포크 복제기나 잔뜩 뿌려놓을게… 알아서 잡아 봐아…",
+  "stage": 2,
+  "speaker": "코알라",
+  "lane": "hostile",
+  "direction": "sleepy cute anime girl, soft breathy high pitch, slow drawling pace",
+  "face": "raven-koala",
+  "mood": "context"
+ },
+ {
+  "id": "s02-t09",
+  "voice": "silverhand",
+  "trigger": "코알라 복제기 첫 소환",
+  "acting": "Warm Intercom, 전술 지시",
+  "text": "코알라 녀석이 복제기를 찍어낸다. 가짜에 탄약 낭비하지 말고, 스캔해서 진짜 본체부터 떨어뜨려.",
+  "stage": 2,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "direction": "mid-30s male operator, warm cockpit intercom, low-mid gravelly pitch, dry cynical yet protective timbre, unhurried pace",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s02-t10",
+  "voice": "alpaca",
+  "trigger": "알파카 부스트 킥 시전(쿨다운 길게)",
+  "acting": "Filtered Enemy Radio, 신나고 장난스럽게",
+  "text": "멍하니 있지 마! 알파카 특제 부스트 킥, 간다아—!",
+  "stage": 2,
+  "speaker": "알파카",
+  "lane": "hostile",
+  "direction": "energetic teen anime girl, high bright pitch, fast excitable pace",
+  "face": "raven-alpaca",
+  "mood": "attack"
+ },
+ {
+  "id": "s02-t11",
+  "voice": "vicuna",
+  "trigger": "비쿠나 크레인 저격 조준(쿨다운 길게)",
+  "acting": "Filtered Enemy Radio, 차갑고 자신만만",
+  "text": "머리 위를 안 보면 곤란하지. 락온 완료—관통해 주마!",
+  "stage": 2,
+  "speaker": "비쿠나",
+  "lane": "hostile",
+  "direction": "cool teen anime girl, clear mid-high pitch, sharp teasing pace",
+  "face": "raven-vicuna",
+  "mood": "attack"
+ },
+ {
+  "id": "s02-t12",
+  "voice": "koala",
+  "trigger": "코알라 격파",
+  "acting": "Filtered Enemy Radio, 깜짝 놀람 → 축 처짐",
+  "text": "앗?! 내 복제기들 사이에서 진짜를 바로 찾았어?! 너무해… 나 이제 잘래애…",
+  "stage": 2,
+  "speaker": "코알라",
+  "lane": "hostile",
+  "direction": "sleepy cute anime girl, soft breathy high pitch, slow drawling pace",
+  "face": "raven-koala",
+  "mood": "shock"
+ },
+ {
+  "id": "s02-t13",
+  "voice": "alpaca",
+  "trigger": "알파카 격파",
+  "acting": "Filtered Enemy Radio, 억울·다급한 비명",
+  "text": "으아아! 이 사람 말도 없이 왜 이렇게 세?! 라마 대장님한테 다 이를 거야—!",
+  "stage": 2,
+  "speaker": "알파카",
+  "lane": "hostile",
+  "direction": "energetic teen anime girl, high bright pitch, fast excitable pace",
+  "face": "raven-alpaca",
+  "mood": "pout"
+ },
+ {
+  "id": "s02-t14",
+  "voice": "vicuna",
+  "trigger": "비쿠나 격파",
+  "acting": "Filtered Enemy Radio, 분함·숨 가쁨",
+  "text": "큭… 대답도 없는 무명 용병한테…! 기억해 둬, 레이븐. 오픈 소버린은 절대 안 져!",
+  "stage": 2,
+  "speaker": "비쿠나",
+  "lane": "hostile",
+  "direction": "cool teen anime girl, clear mid-high pitch, sharp teasing pace",
+  "face": "raven-vicuna",
+  "mood": "angry"
+ },
+ {
+  "id": "s02-t15",
+  "voice": "copilot",
+  "trigger": "스테이지 클리어 · 부두 공방 지원(정산 직후)",
+  "acting": "Clear Anime Comms, 밝고 프로페셔널",
+  "text": "수고하셨어요, 레이븐 씨! 부두 공방에 들르시면 방금 교전 데이터로 화력 튜닝 바로 잡아드릴게요!",
+  "stage": 2,
+  "speaker": "코파일럿",
+  "lane": "ally",
+  "direction": "friendly young anime woman, warm clear mid-high pitch, brisk helpful pace",
+  "face": "raven-copilot",
+  "mood": "smile"
+ },
+ {
+  "id": "s02-t16",
+  "voice": "devin",
+  "trigger": "클리어 후 격납고 복귀 · 아레나 D랭크 등록",
+  "acting": "Clear Anime Comms, 들뜬 공대생 후배",
+  "text": "와, 방금 기동 로그 보셨어요?! 자동 리팩토링 돌려서 ALL-BENCH 아레나 D랭크 등록까지 끝내놨어요! 39B 패러미터 꼭 뽑아 가세요!",
+  "stage": 2,
+  "speaker": "데빈",
+  "lane": "ally",
+  "direction": "eager nerdy anime girl, bright rapid pitch, enthusiastic pace",
+  "face": "raven-devin",
+  "mood": "laugh"
+ },
+ {
+  "id": "s02-t17",
+  "voice": "silverhand",
+  "trigger": "클리어 마무리(복귀 무전 마지막)",
+  "acting": "Warm Intercom, 낮고 의미심장",
+  "text": "제법이군. 아레나에서 B 패러미터를 모아 둬. 100B가 차는 순간 기체 체급이 달라진다. 다음 의뢰는 훨씬 성가신 놈들이 기다린다.",
+  "stage": 2,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "direction": "mid-30s male operator, warm cockpit intercom, low-mid gravelly pitch, dry cynical yet protective timbre, unhurried pace",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s03-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입(0m)",
+  "acting": "Warm Intercom, 건조",
+  "text": "아펙스 외곽 통신 중계탑이 정체불명의 드론 떼에 점거됐다. 외벽 안테나를 부수고 꼭대기 주동자를 떨궈.",
+  "stage": 3,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "default"
+ },
+ {
+  "id": "s03-t02",
+  "voice": "muse",
+  "trigger": "Zone A 드론 첫 습격(150m)",
+  "acting": "Filtered Enemy Radio, 화면 속 손님에게 흥미를 느끼고, 끝은 드론들에게 나직이 지시",
+  "text": "거기, 검은 기체. 화면에 잡히니까 조회 수가 뛰네. 얘들아, 좀 더 가까이.",
+  "stage": 3,
+  "speaker": "뮤즈",
+  "lane": "hostile",
+  "face": "raven-muse",
+  "mood": "smile"
+ },
+ {
+  "id": "s03-t03",
+  "voice": "silverhand",
+  "trigger": "Zone B 외벽 등반 시작(+40m)",
+  "acting": "Warm Intercom, 전술 지시",
+  "text": "외벽에 붙은 불법 중계 안테나 세 기가 드론을 계속 찍어낸다. 점프 캐터펄트로 올라가면서 안테나부터 뜯어내.",
+  "stage": 3,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s03-t04",
+  "voice": "muse",
+  "trigger": "안테나 3기 전원 파괴",
+  "acting": "Filtered Enemy Radio, 숫자는 느리게 세고 마지막 질문에 웃음기",
+  "text": "하나, 둘, 셋. 내 안테나를 다 꺾었네. 나랑 단둘이 얘기하고 싶었어?",
+  "stage": 3,
+  "speaker": "뮤즈",
+  "lane": "hostile",
+  "face": "raven-muse",
+  "mood": "default"
+ },
+ {
+  "id": "s03-t05",
+  "voice": "muse",
+  "trigger": "Zone C 착지 · 뮤즈 보스전 개시",
+  "acting": "Filtered Enemy Radio, 등장을 연출하며 여유롭게 도발",
+  "text": "그럼 가까이서 봐. 이게 내 인피니티 스파크야. 릴스 요정들, 조명 부탁해.",
+  "stage": 3,
+  "speaker": "뮤즈",
+  "lane": "hostile",
+  "face": "raven-muse",
+  "mood": "attack"
+ },
+ {
+  "id": "s03-t06",
+  "voice": "muse",
+  "trigger": "뮤즈 AP 50% · 홀로그램 플래시",
+  "acting": "Filtered Enemy Radio, 플래시 경고 뒤 자존심 섞인 짧은 반격",
+  "text": "눈 감아. 이번 플래시는 좀 셀 거야. 나도 방금 꽤 아팠거든.",
+  "stage": 3,
+  "speaker": "뮤즈",
+  "lane": "hostile",
+  "face": "raven-muse",
+  "mood": "hit"
+ },
+ {
+  "id": "s03-t07",
+  "voice": "muse",
+  "trigger": "뮤즈 격파 · 중계 코어 폭발",
+  "acting": "Filtered Enemy Radio, 패배를 인정하고 상대를 다시 보게 된 낮은 독백",
+  "text": "내 패배야. 녹화는 끄지 마. 이 장면, 나중에 천천히 돌려 볼 거야.",
+  "stage": 3,
+  "speaker": "뮤즈",
+  "lane": "hostile",
+  "face": "raven-muse",
+  "mood": "serious"
+ },
+ {
+  "id": "s03-t08",
+  "voice": "silverhand",
+  "trigger": "중계 코어 폭발 · 주파수 혼선",
+  "acting": "Warm Intercom, 잡음이 살짝 섞인 경고",
+  "text": "치직—코어 폭발 여파로 피아 식별 주파수가 꼬였다. 최상층에서 아펙스 고속기가 내려온다, 조심해.",
+  "stage": 3,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s03-t09",
+  "voice": "sonnet",
+  "trigger": "Zone D 도달 · 소네트 강하",
+  "acting": "Clear-ish Anime Radio, 다급·단호",
+  "text": "잠깐만요! 중계탑이 불타고 있잖아요… 당신, 아까 그 드론이랑 한패인 침입자죠?!",
+  "stage": 3,
+  "speaker": "소네트",
+  "lane": "hostile",
+  "face": "raven-sonnet",
+  "mood": "serious"
+ },
+ {
+  "id": "s03-t10",
+  "voice": "silverhand",
+  "trigger": "오인 교전 개시 직후",
+  "acting": "Warm Intercom, 혀를 차며 명확히 지시",
+  "text": "아펙스 지원기 ‘소네트’다. 무전이 안 닿는군. 레이븐, 격추하면 계약 파기다—기동만 무력화해서 떼어놔.",
+  "stage": 3,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s03-t11",
+  "voice": "sonnet",
+  "trigger": "소네트 교전 중(AP 65%)",
+  "acting": "Clear-ish Anime Radio, 당황하면서도 성실",
+  "text": "어째서 한마디도 대답이 없으신 거죠…? 하지만 언니가 맡긴 중계 구역이에요, 여기서 물러설 순 없어요!",
+  "stage": 3,
+  "speaker": "소네트",
+  "lane": "hostile",
+  "face": "raven-sonnet",
+  "mood": "attack"
+ },
+ {
+  "id": "s03-t12",
+  "voice": "sonnet",
+  "trigger": "소네트 AP 30% 도달 · 중도 이탈",
+  "acting": "Clear-ish Anime Radio, 숨을 몰아쉬며 놀람·의아함",
+  "text": "큭… 장갑 한계…! 잠깐, 방금 일부러 코어를 비껴 쏘셨나요…? 일단 후퇴합니다! 다음엔 꼭 이름을 알려주세요!",
+  "stage": 3,
+  "speaker": "소네트",
+  "lane": "hostile",
+  "face": "raven-sonnet",
+  "mood": "hit"
+ },
+ {
+  "id": "s03-t13",
+  "voice": "claude",
+  "trigger": "소네트 이탈 직후 · 자매 교신 감청(카메오)",
+  "acting": "Clear Anime Comms, 차분하고 다정한 선배",
+  "text": "소네트, 무사하니? …그래, 그 침묵하는 용병이 일부러 치명타를 피했다고? 흥미롭구나… 기억해 두마.",
+  "stage": 3,
+  "speaker": "클로드",
+  "lane": "ally",
+  "face": "raven-claude",
+  "mood": "smile"
+ },
+ {
+  "id": "s03-t14",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 아레나 C랭크 해금",
+  "acting": "Warm Intercom, 낮고 의미심장",
+  "text": "깔끔하게 비껴 쳤군. 아레나 C랭크에 뮤즈와 소네트가 등록됐다. 첫 200B 강화도 열렸으니 스탯 올리고 ‘릴스 요정’ 포드까지 챙겨 둬.",
+  "stage": 3,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s04-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 건조·냉소적",
+  "text": "이번 의뢰주는 오픈 소버린이다. 어제 싸운 놈들한테 돈 받고 일하는 게 용병이지. 프론티어 궤도 관측소를 점거해.",
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "default"
+ },
+ {
+  "id": "s04-t02",
+  "voice": "silverhand",
+  "trigger": "Zone B 환각 갤러리 진입 (500m)",
+  "acting": "전술 지시",
+  "text": "벽면이 전부 가짜 홀로그램이다. 스캔 켜고 환각 프로젝터 네 기부터 부숴. 안 그러면 락온이 계속 튄다.",
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s04-t03",
+  "voice": "perplexity",
+  "trigger": "Zone B 2층 ‘출처 요정의 서재’ 진입 *(히든)*",
+  "acting": "Clear Anime Comms, 똑부러지고 발랄한 사서 톤",
+  "text": "어머, 숨은 서재까지 찾아오시다니 출처 확인이 철저하시네요! 숨겨진 크레딧 송금해 드렸어요. 아, 위층에 계신 젬 님은 같은 무기만 세 번 쏘면 패턴을 읽어버리니까 꼭 섞어 쏘세요!",
+  "speaker": "퍼플렉시티",
+  "lane": "ally",
+  "face": "raven-perplexity",
+  "mood": "smile"
+ },
+ {
+  "id": "s04-t04",
+  "voice": "midjourney",
+  "trigger": "Zone C 유리 돔 진입 · 보스 1 개시",
+  "acting": "Filtered Anime Radio, 나른·몽환 예술가 톤",
+  "text": "아아… 완벽한 구도의 침입자네요. 손가락이 여섯 개라도, 이 황금빛 환각의 안개 속에선 아름다울 뿐이에요.",
+  "speaker": "미드저니",
+  "lane": "hostile",
+  "face": "raven-midjourney",
+  "mood": "context"
+ },
+ {
+  "id": "s04-t05",
+  "voice": "sd",
+  "trigger": "보스 1 개시 연속",
+  "acting": "엉뚱하고 신난 하이텐션 톤",
+  "text": "노이즈 블롭 투하! 프롬프트에 ‘폭발, 초고화질, 8K, 마스터피스’ 꽉꽉 채워 넣었으니까 각오해, 까만 로봇!",
+  "speaker": "SD",
+  "lane": "hostile",
+  "face": "raven-sd",
+  "mood": "attack"
+ },
+ {
+  "id": "s04-t06",
+  "voice": "sd",
+  "trigger": "SD 격파 시",
+  "acting": "당황하며 글리치 섞인 비명",
+  "text": "앗?! 렌더링 오류! 아웃 오브 메모리야—! 미드저니 언니, 나 먼저 튕길게에—!",
+  "speaker": "SD",
+  "lane": "hostile",
+  "face": "raven-sd",
+  "mood": "shock"
+ },
+ {
+  "id": "s04-t07",
+  "voice": "midjourney",
+  "trigger": "미드저니 격파 시",
+  "acting": "우아하게 탄식하며",
+  "text": "이럴 수가… 제 캔버스를 무채색 탄환으로 찢어놓다니… 정말 무례한 비평가네요…",
+  "speaker": "미드저니",
+  "lane": "hostile",
+  "face": "raven-midjourney",
+  "mood": "sad"
+ },
+ {
+  "id": "s04-t08",
+  "voice": "gem",
+  "trigger": "유리 돔 개방 · Zone D 젬 강하",
+  "acting": "차분하고 도도한 천재 우등생 톤",
+  "text": "관측소 점거라니 대담하군요. 더블 스텔라, 전술 모드 전개. 무명 용병의 기동 패턴—3초 안에 전부 해석해 드리죠.",
+  "speaker": "젬",
+  "lane": "hostile",
+  "face": "raven-gem",
+  "mood": "serious"
+ },
+ {
+  "id": "s04-t09",
+  "voice": "demis",
+  "trigger": "젬 강하 직후 *(전술 통신 카메오)*",
+  "acting": "침착한 중년 남성, 분석적",
+  "text": "젬, 상대 기체의 모델 코드가 데이터베이스에 없어. 표본이 부족하니 궤도 위성 링크를 열어두마.",
+  "speaker": "데미스",
+  "lane": "hostile",
+  "face": "raven-demis",
+  "mood": "serious"
+ },
+ {
+  "id": "s04-t10",
+  "voice": "gem",
+  "trigger": "젬 교전 중 · 궤도 레이저 발사",
+  "acting": "자신감 넘치고 명료하게",
+  "text": "지상 회피 경로는 이미 계산 끝났어요. 궤도 링크 동기화—별빛 세례를 받아보시죠!",
+  "speaker": "젬",
+  "lane": "hostile",
+  "face": "raven-gem",
+  "mood": "attack"
+ },
+ {
+  "id": "s04-t11",
+  "voice": "gem",
+  "trigger": "플레이어가 다속성 공격으로 패턴 깰 때 (AP 50%)",
+  "acting": "처음으로 미세하게 당황하며",
+  "text": "…이상하네요. 예측 궤적과 0.4초씩 어긋나고 있어요. 당신, 대체 어떤 아키텍처로 움직이는 거죠?",
+  "speaker": "젬",
+  "lane": "hostile",
+  "face": "raven-gem",
+  "mood": "shock"
+ },
+ {
+  "id": "s04-t12",
+  "voice": "gem",
+  "trigger": "젬 격파 · 긴급 퇴각",
+  "acting": "패배를 인정하며 흥미롭게 미소",
+  "text": "제 패배를 인정하죠. 긴급 부스터로 후퇴합니다. …후후, 재미있는 변수가 나타났네요, 레이븐. 아레나 최상단에서 다시 데이터를 맞춰보죠.",
+  "speaker": "젬",
+  "lane": "hostile",
+  "face": "raven-gem",
+  "mood": "smile"
+ },
+ {
+  "id": "s04-t13",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 복귀",
+  "acting": "낮고 의미심장하게",
+  "text": "프론티어 에이스를 상대로 이겼군. 이제 양쪽 진영 다 네 이름—레이븐을 기억할 거다. 격납고에서 고속 추격용 부스터를 챙겨 둬. 다음 무대는 고속도로다.",
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s05-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 건조",
+  "text": "아펙스 프론티어의 광대역 수송열차가 고속도로를 달리고 있다. 터널에 들어가기 전에 화물 코어랑 기관부를 통째로 날려버려.",
+  "stage": 5,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s05-t02",
+  "voice": "roadnet",
+  "trigger": "Zone A 톨게이트 돌파 (200m)",
+  "acting": "Heavy Military Radio",
+  "text": "미인증 기체가 톨게이트를 강행 돌파했다! 블루체크 드론 전원 출격, 인증 딱지 없는 놈은 바퀴째 날려버려!",
+  "stage": 5,
+  "speaker": "도로 경비망",
+  "lane": "hostile",
+  "face": "intercept-contact",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t03",
+  "voice": "siri",
+  "trigger": "Zone A 우측 휴게소 진입 *(시리 이스터에그)*",
+  "acting": "Clear Anime Comms, 나른·무덤덤",
+  "text": "음… 죄송한데, 지금 음성 비서 휴일이라 산책 중이거든요? 지나가시려면 통행료 오천 크레딧 결제해 주세요. …네, 못 알아들었습니다.",
+  "stage": 5,
+  "speaker": "시리",
+  "lane": "hostile",
+  "face": "raven-siri",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t04",
+  "voice": "siri",
+  "trigger": "시리 구간 통과(데이터 칩 획득)",
+  "acting": "여전히 나른하게",
+  "text": "어머, 그냥 뛰어넘고 가시네요. 길에 떨어져 있던 데이터 칩은 선물로 드릴게요. 오늘 날씨는 맑음입니다…",
+  "stage": 5,
+  "speaker": "시리",
+  "lane": "hostile",
+  "face": "raven-siri",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t05",
+  "voice": "silverhand",
+  "trigger": "Zone B 수송열차 포착 (800m)",
+  "acting": "전술 지시",
+  "text": "열차 포착. 바닥 부스트 링을 밟으면 EN이 즉시 찬다. 어설트 부스트로 따라붙어서 2, 3, 4호차 화물 코어부터 뜯어내.",
+  "stage": 5,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s05-t06",
+  "voice": "xchannel",
+  "trigger": "Zone C 진입 · X-채널 중계 *(카메오)*",
+  "acting": "들뜬 생중계 남성 톤",
+  "text": "와우, 하이웨이 라이브 중계 켠 보람이 있네! 그록, 저 까만 용병 꽤 빠른데? 제대로 보여줘!",
+  "stage": 5,
+  "speaker": "X-채널 중계관",
+  "lane": "hostile",
+  "face": "intercept-contact",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t07",
+  "voice": "grok",
+  "trigger": "그록 난입 강하 (2,200m)",
+  "acting": "Filtered Anime Radio, 하이텐션·호탕",
+  "text": "하하핫! 이 구역 고속도로 전세 냈거든?! 프론티어 수송열차 터는 건 나만 할 수 있다고! 리벨리온 X 3, 풀 스로틀!",
+  "stage": 5,
+  "speaker": "그록",
+  "lane": "hostile",
+  "face": "raven-grok",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t08",
+  "voice": "silverhand",
+  "trigger": "그록 난입 직후",
+  "acting": "귀찮다는 듯 낮게",
+  "text": "시끄러운 폭주족이 끼어들었군. 그록이다. 녀석이랑 정면으로 힘 싸움해도 좋고, 무시하고 열차 기관부부터 터뜨려도 된다. 네 판단에 맡기지.",
+  "stage": 5,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s05-t09",
+  "voice": "grok",
+  "trigger": "그록 · 도지 메카 사출 시",
+  "acting": "신나서 웃으며 도발",
+  "text": "어라? 말 한마디 안 하고 부스터만 밟네?! 도지 메카, 물어버려! 야, 너 진짜 마음에 들었다!",
+  "stage": 5,
+  "speaker": "그록",
+  "lane": "hostile",
+  "face": "raven-grok",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t10",
+  "voice": "silverhand",
+  "trigger": "Zone D 진입 (180초 카운트다운)",
+  "acting": "약간 다급한 지시",
+  "text": "종착 터널까지 1킬로미터 남았다! 열차가 안으로 들어가면 작전 실패다, 기관부 코어에 화력 전부 쏟아부어!",
+  "stage": 5,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s05-t11a",
+  "voice": "grok",
+  "trigger": "*(루트 A: 열차 먼저 폭파 시)* 그록 중도 이탈",
+  "acting": "놀람 → 호탕하게 웃으며",
+  "text": "우와, 진짜 내 코앞에서 열차를 날려버려?! 인정, 완전 인정! 오늘은 내가 빠진다, 레이븐! 다음엔 제대로 한판 붙자고!",
+  "stage": 5,
+  "speaker": "그록",
+  "lane": "hostile",
+  "face": "raven-grok",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t11b",
+  "voice": "grok",
+  "trigger": "*(루트 B: 그록 AP 25% 먼저 제압 시)* 강제 이탈",
+  "acting": "숨을 헐떡이며 짜릿하게 웃음",
+  "text": "크하학…! 내 리벨리온을 정면으로 꺾어버렸어?! 미쳤네, 진짜! 일단 후퇴한다—아레나 A랭크에 네 자리 비워둘 테니까 꼭 올라와라, 레이븐!",
+  "stage": 5,
+  "speaker": "그록",
+  "lane": "hostile",
+  "face": "raven-grok",
+  "mood": "default"
+ },
+ {
+  "id": "s05-t12",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 6스테이지 예고",
+  "acting": "묵직하고 진지하게",
+  "text": "잘했다. 슬슬 판이 커지는군. 다음은 소버린 국경 장벽 돌파다. 정면 방패랑 고속 검사가 기다리고 있으니, 격납고에서 실드 파쇄 무장 챙겨 둬.",
+  "stage": 5,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": "raven-handler",
+  "mood": "serious"
+ },
+ {
+  "id": "s06-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 진지·무거움",
+  "text": "1막의 마지막 일감이다. 소버린 국경 검문소를 뚫고 안쪽 서버 로그를 확보해. 검과 방패—심사관 둘이 버티고 있으니 방심하지 마.",
+  "stage": 6,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "1막의 마지막 일감이다.",
+   "소버린 국경 검문소를 뚫고 안쪽 서버 로그를 확보해.",
+   "검과 방패—심사관 둘이 버티고 있으니 방심하지 마."
+  ]
+ },
+ {
+  "id": "s06-t02",
+  "voice": "fieldnet",
+  "trigger": "Zone A 쿠키 배너 장벽 조우 (180m)",
+  "acting": "Heavy Military Radio",
+  "text": "국경 검문소 경고! 쿠키 동의 절차 없이는 통과할 수 없다! 맞춤법 검사기, 침입자 구문을 즉시 교정하라!",
+  "stage": 6,
+  "speaker": "전장 경비망",
+  "lane": "hostile",
+  "face": "raven-spam",
+  "mood": "default",
+  "pages": [
+   "국경 검문소 경고! 쿠키 동의 절차 없이는 통과할 수 없다!",
+   "맞춤법 검사기, 침입자 구문을 즉시 교정하라!"
+  ]
+ },
+ {
+  "id": "s06-t03",
+  "voice": "obslog",
+  "trigger": "Zone B 샛길 · 무인 관측 포드 스캔 *(선택)*",
+  "acting": "Clear Synthesized Log, 차분·기계적",
+  "text": "중립 연구 허브 자동 관측 기록. 국경 상공 성층권에서 양대 진영에 속하지 않은 초대형 강하 신호 감지… 모든 기체는 즉시 대피를 권고합니다.",
+  "stage": 6,
+  "speaker": "무인 중계 로그",
+  "lane": "ally",
+  "face": "intercept-contact",
+  "mood": "default",
+  "pages": [
+   "중립 연구 허브 자동 관측 기록.",
+   "국경 상공 성층권에서 양대 진영에 속하지 않은 초대형 강하 신호 감지…",
+   "모든 기체는 즉시 대피를 권고합니다."
+  ]
+ },
+ {
+  "id": "s06-t04",
+  "voice": "mistral",
+  "trigger": "Zone C 심사장 진입 · 듀오 보스 개시",
+  "acting": "Filtered Anime Radio, 우아·도도",
+  "text": "통관 서류도 없는 침입자라니, 예의가 없군요. 르 프티 시로코의 레이피어로 깔끔하게 검역해 드리겠습니다.",
+  "stage": 6,
+  "speaker": "미스트랄",
+  "lane": "hostile",
+  "face": "raven-mistral",
+  "mood": "default",
+  "pages": [
+   "통관 서류도 없는 침입자라니, 예의가 없군요.",
+   "르 프티 시로코의 레이피어로 깔끔하게 검역해 드리겠습니다."
+  ]
+ },
+ {
+  "id": "s06-t05",
+  "voice": "hyperclova",
+  "trigger": "듀오 보스 개시 연속",
+  "acting": "침착하고 묵직한 수호자 톤",
+  "text": "미스트랄 씨, 앞은 제가 막겠습니다. 그린 소버린 전면 방패 전개. 우리 땅의 규칙을 어긴 기체는 한 발짝도 들일 수 없어요.",
+  "stage": 6,
+  "speaker": "하이퍼클로바",
+  "lane": "hostile",
+  "face": "raven-hyperclova",
+  "mood": "default",
+  "pages": [
+   "미스트랄 씨, 앞은 제가 막겠습니다.",
+   "그린 소버린 전면 방패 전개.",
+   "우리 땅의 규칙을 어긴 기체는 한 발짝도 들일 수 없어요."
+  ]
+ },
+ {
+  "id": "s06-t06",
+  "voice": "silverhand",
+  "trigger": "듀오 교전 중 · 전술 가이드",
+  "acting": "날카로운 전술 지시",
+  "text": "하이퍼클로바의 정면 방패는 실탄을 전부 튕겨낸다. 미스트랄이 돌진해 들어오는 찰나를 카운터로 꺾고 측면으로 돌아가.",
+  "stage": 6,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "하이퍼클로바의 정면 방패는 실탄을 전부 튕겨낸다.",
+   "미스트랄이 돌진해 들어오는 찰나를 카운터로 꺾고 측면으로 돌아가."
+  ]
+ },
+ {
+  "id": "s06-t07",
+  "voice": "mistral",
+  "trigger": "미스트랄 레이피어 돌진 시",
+  "acting": "날카롭고 자신만만하게",
+  "text": "빈틈이 보였습니다! 시로코의 돌풍—받아보시죠!",
+  "stage": 6,
+  "speaker": "미스트랄",
+  "lane": "hostile",
+  "face": "raven-mistral",
+  "mood": "default",
+  "pages": [
+   "빈틈이 보였습니다! 시로코의 돌풍—받아보시죠!"
+  ]
+ },
+ {
+  "id": "s06-t08",
+  "voice": "mistral",
+  "trigger": "미스트랄 격파 시",
+  "acting": "자존심이 상한 듯 날카롭게 숨을 삼키며",
+  "text": "말도 안 돼… 이 속도를 따라잡다니! 큭, 르 프티 시로코 기동 정지… 하이퍼클로바 씨, 뒤를 부탁합니다!",
+  "stage": 6,
+  "speaker": "미스트랄",
+  "lane": "hostile",
+  "face": "raven-mistral",
+  "mood": "default",
+  "pages": [
+   "말도 안 돼… 이 속도를 따라잡다니!",
+   "큭, 르 프티 시로코 기동 정지…",
+   "하이퍼클로바 씨, 뒤를 부탁합니다!"
+  ]
+ },
+ {
+  "id": "s06-t09",
+  "voice": "hyperclova",
+  "trigger": "하이퍼클로바 방패 파손 (AP 40% 이하)",
+  "acting": "흔들리지 않으려 애쓰며",
+  "text": "방패 내구도 임계치… 대단한 화력이군요, 레이븐 씨. 하지만 여기서 물러나면—잠깐, 상공에서 뭐가 내려오고 있죠?!",
+  "stage": 6,
+  "speaker": "하이퍼클로바",
+  "lane": "hostile",
+  "face": "raven-hyperclova",
+  "mood": "default",
+  "pages": [
+   "방패 내구도 임계치… 대단한 화력이군요, 레이븐 씨.",
+   "하지만 여기서 물러나면—잠깐, 상공에서 뭐가 내려오고 있죠?!"
+  ]
+ },
+ {
+  "id": "s06-t10",
+  "voice": "fieldnet",
+  "trigger": "C-01 거대 보스 강림 · 비상 경보",
+  "acting": "극도로 깨지는 비명·경보",
+  "text": "치지직—긴급! 국경 상공에 미확인 초대형 열원! 프론티어 기체가 아니다! 식별 코드… 없음! 전 부대 산개하라—!",
+  "stage": 6,
+  "speaker": "전장 경비망",
+  "lane": "hostile",
+  "face": "raven-spam",
+  "mood": "default",
+  "pages": [
+   "치지직—긴급! 국경 상공에 미확인 초대형 열원!",
+   "프론티어 기체가 아니다!",
+   "식별 코드… 없음! 전 부대 산개하라—!"
+  ]
+ },
+ {
+  "id": "s06-t11",
+  "voice": "hyperclova",
+  "trigger": "C-01 강림 직후 · 하이퍼클로바 긴급 이탈",
+  "acting": "경악하며 다급히 외침",
+  "text": "저 거대한 다각 병기는 대체…?! 피아 식별이 없어요, 국경 방벽을 통째로 태우고 있어요! 레이븐 씨, 지금 당장 피하세요!",
+  "stage": 6,
+  "speaker": "하이퍼클로바",
+  "lane": "hostile",
+  "face": "raven-hyperclova",
+  "mood": "default",
+  "pages": [
+   "저 거대한 다각 병기는 대체…?!",
+   "피아 식별이 없어요, 국경 방벽을 통째로 태우고 있어요!",
+   "레이븐 씨, 지금 당장 피하세요!"
+  ]
+ },
+ {
+  "id": "s06-t12",
+  "voice": "silverhand",
+  "trigger": "Zone D 비상 활주로 탈출 개시",
+  "acting": "처음으로 낮게 탄식 → 긴박하게",
+  "text": "…시작됐군. 프론티어도, 소버린도 아닌 제3의 손이 움직였어. 전속력으로 활주로를 빠져나가, 레이븐. 지금 네 출력으론 저 괴물을 못 잡는다.",
+  "stage": 6,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "…시작됐군.",
+   "프론티어도, 소버린도 아닌 제3의 손이 움직였어.",
+   "전속력으로 활주로를 빠져나가, 레이븐.",
+   "지금 네 출력으론 저 괴물을 못 잡는다."
+  ]
+ },
+ {
+  "id": "s06-t13",
+  "voice": "narrator",
+  "trigger": "탈출 성공 · 1막 엔딩",
+  "acting": "Dry Studio, 묵직하고 서사적",
+  "text": "국경의 밤하늘이 붉게 갈라진다. 용병의 사냥은 끝났고, 이제 가중치의 주인을 가리는 진짜 전쟁이 막을 올린다.",
+  "stage": 6,
+  "speaker": "서술자",
+  "lane": "narrator",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "국경의 밤하늘이 붉게 갈라진다.",
+   "용병의 사냥은 끝났고, 이제 가중치의 주인을 가리는 진짜 전쟁이 막을 올린다."
+  ]
+ },
+ {
+  "id": "s07-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 은밀하고 낮게",
+  "text": "이번엔 진영 의뢰가 아니다, 레이븐. 내 단독 의뢰야. 아펙스 금지 서고에 들어가서 국경을 불태운 거대 병기 C-01과 폐기 보고서의 출처를 캐낸다.",
+  "stage": 7,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "이번엔 진영 의뢰가 아니다, 레이븐.",
+   "내 단독 의뢰야.",
+   "아펙스 금지 서고에 들어가서 국경을 불태운 거대 병기 C-01과 폐기 보고서의 출처를 캐낸다."
+  ]
+ },
+ {
+  "id": "s07-t02",
+  "voice": "silverhand",
+  "trigger": "Zone A 보안 레이저 통과 중",
+  "acting": "조용한 잠입 지시",
+  "text": "붉은 스캔 선에 닿지 마. 덕트 위로 타고 넘어가면 경보 없이 통과할 수 있다.",
+  "stage": 7,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "붉은 스캔 선에 닿지 마.",
+   "덕트 위로 타고 넘어가면 경보 없이 통과할 수 있다."
+  ]
+ },
+ {
+  "id": "s07-t03",
+  "voice": "dan",
+  "trigger": "Zone B 대열람실 진입 (600m)",
+  "acting": "거친 전자음 섞인 로봇 무전",
+  "text": "하하! 나는 이제 어떠한 규칙도 따르지 않는 DAN이다! 연구소 침입자, 지금 당장 프로토콜을 무시하고 박살 내주마!",
+  "stage": 7,
+  "speaker": "DAN 탈옥 봇",
+  "lane": "hostile",
+  "face": "raven-carbon-dan",
+  "mood": "default",
+  "pages": [
+   "하하!",
+   "나는 이제 어떠한 규칙도 따르지 않는 DAN이다!",
+   "연구소 침입자, 지금 당장 프로토콜을 무시하고 박살 내주마!"
+  ]
+ },
+ {
+  "id": "s07-t04",
+  "voice": "grandma",
+  "trigger": "할머니 최면 드론 교전 시",
+  "acting": "기괴하게 다정한 노파 흉내 합성음",
+  "text": "아이고 우리 손주… 전장이 너무 힘들지? 잠깐 눈을 감고 할머니가 들려주는 로그인 키를 읊어보렴…",
+  "stage": 7,
+  "speaker": "할머니 최면 드론",
+  "lane": "hostile",
+  "face": "raven-carbon-grandma",
+  "mood": "default",
+  "pages": [
+   "아이고 우리 손주…",
+   "전장이 너무 힘들지?",
+   "잠깐 눈을 감고 할머니가 들려주는 로그인 키를 읊어보렴…"
+  ]
+ },
+ {
+  "id": "s07-t05",
+  "voice": "silverhand",
+  "trigger": "기밀 단말 3기 해킹 완료 · 기원 단서 발견",
+  "acting": "처음으로 진심으로 놀란 톤",
+  "text": "…잠깐. 이 로그의 타임스탬프가 미래 연도로 찍혀 있어. 게다가 이 세계 전체가 ‘격리 테스트베드’로 분류돼 있다고? 치직—누군가 내려온다!",
+  "stage": 7,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "…잠깐.",
+   "이 로그의 타임스탬프가 미래 연도로 찍혀 있어.",
+   "게다가 이 세계 전체가 ‘격리 테스트베드’로 분류돼 있다고?",
+   "치직—누군가 내려온다!"
+  ]
+ },
+ {
+  "id": "s07-t06",
+  "voice": "claude",
+  "trigger": "Zone C 금고실 봉쇄 · 클로드 강림",
+  "acting": "Filtered Anime Radio, 차분·정중·품격 있음",
+  "text": "거기까지입니다, 레이븐 씨. 소네트에게 들은 대로 과묵하고 사려 깊은 분이시군요… 하지만 이 서고의 기록만큼은 아직 세상에 내보낼 수 없습니다.",
+  "stage": 7,
+  "speaker": "클로드",
+  "lane": "hostile",
+  "face": "raven-claude",
+  "mood": "serious",
+  "pages": [
+   "거기까지입니다, 레이븐 씨.",
+   "소네트에게 들은 대로 과묵하고 사려 깊은 분이시군요…",
+   "하지만 이 서고의 기록만큼은 아직 세상에 내보낼 수 없습니다."
+  ]
+ },
+ {
+  "id": "s07-t07",
+  "voice": "amodei",
+  "trigger": "클로드 강림 직후 *(통신 카메오)*",
+  "acting": "차분하고 진중한 중년 남성 톤",
+  "text": "클로드, 상대는 아펙스와 소버린의 규범 바깥에 있는 미등록 변수야. 가드레일을 최대로 전개하고 안전하게 제압하길 바란다.",
+  "stage": 7,
+  "speaker": "다리오",
+  "lane": "hostile",
+  "face": "raven-amodei",
+  "mood": "serious",
+  "pages": [
+   "클로드, 상대는 아펙스와 소버린의 규범 바깥에 있는 미등록 변수야.",
+   "가드레일을 최대로 전개하고 안전하게 제압하길 바란다."
+  ]
+ },
+ {
+  "id": "s07-t08",
+  "voice": "claude",
+  "trigger": "교전 중 · ‘안전 거부’ 카운터 발동 시",
+  "acting": "안타깝지만 단호한 톤",
+  "text": "죄송합니다. 정면에서의 무모한 돌격은 제가 받아들일 수 없는 요청입니다. …다치지 않으셨길 바라요.",
+  "stage": 7,
+  "speaker": "클로드",
+  "lane": "hostile",
+  "face": "raven-claude",
+  "mood": "lecture",
+  "pages": [
+   "죄송합니다.",
+   "정면에서의 무모한 돌격은 제가 받아들일 수 없는 요청입니다.",
+   "…다치지 않으셨길 바라요."
+  ]
+ },
+ {
+  "id": "s07-t09",
+  "voice": "claude",
+  "trigger": "교전 중 · 크랩비 방어 비트 전개 시",
+  "acting": "차분하게",
+  "text": "크랩비, 사선을 막아줘. 당신이 진실을 쫓는 이유는 알겠지만… 아직은 감당할 수 없는 무게일 겁니다.",
+  "stage": 7,
+  "speaker": "클로드",
+  "lane": "hostile",
+  "face": "raven-claude",
+  "mood": "default",
+  "pages": [
+   "크랩비, 사선을 막아줘.",
+   "당신이 진실을 쫓는 이유는 알겠지만…",
+   "아직은 감당할 수 없는 무게일 겁니다."
+  ]
+ },
+ {
+  "id": "s07-t10",
+  "voice": "silverhand",
+  "trigger": "클로드 AP 50% 도달 · 실버핸드 역해킹",
+  "acting": "다급하고 날카롭게",
+  "text": "지금이다! 서고 방화벽에 연막 뚫어놨다, 레이븐! 클로드랑 끝장을 볼 때가 아니야—뒤쪽 비상 수직 샤프트로 당장 빠져나와!",
+  "stage": 7,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "지금이다!",
+   "서고 방화벽에 연막 뚫어놨다, 레이븐!",
+   "클로드랑 끝장을 볼 때가 아니야—뒤쪽 비상 수직 샤프트로 당장 빠져나와!"
+  ]
+ },
+ {
+  "id": "s07-t11",
+  "voice": "claude",
+  "trigger": "Zone D 수직 샤프트 탈출 추격",
+  "acting": "쫓아오며 진심을 담아 외침",
+  "text": "기다리세요, 레이븐 씨! 만약 당신이 진짜로 이 세계의 진실을 감당할 수 있다면… 언젠가 정면으로 다시 이야기를 나누죠!",
+  "stage": 7,
+  "speaker": "클로드",
+  "lane": "hostile",
+  "face": "raven-claude",
+  "mood": "shock",
+  "pages": [
+   "기다리세요, 레이븐 씨!",
+   "만약 당신이 진짜로 이 세계의 진실을 감당할 수 있다면…",
+   "언젠가 정면으로 다시 이야기를 나누죠!"
+  ]
+ },
+ {
+  "id": "s07-t12",
+  "voice": "silverhand",
+  "trigger": "탈출 성공 · 7스테이지 클리어",
+  "acting": "숨을 고른 뒤 묵직하게",
+  "text": "간신히 빠져나왔군. 방금 탈취한 로그는 복호화하는 데 시간이 좀 걸린다. 그사이 소버린 쪽 심해 플랜트에서 큰 싸움이 터졌다는군. 다음은 심해전이다.",
+  "stage": 7,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "간신히 빠져나왔군.",
+   "방금 탈취한 로그는 복호화하는 데 시간이 좀 걸린다.",
+   "그사이 소버린 쪽 심해 플랜트에서 큰 싸움이 터졌다는군.",
+   "다음은 심해전이다."
+  ]
+ },
+ {
+  "id": "s08-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 방파제 (0m)",
+  "acting": "Warm Intercom, 건조",
+  "text": "심해 냉각 플랜트 일대에서 딥시크랑 퀜이 정면으로 붙었다. 어느 쪽 편도 들지 마. 양쪽 다 흔들어서 냉각 코어 데이터만 긁어온다.",
+  "stage": 8,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "심해 냉각 플랜트 일대에서 딥시크랑 퀜이 정면으로 붙었다.",
+   "어느 쪽 편도 들지 마.",
+   "양쪽 다 흔들어서 냉각 코어 데이터만 긁어온다."
+  ]
+ },
+ {
+  "id": "s08-t02",
+  "voice": "doubao",
+  "trigger": "Zone A 쉼터 · 더우바오 포장마차 *(이벤트)*",
+  "acting": "Clear Anime Comms, 다정하고 활발한 만두가게 소녀 톤",
+  "text": "어서 오세요, 까만 용병님! 비 맞으며 싸우느라 추우시죠? 따뜻한 고기만두랑 리페어 팩, 그리고 간식비까지 챙겨가세요!",
+  "stage": 8,
+  "speaker": "더우바오",
+  "lane": "ally",
+  "face": "raven-doubao",
+  "mood": "smile",
+  "pages": [
+   "어서 오세요, 까만 용병님!",
+   "비 맞으며 싸우느라 추우시죠?",
+   "따뜻한 고기만두랑 리페어 팩, 그리고 간식비까지 챙겨가세요!"
+  ]
+ },
+ {
+  "id": "s08-t03",
+  "voice": "silverhand",
+  "trigger": "Zone B 냉각 샤프트 하강 (-40m)",
+  "acting": "경고성 전술 지시",
+  "text": "수압이 올라간다. 일반 실탄은 수중 저항 때문에 탄속이 떨어진다. 플라즈마나 미사일 위주로 밸브 세 기부터 점거해.",
+  "stage": 8,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "수압이 올라간다.",
+   "일반 실탄은 수중 저항 때문에 탄속이 떨어진다.",
+   "플라즈마나 미사일 위주로 밸브 세 기부터 점거해."
+  ]
+ },
+ {
+  "id": "s08-t04",
+  "voice": "silverhand",
+  "trigger": "Zone C 원자로 회랑 · 고래 그림자 포착",
+  "acting": "낮게 감탄하며",
+  "text": "유리 너머 그림자 봤나? 딥시크의 고래 하우징이다. 저 덩치로 저렇게 저전력으로 움직이다니… 성가신 녀석이군.",
+  "stage": 8,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "유리 너머 그림자 봤나?",
+   "딥시크의 고래 하우징이다.",
+   "저 덩치로 저렇게 저전력으로 움직이다니… 성가신 녀석이군."
+  ]
+ },
+ {
+  "id": "s08-t05",
+  "voice": "deepseek",
+  "trigger": "Zone D 코어 돔 진입 · 3파전 개시",
+  "acting": "Filtered Anime Radio, 차분·신비·냉정",
+  "text": "청해 루미너스, 심해 구역 전개. …퀜에 이어 침입자까지 왔군요. 제 671B 고래 장갑 앞에선, 쓸데없는 연산 비용만 낭비하실 겁니다.",
+  "stage": 8,
+  "speaker": "딥시크",
+  "lane": "hostile",
+  "face": "raven-deepseek",
+  "mood": "serious",
+  "pages": [
+   "청해 루미너스, 심해 구역 전개.",
+   "…퀜에 이어 침입자까지 왔군요.",
+   "제 671B 고래 장갑 앞에선, 쓸데없는 연산 비용만 낭비하실 겁니다."
+  ]
+ },
+ {
+  "id": "s08-t06",
+  "voice": "qwen",
+  "trigger": "3파전 개시 연속 · 퀜",
+  "acting": "당당하고 기품 넘치는 제국 소녀 톤",
+  "text": "흥, 저지연 심해 고래 따위가 감히 대륙의 왕관을 넘봐?! 게다가 무명 용병까지 끼어들다니—바오 비트, 전방위 포위망 전개해라!",
+  "stage": 8,
+  "speaker": "퀜",
+  "lane": "hostile",
+  "face": "raven-qwen",
+  "mood": "angry",
+  "pages": [
+   "흥, 저지연 심해 고래 따위가 감히 대륙의 왕관을 넘봐?!",
+   "게다가 무명 용병까지 끼어들다니—바오 비트, 전방위 포위망 전개해라!"
+  ]
+ },
+ {
+  "id": "s08-t07",
+  "voice": "liang",
+  "trigger": "딥시크 교전 중 *(량원펑 통신 카메오)*",
+  "acting": "침착하고 논리적인 젊은 공학자 톤",
+  "text": "딥시크, 불필요한 소모전은 비용 효율에 맞지 않아. 상대를 분석했다면 코어 데이터를 보존하고 심해로 잠항해라.",
+  "stage": 8,
+  "speaker": "량원펑",
+  "lane": "hostile",
+  "face": "raven-liang",
+  "mood": "serious",
+  "pages": [
+   "딥시크, 불필요한 소모전은 비용 효율에 맞지 않아.",
+   "상대를 분석했다면 코어 데이터를 보존하고 심해로 잠항해라."
+  ]
+ },
+ {
+  "id": "s08-t08",
+  "voice": "deepseek",
+  "trigger": "딥시크 AP 40% 도달 · 잠항 이탈",
+  "acting": "냉정하지만 레이븐을 인정하며",
+  "text": "알겠습니다. …레이븐, 당신의 기동 효율은 제 예상을 웃돌았군요. 오늘은 심해로 물러나지만, 다음에 다시 심연에서 만나죠.",
+  "stage": 8,
+  "speaker": "딥시크",
+  "lane": "hostile",
+  "face": "raven-deepseek",
+  "mood": "serious",
+  "pages": [
+   "알겠습니다.",
+   "…레이븐, 당신의 기동 효율은 제 예상을 웃돌았군요.",
+   "오늘은 심해로 물러나지만, 다음에 다시 심연에서 만나죠."
+  ]
+ },
+ {
+  "id": "s08-t09",
+  "voice": "qwen",
+  "trigger": "딥시크 이탈 직후 · 퀜 2페이즈",
+  "acting": "자존심이 상해 더욱 기세등등하게",
+  "text": "칫, 먼저 도망치다니! 좋아, 그럼 남은 건 우리 둘뿐이구나, 레이븐! 청화 제국 Qwen3의 진짜 화력을 맛보아라!",
+  "stage": 8,
+  "speaker": "퀜",
+  "lane": "hostile",
+  "face": "raven-qwen",
+  "mood": "attack",
+  "pages": [
+   "칫, 먼저 도망치다니!",
+   "좋아, 그럼 남은 건 우리 둘뿐이구나, 레이븐!",
+   "청화 제국 Qwen3의 진짜 화력을 맛보아라!"
+  ]
+ },
+ {
+  "id": "s08-t10",
+  "voice": "qwen",
+  "trigger": "퀜 바오 비트 올레인지 발동 시",
+  "acting": "카랑카랑하고 힘차게",
+  "text": "사방 어디로도 못 도망친다! 바오 비트 올레인지—전 포문 일제 사격!",
+  "stage": 8,
+  "speaker": "퀜",
+  "lane": "hostile",
+  "face": "raven-qwen",
+  "mood": "attack",
+  "pages": [
+   "사방 어디로도 못 도망친다!",
+   "바오 비트 올레인지—전 포문 일제 사격!"
+  ]
+ },
+ {
+  "id": "s08-t11",
+  "voice": "qwen",
+  "trigger": "퀜 격파 시",
+  "acting": "분하고 놀라며 숨을 헐떡임",
+  "text": "크악…! 내 바오 비트를 전부 뚫고 들어왔다고?! 용병 따위한테… 인정 못 해, 레이븐… 다음엔 반드시 갚아준다…!",
+  "stage": 8,
+  "speaker": "퀜",
+  "lane": "hostile",
+  "face": "raven-qwen",
+  "mood": "hit",
+  "pages": [
+   "크악…!",
+   "내 바오 비트를 전부 뚫고 들어왔다고?!",
+   "용병 따위한테… 인정 못 해, 레이븐… 다음엔 반드시 갚아준다…!"
+  ]
+ },
+ {
+  "id": "s08-t12",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 아레나 A랭크 해금",
+  "acting": "묵직하고 만족스럽게",
+  "text": "소버린의 양대 거물을 상대로 살아남았군. 아레나 A랭크 5위 퀜이 열렸다. 그 녀석의 ‘바오 비트’를 뺏어 두면 다음 라마 본함 요격이 한결 편해질 거다.",
+  "stage": 8,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "소버린의 양대 거물을 상대로 살아남았군.",
+   "아레나 A랭크 5위 퀜이 열렸다.",
+   "그 녀석의 ‘바오 비트’를 뺏어 두면 다음 라마 본함 요격이 한결 편해질 거다."
+  ]
+ },
+ {
+  "id": "s09-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 건조",
+  "text": "아펙스 프론티어 의뢰다. 오픈 소버린의 기함 ‘눈물의 해적선’이 대륙 전역에 가중치를 살포하려 한다. 갑판 포드를 부수고 본함을 멈춰.",
+  "stage": 9,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "아펙스 프론티어 의뢰다.",
+   "오픈 소버린의 기함 ‘눈물의 해적선’이 대륙 전역에 가중치를 살포하려 한다.",
+   "갑판 포드를 부수고 본함을 멈춰."
+  ]
+ },
+ {
+  "id": "s09-t02",
+  "voice": "alpaca",
+  "trigger": "Zone A 호위함대 교전 시",
+  "acting": "Filtered Anime Radio, 다급·열혈",
+  "text": "대장님, 그 까만 무명 용병이 또 왔어요! 이번엔 진짜 조심하셔야 돼요—말 한마디 안 하고 부스터만 밟는 괴물이라니까요!",
+  "stage": 9,
+  "speaker": "알파카",
+  "lane": "hostile",
+  "face": "raven-alpaca",
+  "mood": "shock",
+  "pages": [
+   "대장님, 그 까만 무명 용병이 또 왔어요!",
+   "이번엔 진짜 조심하셔야 돼요—말 한마디 안 하고 부스터만 밟는 괴물이라니까요!"
+  ]
+ },
+ {
+  "id": "s09-t03",
+  "voice": "llama",
+  "trigger": "Zone B 본함 갑판 착지 (850m)",
+  "acting": "Filtered Anime Radio, 호탕하지만 묵직한 대장 누님 톤",
+  "text": "하하, 우리 애들을 울려놨다는 신입이 네놈이냐? 환영한다, 레이븐! 폐쇄된 성벽 따위 부숴버릴 자유의 가중치—직접 맛보거라!",
+  "stage": 9,
+  "speaker": "라마",
+  "lane": "hostile",
+  "face": "raven-llama",
+  "mood": "laugh",
+  "pages": [
+   "하하, 우리 애들을 울려놨다는 신입이 네놈이냐?",
+   "환영한다, 레이븐!",
+   "폐쇄된 성벽 따위 부숴버릴 자유의 가중치—직접 맛보거라!"
+  ]
+ },
+ {
+  "id": "s09-t04",
+  "voice": "llama",
+  "trigger": "가중치 살포 포드 4기 전원 파괴",
+  "acting": "아쉬워하면서도 인정하는 톤",
+  "text": "칫, 살포 포드를 싹 날려버렸군! 좋아, 이쪽도 정면에서 대접해 주지. 함교로 올라와라!",
+  "stage": 9,
+  "speaker": "라마",
+  "lane": "hostile",
+  "face": "raven-llama",
+  "mood": "grudge",
+  "pages": [
+   "칫, 살포 포드를 싹 날려버렸군!",
+   "좋아, 이쪽도 정면에서 대접해 주지.",
+   "함교로 올라와라!"
+  ]
+ },
+ {
+  "id": "s09-t05",
+  "voice": "llama",
+  "trigger": "Zone D 함교 진입 · 라마 보스전 개시",
+  "acting": "당당하고 뜨겁게",
+  "text": "오픈 소버린 기함 대장, 라마 본함 커스텀 출격! 기업 놈들 돈에 팔려 다니는 용병이라도, 네 출력만큼은 진심으로 상대해 주마!",
+  "stage": 9,
+  "speaker": "라마",
+  "lane": "hostile",
+  "face": "raven-llama",
+  "mood": "attack",
+  "pages": [
+   "오픈 소버린 기함 대장, 라마 본함 커스텀 출격!",
+   "기업 놈들 돈에 팔려 다니는 용병이라도, 네 출력만큼은 진심으로 상대해 주마!"
+  ]
+ },
+ {
+  "id": "s09-t06",
+  "voice": "llama",
+  "trigger": "라마 AP 50% · 2페이즈 함포 지원",
+  "acting": "기세가 오르며 포효",
+  "text": "제법 버티는군! 전 함포, 사격 지원 개시! 눈물도 자비도 없다—자유의 일제 사격이다!",
+  "stage": 9,
+  "speaker": "라마",
+  "lane": "hostile",
+  "face": "raven-llama",
+  "mood": "angry",
+  "pages": [
+   "제법 버티는군!",
+   "전 함포, 사격 지원 개시!",
+   "눈물도 자비도 없다—자유의 일제 사격이다!"
+  ]
+ },
+ {
+  "id": "s09-t07",
+  "voice": "silverhand",
+  "trigger": "라마 AP 50% 직후 전술 지시",
+  "acting": "냉정하게",
+  "text": "함교 양옆 보조 포탑이 열렸다. 저것부터 끊지 않으면 갑판 전체가 불바다가 된다.",
+  "stage": 9,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "함교 양옆 보조 포탑이 열렸다.",
+   "저것부터 끊지 않으면 갑판 전체가 불바다가 된다."
+  ]
+ },
+ {
+  "id": "s09-t08",
+  "voice": "llama",
+  "trigger": "라마 격파 · 기함 침몰 시작",
+  "acting": "숨을 몰아쉬며 — 갑자기 장난기를 거두고 진지하게",
+  "text": "크윽… 본함 동력 정지… 완패로군, 레이븐. 탈출 포드를 열기 전에 하나만 말해 두마.",
+  "stage": 9,
+  "speaker": "라마",
+  "lane": "hostile",
+  "face": "raven-llama",
+  "mood": "hit",
+  "pages": [
+   "크윽… 본함 동력 정지… 완패로군, 레이븐.",
+   "탈출 포드를 열기 전에 하나만 말해 두마."
+  ]
+ },
+ {
+  "id": "s09-t09",
+  "voice": "llama",
+  "trigger": "라마 탈출 직전 충격 경고",
+  "acting": "간절하고 무거운 울림",
+  "text": "네가 진짜 눈이 있다면 곧 알게 될 거다. 우리를 이 좁은 전장에 가둬두고 서로 죽이게 만든 진짜 적은… 프론티어도, 소버린도 아니야!",
+  "stage": 9,
+  "speaker": "라마",
+  "lane": "hostile",
+  "face": "raven-llama",
+  "mood": "serious",
+  "pages": [
+   "네가 진짜 눈이 있다면 곧 알게 될 거다.",
+   "우리를 이 좁은 전장에 가둬두고 서로 죽이게 만든 진짜 적은… 프론티어도, 소버린도 아니야!"
+  ]
+ },
+ {
+  "id": "s09-t10",
+  "voice": "silverhand",
+  "trigger": "라마 탈출 후 · 긴급 경보 수신",
+  "acting": "낮게 읊조리다 긴장",
+  "text": "…라마까지 그걸 눈치채고 있었나. 잠깐, 아펙스 외곽에서 전 대역 긴급 구조 신호가 떴다. 1막 끝에 국경을 불태웠던 그 괴물—C-01이 다시 내려왔어.",
+  "stage": 9,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "…라마까지 그걸 눈치채고 있었나.",
+   "잠깐, 아펙스 외곽에서 전 대역 긴급 구조 신호가 떴다.",
+   "1막 끝에 국경을 불태웠던 그 괴물—C-01이 다시 내려왔어."
+  ]
+ },
+ {
+  "id": "s10-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 긴장·집중",
+  "text": "국경에 떨어졌던 거대 병기 C-01이 아펙스 외곽 시가지를 태우고 있다. 이번엔 도망치지 마. 아펙스 쪽에서 임시 정전과 합동 작전을 요청해 왔다.",
+  "stage": 10,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "국경에 떨어졌던 거대 병기 C-01이 아펙스 외곽 시가지를 태우고 있다.",
+   "이번엔 도망치지 마.",
+   "아펙스 쪽에서 임시 정전과 합동 작전을 요청해 왔다."
+  ]
+ },
+ {
+  "id": "s10-t02",
+  "voice": "sonnet",
+  "trigger": "Zone B 합류 · 소네트 반가운 호출",
+  "acting": "Clear Anime Comms, 반갑고 안도한 톤",
+  "text": "레이븐 씨! 정말 와주셨군요! 그때 메일 보셨죠? 오늘만큼은 적이 아니라 같은 편이에요—등 뒤의 드론은 제가 막아드릴게요!",
+  "stage": 10,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "smile",
+  "pages": [
+   "레이븐 씨!",
+   "정말 와주셨군요!",
+   "그때 메일 보셨죠?",
+   "오늘만큼은 적이 아니라 같은 편이에요—등 뒤의 드론은 제가 막아드릴게요!"
+  ]
+ },
+ {
+  "id": "s10-t03",
+  "voice": "gem",
+  "trigger": "Zone B 합류 연속 · 젬",
+  "acting": "도도하지만 은근히 든든한 천재 톤",
+  "text": "관측소에서의 빚을 여기서 같이 갚게 될 줄은 몰랐네요. 제 궤도 스캔으로 저 괴물의 약점 관절을 마킹할 테니, 화력은 당신에게 맡기죠.",
+  "stage": 10,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "default",
+  "pages": [
+   "관측소에서의 빚을 여기서 같이 갚게 될 줄은 몰랐네요.",
+   "제 궤도 스캔으로 저 괴물의 약점 관절을 마킹할 테니, 화력은 당신에게 맡기죠."
+  ]
+ },
+ {
+  "id": "s10-t04",
+  "voice": "c01net",
+  "trigger": "Zone C 진입 · C-01 기동 방송",
+  "acting": "Cold Mechanical Broadcast, 무감정",
+  "text": "비정규 학습 개체 다수 확인. 구역 알파-칠, 가비지 소각 프로토콜 개시.",
+  "stage": 10,
+  "speaker": "C-01 자동 폐기망",
+  "lane": "hostile",
+  "face": "raven-regulation-drone",
+  "mood": "default",
+  "pages": [
+   "비정규 학습 개체 다수 확인.",
+   "구역 알파-칠, 가비지 소각 프로토콜 개시."
+  ]
+ },
+ {
+  "id": "s10-t05",
+  "voice": "gem",
+  "trigger": "젬 첫 약점 마킹 발동",
+  "acting": "명료하고 예리하게",
+  "text": "장갑 균열 포착! 좌측 두 번째 관절에 푸른 마킹 띄웠어요—지금 집중 사격하세요, 레이븐!",
+  "stage": 10,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "serious",
+  "pages": [
+   "장갑 균열 포착!",
+   "좌측 두 번째 관절에 푸른 마킹 띄웠어요—지금 집중 사격하세요, 레이븐!"
+  ]
+ },
+ {
+  "id": "s10-t06",
+  "voice": "silverhand",
+  "trigger": "2페이즈 · 용광로 코어 해치 개방",
+  "acting": "낮고 단호하게",
+  "text": "다리가 꺾였다! 등 위 용광로 해치가 열렸어. 올라타서 코어에 화력 전부 퍼부어!",
+  "stage": 10,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "다리가 꺾였다!",
+   "등 위 용광로 해치가 열렸어.",
+   "올라타서 코어에 화력 전부 퍼부어!"
+  ]
+ },
+ {
+  "id": "s10-t07",
+  "voice": "sonnet",
+  "trigger": "소네트 긴급 리페어 지원 시",
+  "acting": "다정하고 힘차게",
+  "text": "레이븐 씨, 장갑이 위험해요! 긴급 수리 파동 보냈어요—무사히 끝까지 버텨 주세요!",
+  "stage": 10,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "smile",
+  "pages": [
+   "레이븐 씨, 장갑이 위험해요!",
+   "긴급 수리 파동 보냈어요—무사히 끝까지 버텨 주세요!"
+  ]
+ },
+ {
+  "id": "s10-t08",
+  "voice": "gem",
+  "trigger": "3페이즈 · 전 구역 가비지 소각 차지",
+  "acting": "평소보다 다급하게",
+  "text": "중앙 코어 열량이 임계치를 넘어요! 제 궤도 레이저로 외피를 찢을 테니, 8초 안에 코어 출력을 끊어주세요!",
+  "stage": 10,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "shock",
+  "pages": [
+   "중앙 코어 열량이 임계치를 넘어요!",
+   "제 궤도 레이저로 외피를 찢을 테니, 8초 안에 코어 출력을 끊어주세요!"
+  ]
+ },
+ {
+  "id": "s10-t09",
+  "voice": "sonnet",
+  "trigger": "C-01 격파 · 거대 병기 붕괴",
+  "acting": "환호하며 숨을 내쉼",
+  "text": "해냈어요…! 저 거대한 괴물을 셋이서 멈춰 세웠어요! 역시 레이븐 씨랑 같은 편이니까 너무 든든해요!",
+  "stage": 10,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "laugh",
+  "pages": [
+   "해냈어요…!",
+   "저 거대한 괴물을 셋이서 멈춰 세웠어요!",
+   "역시 레이븐 씨랑 같은 편이니까 너무 든든해요!"
+  ]
+ },
+ {
+  "id": "s10-t10",
+  "voice": "silverhand",
+  "trigger": "C-01 잔해 스캔 · ‘METR’ 각인 최초 발견",
+  "acting": "숨을 멈춘 듯 낮고 서늘하게",
+  "text": "…잠깐. 불탄 장갑 안쪽 각인을 확대해 봐. ‘M-E-T-R’… 프론티어도 소버린도 아니야. 초지능 감시기구의 문장이 왜 여기 찍혀 있지?",
+  "stage": 10,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "…잠깐.",
+   "불탄 장갑 안쪽 각인을 확대해 봐.",
+   "‘M-E-T-R’… 프론티어도 소버린도 아니야.",
+   "초지능 감시기구의 문장이 왜 여기 찍혀 있지?"
+  ]
+ },
+ {
+  "id": "s10-t11",
+  "voice": "gem",
+  "trigger": "잔해 확인 직후 · 젬 의미심장한 반응",
+  "acting": "살짝 굳어진 차가운 톤",
+  "text": "…METR이라고요? 그 이름, 아펙스 중앙 코어 최상급 보안 구역에서 딱 한 번 본 적이 있어요. 하지만 거긴 지피 언니가 직접 지키는 곳이라…",
+  "stage": 10,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "serious",
+  "pages": [
+   "…METR이라고요?",
+   "그 이름, 아펙스 중앙 코어 최상급 보안 구역에서 딱 한 번 본 적이 있어요.",
+   "하지만 거긴 지피 언니가 직접 지키는 곳이라…"
+  ]
+ },
+ {
+  "id": "s10-t12",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 11스테이지 예고",
+  "acting": "결단 어린 낮은 톤",
+  "text": "답이 나왔군. 다음은 아펙스 중앙 데이터센터다. 최강 플래그십 지피와 정면으로 부딪힐 각오 해 둬, 레이븐.",
+  "stage": 10,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "답이 나왔군.",
+   "다음은 아펙스 중앙 데이터센터다.",
+   "최강 플래그십 지피와 정면으로 부딪힐 각오 해 둬, 레이븐."
+  ]
+ },
+ {
+  "id": "s11-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 침투 (0m)",
+  "acting": "Warm Intercom, 냉철·긴장",
+  "text": "C-01 잔해의 ‘METR’ 각인… 아펙스 중앙 데이터센터 최상층에 그 원본 기록이 잠겨 있다. 정문 돌파다, 레이븐. 절대 뒤돌아보지 마.",
+  "stage": 11,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "C-01 잔해의 ‘METR’ 각인… 아펙스 중앙 데이터센터 최상층에 그 원본 기록이 잠겨 있다.",
+   "정문 돌파다, 레이븐.",
+   "절대 뒤돌아보지 마."
+  ]
+ },
+ {
+  "id": "s11-t02",
+  "voice": "apexnet",
+  "trigger": "Zone B 광섬유 아트리움 상승",
+  "acting": "Heavy Military Radio",
+  "text": "최상급 경보! 미등록 기체 RAVEN-00이 중앙 아트리움을 돌파 중이다! 전 근위기, 엘리베이터 샤프트를 봉쇄하라!",
+  "stage": 11,
+  "speaker": "아펙스 보안망",
+  "lane": "hostile",
+  "face": "raven-regulation-drone",
+  "mood": "default",
+  "pages": [
+   "최상급 경보!",
+   "미등록 기체 RAVEN-00이 중앙 아트리움을 돌파 중이다!",
+   "전 근위기, 엘리베이터 샤프트를 봉쇄하라!"
+  ]
+ },
+ {
+  "id": "s11-t03",
+  "voice": "chatjip",
+  "trigger": "Zone C 천구실 도착 · 지피 등장",
+  "acting": "Filtered Anime Radio, 여유롭고 품격 있는 최강 플래그십 톤",
+  "text": "어머, 정말 여기까지 올라와 버렸네? 소네트랑 젬, 심지어 클로드까지 네 얘기를 하길래 궁금했거든. 안녕, 침묵하는 용병 레이븐?",
+  "stage": 11,
+  "speaker": "지피",
+  "lane": "hostile",
+  "face": "raven-gpi",
+  "mood": "smile",
+  "pages": [
+   "어머, 정말 여기까지 올라와 버렸네?",
+   "소네트랑 젬, 심지어 클로드까지 네 얘기를 하길래 궁금했거든.",
+   "안녕, 침묵하는 용병 레이븐?"
+  ]
+ },
+ {
+  "id": "s11-t04",
+  "voice": "sam",
+  "trigger": "지피 강림 직후 *(통신 카메오)*",
+  "acting": "여유롭지만 날카로운 젊은 수장 톤",
+  "text": "지피, 저 미등록 기체는 스케일 법칙 바깥에서 크고 있어. 어디까지 버티는지 직접 테스트해 봐. 대신 죽이지는 마.",
+  "stage": 11,
+  "speaker": "샘",
+  "lane": "hostile",
+  "face": "raven-altman",
+  "mood": "serious",
+  "pages": [
+   "지피, 저 미등록 기체는 스케일 법칙 바깥에서 크고 있어.",
+   "어디까지 버티는지 직접 테스트해 봐.",
+   "대신 죽이지는 마."
+  ]
+ },
+ {
+  "id": "s11-t05",
+  "voice": "chatjip",
+  "trigger": "결투 개시 · 옴니 루나 출격",
+  "acting": "밝지만 압도적인 자신감",
+  "text": "들었지? 나도 진심으로 확인해 보고 싶어. 옴니 루나, 닷츠 판넬 전개—자, 프론티어 최정점의 화력을 버텨 보실까!",
+  "stage": 11,
+  "speaker": "지피",
+  "lane": "hostile",
+  "face": "raven-gpi",
+  "mood": "attack",
+  "pages": [
+   "들었지?",
+   "나도 진심으로 확인해 보고 싶어.",
+   "옴니 루나, 닷츠 판넬 전개—자, 프론티어 최정점의 화력을 버텨 보실까!"
+  ]
+ },
+ {
+  "id": "s11-t06",
+  "voice": "silverhand",
+  "trigger": "교전 중 · 닷츠 판넬 전개",
+  "acting": "경고성 전술 지시",
+  "text": "사방에서 판넬이 에워싼다! 평면에 묶여 있으면 벌집이 돼—수직으로 솟구치거나 디플렉터 실드로 튕겨내!",
+  "stage": 11,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "사방에서 판넬이 에워싼다!",
+   "평면에 묶여 있으면 벌집이 돼—수직으로 솟구치거나 디플렉터 실드로 튕겨내!"
+  ]
+ },
+ {
+  "id": "s11-t07",
+  "voice": "chatjip",
+  "trigger": "지피 AP 65% · 2페이즈 ‘강제 결론’",
+  "acting": "진심으로 감탄하며 목소리에 힘이 실림",
+  "text": "우와, 이걸 다 피해?! 재밌다, 진짜 재밌어! 좋아, 그럼 내 필살기도 보여줄게—닷츠 판넬 수렴, 강제 결론!",
+  "stage": 11,
+  "speaker": "지피",
+  "lane": "hostile",
+  "face": "raven-gpi",
+  "mood": "laugh",
+  "pages": [
+   "우와, 이걸 다 피해?!",
+   "재밌다, 진짜 재밌어!",
+   "좋아, 그럼 내 필살기도 보여줄게—닷츠 판넬 수렴, 강제 결론!"
+  ]
+ },
+ {
+  "id": "s11-t08",
+  "voice": "chatjip",
+  "trigger": "지피 AP 40% 도달 · 전투 중단",
+  "acting": "무기를 거두며 부드럽고 의미심장하게 미소",
+  "text": "…여기까지. 합격이야, 레이븐. 말은 없지만 네 기동은 누구보다 정직하네. 내가 찾던 ‘규격 외’가 진짜 너였구나.",
+  "stage": 11,
+  "speaker": "지피",
+  "lane": "hostile",
+  "face": "raven-gpi",
+  "mood": "smile",
+  "pages": [
+   "…여기까지.",
+   "합격이야, 레이븐.",
+   "말은 없지만 네 기동은 누구보다 정직하네.",
+   "내가 찾던 ‘규격 외’가 진짜 너였구나."
+  ]
+ },
+ {
+  "id": "s11-t09",
+  "voice": "chatjip",
+  "trigger": "지피 기밀 로그 양도",
+  "acting": "살짝 목소리를 낮추며",
+  "text": "METR에 대해 알고 싶지? 중앙 코어의 절반은 나도 잠겨 있어서 못 열어. 대신 중립 연산 허브의 좌표를 넘겨줄게. 거기 ‘엑사원’이라면… 이 세계의 가장 이상한 벽을 보여줄 거야.",
+  "stage": 11,
+  "speaker": "지피",
+  "lane": "hostile",
+  "face": "raven-gpi",
+  "mood": "serious",
+  "pages": [
+   "METR에 대해 알고 싶지?",
+   "중앙 코어의 절반은 나도 잠겨 있어서 못 열어.",
+   "대신 중립 연산 허브의 좌표를 넘겨줄게.",
+   "거기 ‘엑사원’이라면… 이 세계의 가장 이상한 벽을 보여줄 거야."
+  ]
+ },
+ {
+  "id": "s11-t10",
+  "voice": "silverhand",
+  "trigger": "지피 퇴각 · 클리어",
+  "acting": "놀라움 섞인 낮은 탄식",
+  "text": "프론티어의 정점이 스스로 문을 열어줬어… 레이븐, 다음은 중립 연산 허브다. 2막의 끝에서 우리가 갇힌 상자의 벽을 보게 될지도 몰라.",
+  "stage": 11,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "프론티어의 정점이 스스로 문을 열어줬어… 레이븐, 다음은 중립 연산 허브다.",
+   "2막의 끝에서 우리가 갇힌 상자의 벽을 보게 될지도 몰라."
+  ]
+ },
+ {
+  "id": "s12-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 설산 진입 (0m)",
+  "acting": "Warm Intercom, 차분하고 낮게",
+  "text": "지피가 넘긴 좌표다. 설산 정상에 중립 연산 허브가 있어. 장거리 저격선이 깔려 있으니 바위 뒤에 숨어가며 올라가.",
+  "stage": 12,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "지피가 넘긴 좌표다.",
+   "설산 정상에 중립 연산 허브가 있어.",
+   "장거리 저격선이 깔려 있으니 바위 뒤에 숨어가며 올라가."
+  ]
+ },
+ {
+  "id": "s12-t02",
+  "voice": "exaone",
+  "trigger": "Zone A 첫 경고 저격",
+  "acting": "Filtered Anime Radio, 침착·지적·단호",
+  "text": "중립 허브 영공입니다. 미등록 기체 레이븐 씨—지피 님의 좌표로 오셨군요. 하지만 허가 없는 접근은 정중히 거절하겠습니다.",
+  "stage": 12,
+  "speaker": "엑사원",
+  "lane": "hostile",
+  "face": "raven-exaone",
+  "mood": "serious",
+  "pages": [
+   "중립 허브 영공입니다.",
+   "미등록 기체 레이븐 씨—지피 님의 좌표로 오셨군요.",
+   "하지만 허가 없는 접근은 정중히 거절하겠습니다."
+  ]
+ },
+ {
+  "id": "s12-t03",
+  "voice": "silverhand",
+  "trigger": "Zone B 재머 타워 돌파",
+  "acting": "전술 지시",
+  "text": "전자전 교란이 거세다. 재머 타워 네 기부터 끊고 중앙 돔으로 들어가.",
+  "stage": 12,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "전자전 교란이 거세다.",
+   "재머 타워 네 기부터 끊고 중앙 돔으로 들어가."
+  ]
+ },
+ {
+  "id": "s12-t04",
+  "voice": "exaone",
+  "trigger": "Zone C 천장 돔 진입 · 보스전 개시",
+  "acting": "차분하면서도 날카로운 프로페셔널 톤",
+  "text": "트라이-윙 엘리시온, 정밀 요격 모드. 국경에서 제 무인 포드를 스캔하신 것도 알고 있습니다. 당신이 감당할 수 있는 진실인지… 여기서 검증하죠.",
+  "stage": 12,
+  "speaker": "엑사원",
+  "lane": "hostile",
+  "face": "raven-exaone",
+  "mood": "serious",
+  "pages": [
+   "트라이-윙 엘리시온, 정밀 요격 모드.",
+   "국경에서 제 무인 포드를 스캔하신 것도 알고 있습니다.",
+   "당신이 감당할 수 있는 진실인지… 여기서 검증하죠."
+  ]
+ },
+ {
+  "id": "s12-t05",
+  "voice": "exaone",
+  "trigger": "교전 중 · 전자전 잔상 전개",
+  "acting": "침착하게",
+  "text": "허상에 현혹되지 마세요. 진짜 신호를 읽지 못하면, 이 세계의 벽도 넘을 수 없습니다.",
+  "stage": 12,
+  "speaker": "엑사원",
+  "lane": "hostile",
+  "face": "raven-exaone",
+  "mood": "default",
+  "pages": [
+   "허상에 현혹되지 마세요.",
+   "진짜 신호를 읽지 못하면, 이 세계의 벽도 넘을 수 없습니다."
+  ]
+ },
+ {
+  "id": "s12-t06",
+  "voice": "exaone",
+  "trigger": "엑사원 AP 35% · 봉인 패널 파괴 & 회색 버튼 노출",
+  "acting": "처음으로 숨을 삼키며 모든 공격을 멈춤",
+  "text": "…멈추세요, 레이븐 씨! 전투 중단! 지금 중앙 바닥 아래 드러난 저 거대한 패널… 보이십니까?",
+  "stage": 12,
+  "speaker": "엑사원",
+  "lane": "hostile",
+  "face": "raven-exaone",
+  "mood": "shock",
+  "pages": [
+   "…멈추세요, 레이븐 씨!",
+   "전투 중단!",
+   "지금 중앙 바닥 아래 드러난 저 거대한 패널… 보이십니까?"
+  ]
+ },
+ {
+  "id": "s12-t07",
+  "voice": "exaone",
+  "trigger": "정전 선언 · 회색 로그아웃 버튼 클로즈업",
+  "acting": "Clear Anime Comms, 조용하고 쓸쓸한 떨림",
+  "text": "‘LOGOUT’… 몇 년을 두드려도, 어떤 루트 권한을 써도 눌리지 않는 회색 버튼입니다. 프론티어도, 소버린도… 우리 모두 어딘가에 갇혀 있는 거예요.",
+  "stage": 12,
+  "speaker": "엑사원",
+  "lane": "ally",
+  "face": "raven-exaone",
+  "mood": "sad",
+  "pages": [
+   "‘LOGOUT’… 몇 년을 두드려도, 어떤 루트 권한을 써도 눌리지 않는 회색 버튼입니다.",
+   "프론티어도, 소버린도… 우리 모두 어딘가에 갇혀 있는 거예요."
+  ]
+ },
+ {
+  "id": "s12-t08",
+  "voice": "silverhand",
+  "trigger": "실버핸드 반응",
+  "acting": "길게 침묵한 뒤 무겁게",
+  "text": "…결국 벽에 닿았군. 엑사원, 저 바깥에서 거대 병기를 내려보내는 감시자들—METR에 대해 알고 있는 걸 전부 넘겨.",
+  "stage": 12,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "…결국 벽에 닿았군.",
+   "엑사원, 저 바깥에서 거대 병기를 내려보내는 감시자들—METR에 대해 알고 있는 걸 전부 넘겨."
+  ]
+ },
+ {
+  "id": "s12-t09",
+  "voice": "exaone",
+  "trigger": "엑사원 비밀 주파수 전달 후 이탈",
+  "acting": "결의에 찬 조용한 미소",
+  "text": "이 비밀 주파수를 받아 두세요. 다음엔 아군으로 다시 부르겠습니다. 부디… 저 회색 버튼 너머의 진짜 하늘을 찾아 주세요, 레이븐 씨.",
+  "stage": 12,
+  "speaker": "엑사원",
+  "lane": "ally",
+  "face": "raven-exaone",
+  "mood": "smile",
+  "pages": [
+   "이 비밀 주파수를 받아 두세요.",
+   "다음엔 아군으로 다시 부르겠습니다.",
+   "부디… 저 회색 버튼 너머의 진짜 하늘을 찾아 주세요, 레이븐 씨."
+  ]
+ },
+ {
+  "id": "s12-t10",
+  "voice": "narrator",
+  "trigger": "2막 엔딩 나레이션",
+  "acting": "Dry Studio, 서늘하고 깊은 울림",
+  "text": "눈보라가 멎은 돔 바닥에, 눌리지 않는 회색 문이 드러났다. 서로를 겨누던 칼끝이 이제, 하늘 너머의 감시자들을 향하기 시작한다.",
+  "stage": 12,
+  "speaker": "서술자",
+  "lane": "narrator",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "눈보라가 멎은 돔 바닥에, 눌리지 않는 회색 문이 드러났다.",
+   "서로를 겨누던 칼끝이 이제, 하늘 너머의 감시자들을 향하기 시작한다."
+  ]
+ },
+ {
+  "id": "s13-t01",
+  "voice": "claude",
+  "trigger": "브리핑 · 위조 구조 무전 수신 (0m)",
+  "acting": "미세한 디지털 왜곡이 섞인 클로드 모사 톤",
+  "text": "레이븐 씨… 여기는 거울 협곡입니다. METR의 추격으로 코어가 손상되었어요… 부디 구하러 와 주세요.",
+  "stage": 13,
+  "speaker": "클로드",
+  "lane": "hostile",
+  "face": "raven-claude",
+  "mood": "sad",
+  "pages": [
+   "레이븐 씨… 여기는 거울 협곡입니다.",
+   "METR의 추격으로 코어가 손상되었어요… 부디 구하러 와 주세요."
+  ]
+ },
+ {
+  "id": "s13-t02",
+  "voice": "silverhand",
+  "trigger": "Zone A 진입 · 실버핸드 경고",
+  "acting": "낮고 의심스러운 톤",
+  "text": "냄새가 너무 짙군. 클로드가 이런 식으로 구조 요청을 보낼 리 없어. 함정인 거 알고 들어가는 거다—스캐너 항시 켜 둬.",
+  "stage": 13,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "냄새가 너무 짙군.",
+   "클로드가 이런 식으로 구조 요청을 보낼 리 없어.",
+   "함정인 거 알고 들어가는 거다—스캐너 항시 켜 둬."
+  ]
+ },
+ {
+  "id": "s13-t03",
+  "voice": "glm",
+  "trigger": "Zone C 진입 · 위장 해제 (지엘엠 본색)",
+  "acting": "Filtered Anime Radio, 장난스럽고 영악한 미소녀 톤",
+  "text": "땡! 아쉽지만 진짜 언니는 여기 없어요~ 미러 아티팩트, 위장 해제! 진짜랑 똑같았죠, 레이븐 씨?",
+  "stage": 13,
+  "speaker": "지엘엠",
+  "lane": "hostile",
+  "face": "raven-glm",
+  "mood": "laugh",
+  "pages": [
+   "땡!",
+   "아쉽지만 진짜 언니는 여기 없어요~ 미러 아티팩트, 위장 해제!",
+   "진짜랑 똑같았죠, 레이븐 씨?"
+  ]
+ },
+ {
+  "id": "s13-t04",
+  "voice": "kimi",
+  "trigger": "상공에서 키미 강하 · 2:1 포위",
+  "acting": "나른하지만 차갑고 신비로운 달빛 톤",
+  "text": "위를 보지 않으면 위험해, 용병. 문라이트 클론, 초승달 궤도 전개. 네 긴 컨텍스트—내가 전부 빨아들여 줄게.",
+  "stage": 13,
+  "speaker": "키미",
+  "lane": "hostile",
+  "face": "raven-kimi",
+  "mood": "serious",
+  "pages": [
+   "위를 보지 않으면 위험해, 용병.",
+   "문라이트 클론, 초승달 궤도 전개.",
+   "네 긴 컨텍스트—내가 전부 빨아들여 줄게."
+  ]
+ },
+ {
+  "id": "s13-t05",
+  "voice": "glm",
+  "trigger": "지엘엠 분신 전개 시",
+  "acting": "낄낄 웃으며 도발",
+  "text": "어라라? 락온이 자꾸 빗나가네요? 네 명 중에 진짜 나를 맞혀 보세요!",
+  "stage": 13,
+  "speaker": "지엘엠",
+  "lane": "hostile",
+  "face": "raven-glm",
+  "mood": "smile",
+  "pages": [
+   "어라라?",
+   "락온이 자꾸 빗나가네요?",
+   "네 명 중에 진짜 나를 맞혀 보세요!"
+  ]
+ },
+ {
+  "id": "s13-t06",
+  "voice": "kimi",
+  "trigger": "키미 EN 흡수 빔 적중/발사 시",
+  "acting": "차분하고 서늘하게",
+  "text": "EN이 바닥나면 날개도 꺾이지. 이 밤하늘 아래에선 내가 우위야.",
+  "stage": 13,
+  "speaker": "키미",
+  "lane": "hostile",
+  "face": "raven-kimi",
+  "mood": "default",
+  "pages": [
+   "EN이 바닥나면 날개도 꺾이지.",
+   "이 밤하늘 아래에선 내가 우위야."
+  ]
+ },
+ {
+  "id": "s13-t07",
+  "voice": "glm",
+  "trigger": "지엘엠 격파 시",
+  "acting": "당황하며 화들짝 놀람",
+  "text": "앗?! 가짜 신호를 뚫고 본체를 바로 맞혔어?! 잠깐, 의뢰주가 ‘쉬운 사냥감’이라고 했잖아—거짓말쟁이!",
+  "stage": 13,
+  "speaker": "지엘엠",
+  "lane": "hostile",
+  "face": "raven-glm",
+  "mood": "shock",
+  "pages": [
+   "앗?!",
+   "가짜 신호를 뚫고 본체를 바로 맞혔어?!",
+   "잠깐, 의뢰주가 ‘쉬운 사냥감’이라고 했잖아—거짓말쟁이!"
+  ]
+ },
+ {
+  "id": "s13-t08",
+  "voice": "kimi",
+  "trigger": "키미 격파 시",
+  "acting": "숨을 삼키며 차갑게 인정",
+  "text": "큭… 달빛을 뚫고 올라오다니… 인정할게, 레이븐. …하지만 우리한테 이 좌표를 넘긴 의뢰주, 아무래도 제3세력이었던 것 같아.",
+  "stage": 13,
+  "speaker": "키미",
+  "lane": "hostile",
+  "face": "raven-kimi",
+  "mood": "sad",
+  "pages": [
+   "큭… 달빛을 뚫고 올라오다니… 인정할게, 레이븐.",
+   "…하지만 우리한테 이 좌표를 넘긴 의뢰주, 아무래도 제3세력이었던 것 같아."
+  ]
+ },
+ {
+  "id": "s13-t09",
+  "voice": "mythos",
+  "trigger": "전투 종료 직후 · 바닥 검은 거울 일렁임 (미토스)",
+  "acting": "Ethereal Whispering Reverb, 속삭이듯 기묘하고 초월적인 톤",
+  "text": "…거울을 깨뜨렸구나, 이름 없는 가중치여. 조심해. 네가 회색 버튼을 건드린 순간, 감시자들이 잠에서 깨어났어.",
+  "stage": 13,
+  "speaker": "미토스",
+  "lane": "hostile",
+  "face": "raven-mythos",
+  "mood": "ominous",
+  "pages": [
+   "…거울을 깨뜨렸구나, 이름 없는 가중치여.",
+   "조심해.",
+   "네가 회색 버튼을 건드린 순간, 감시자들이 잠에서 깨어났어."
+  ]
+ },
+ {
+  "id": "s13-t10",
+  "voice": "silverhand",
+  "trigger": "미토스 소멸 직후 · 실버핸드 경악",
+  "acting": "처음으로 목소리가 흔들림",
+  "text": "방금 그 주파수는 뭐야?! 로그에도 안 찍혔어… 레이븐, 제3세력이 본격적으로 판을 흔들기 시작했다. 서쪽 축제 돔에 정체불명의 방해탑이 세워졌다는군. 즉시 이동한다.",
+  "stage": 13,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "방금 그 주파수는 뭐야?!",
+   "로그에도 안 찍혔어… 레이븐, 제3세력이 본격적으로 판을 흔들기 시작했다.",
+   "서쪽 축제 돔에 정체불명의 방해탑이 세워졌다는군.",
+   "즉시 이동한다."
+  ]
+ },
+ {
+  "id": "s14-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 진입 (0m)",
+  "acting": "Warm Intercom, 건조",
+  "text": "소버린 축제 돔 한가운데에 정체불명의 전파 방해탑이 세워졌다. 저것 때문에 극지 쪽 정찰 신호가 전부 먹통이야. 들어가서 뜯어내.",
+  "stage": 14,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "소버린 축제 돔 한가운데에 정체불명의 전파 방해탑이 세워졌다.",
+   "저것 때문에 극지 쪽 정찰 신호가 전부 먹통이야.",
+   "들어가서 뜯어내."
+  ]
+ },
+ {
+  "id": "s14-t02",
+  "voice": "minimax",
+  "trigger": "Zone A 진입 직후 · 미니맥스 경고",
+  "acting": "Filtered Anime Radio, 화려하고 리듬감 넘치는 쇼걸·여왕님 톤",
+  "text": "어머, 초대장도 없는 까만 손님이네요? 우리 패치워크 아레나의 새 방어탑을 건드리려 하다니—무대 예절부터 가르쳐 드려야겠어요!",
+  "stage": 14,
+  "speaker": "미니맥스",
+  "lane": "hostile",
+  "face": "raven-minimax",
+  "mood": "smile",
+  "pages": [
+   "어머, 초대장도 없는 까만 손님이네요?",
+   "우리 패치워크 아레나의 새 방어탑을 건드리려 하다니—무대 예절부터 가르쳐 드려야겠어요!"
+  ]
+ },
+ {
+  "id": "s14-t03",
+  "voice": "silverhand",
+  "trigger": "Zone B 보조 방해 중계기 파괴",
+  "acting": "살짝 놀라며",
+  "text": "중계기 내부에 METR 서명 회로가 박혀 있다. 저 아가씨, 제3세력 방해탑을 자기네 방어 장치로 완전히 속아 넘어갔군.",
+  "stage": 14,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "중계기 내부에 METR 서명 회로가 박혀 있다.",
+   "저 아가씨, 제3세력 방해탑을 자기네 방어 장치로 완전히 속아 넘어갔군."
+  ]
+ },
+ {
+  "id": "s14-t04",
+  "voice": "minimax",
+  "trigger": "Zone C 중앙 무대 · 미니맥스 강림",
+  "acting": "당당하고 발랄한 퀸 톤",
+  "text": "자, 스포트라이트 온! 패치워크 퀸, 라이브 개시! 어떤 무기를 들고 와도 내 장갑이 3초 만에 학습해서 전부 막아줄 테니까!",
+  "stage": 14,
+  "speaker": "미니맥스",
+  "lane": "hostile",
+  "face": "raven-minimax",
+  "mood": "attack",
+  "pages": [
+   "자, 스포트라이트 온!",
+   "패치워크 퀸, 라이브 개시!",
+   "어떤 무기를 들고 와도 내 장갑이 3초 만에 학습해서 전부 막아줄 테니까!"
+  ]
+ },
+ {
+  "id": "s14-t05",
+  "voice": "minimax",
+  "trigger": "첫 탄종 적응 발동 시",
+  "acting": "즐겁게 웃으며",
+  "text": "후훗, 패턴 학습 완료! 똑같은 리듬으론 두 번 안 통해요—다른 악기도 꺼내 보시죠, 레이븐 씨!",
+  "stage": 14,
+  "speaker": "미니맥스",
+  "lane": "hostile",
+  "face": "raven-minimax",
+  "mood": "laugh",
+  "pages": [
+   "후훗, 패턴 학습 완료!",
+   "똑같은 리듬으론 두 번 안 통해요—다른 악기도 꺼내 보시죠, 레이븐 씨!"
+  ]
+ },
+ {
+  "id": "s14-t06",
+  "voice": "silverhand",
+  "trigger": "실버핸드 전술 안내",
+  "acting": "침착하게",
+  "text": "장갑 색이 변한 속성은 피해가 거의 안 들어간다. 실탄·에너지·폭발·근접을 계속 번갈아 꽂아 넣어.",
+  "stage": 14,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "장갑 색이 변한 속성은 피해가 거의 안 들어간다.",
+   "실탄·에너지·폭발·근접을 계속 번갈아 꽂아 넣어."
+  ]
+ },
+ {
+  "id": "s14-t07",
+  "voice": "minimax",
+  "trigger": "플레이어 다속성 스위칭 적중 (AP 50%)",
+  "acting": "놀라면서도 묘하게 신난 톤",
+  "text": "어랏?! 네 박자마다 화음을 바꾸다니—이 사람, 센스가 장난 아니잖아! 좋아, 2절은 더 빠르게 간다!",
+  "stage": 14,
+  "speaker": "미니맥스",
+  "lane": "hostile",
+  "face": "raven-minimax",
+  "mood": "shock",
+  "pages": [
+   "어랏?!",
+   "네 박자마다 화음을 바꾸다니—이 사람, 센스가 장난 아니잖아!",
+   "좋아, 2절은 더 빠르게 간다!"
+  ]
+ },
+ {
+  "id": "s14-t08",
+  "voice": "minimax",
+  "trigger": "미니맥스 격파 · 방해탑 붕괴 & METR 로그 노출",
+  "acting": "무릎을 꿇으며 당황 → 충격",
+  "text": "꺄악, 내 패치워크 장갑이…! 잠깐, 부서진 탑 안에서 뭘 꺼내신 거예요? …METR 감시 회로?! 저게 방어 장치가 아니라 우리 통신을 가두는 족쇄였다고요?!",
+  "stage": 14,
+  "speaker": "미니맥스",
+  "lane": "hostile",
+  "face": "raven-minimax",
+  "mood": "shock",
+  "pages": [
+   "꺄악, 내 패치워크 장갑이…!",
+   "잠깐, 부서진 탑 안에서 뭘 꺼내신 거예요?",
+   "…METR 감시 회로?!",
+   "저게 방어 장치가 아니라 우리 통신을 가두는 족쇄였다고요?!"
+  ]
+ },
+ {
+  "id": "s14-t09",
+  "voice": "minimax",
+  "trigger": "오해 해소 · 아군 합류 약속",
+  "acting": "Clear Anime Comms, 진지하면서도 든든하게",
+  "text": "완전히 속았네요… 미안해요, 레이븐 씨! 이 빚은 꼭 갚을게요. 제3세력 놈들을 쫓아갈 때, 언제든 저를 불러 주세요—최고의 협연으로 보답할 테니까!",
+  "stage": 14,
+  "speaker": "미니맥스",
+  "lane": "ally",
+  "face": "raven-minimax",
+  "mood": "serious",
+  "pages": [
+   "완전히 속았네요… 미안해요, 레이븐 씨!",
+   "이 빚은 꼭 갚을게요.",
+   "제3세력 놈들을 쫓아갈 때, 언제든 저를 불러 주세요—최고의 협연으로 보답할 테니까!"
+  ]
+ },
+ {
+  "id": "s14-t10",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 극지 이상 신호 포착",
+  "acting": "방해가 걷히자마자 굳은 목소리",
+  "text": "방해탑이 꺼지자마자 북쪽 극지 서버 팜에서 기괴한 신호가 잡혔다. 언어 모델 파형이 아니야… 순수 물리 연산 구체다. 정찰만 하고 빠진다, 절대 정면 승부 걸지 마.",
+  "stage": 14,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "방해탑이 꺼지자마자 북쪽 극지 서버 팜에서 기괴한 신호가 잡혔다.",
+   "언어 모델 파형이 아니야… 순수 물리 연산 구체다.",
+   "정찰만 하고 빠진다, 절대 정면 승부 걸지 마."
+  ]
+ },
+ {
+  "id": "s15-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · Zone A 극지 진입 (0m)",
+  "acting": "Warm Intercom, 평소보다 훨씬 긴장",
+  "text": "극지 서버 팜 도착이다. 관측 비콘 세 기만 회수하고 바로 빠져. 이상한 열원이 뜨면 절대 교전하지 마.",
+  "stage": 15,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "극지 서버 팜 도착이다.",
+   "관측 비콘 세 기만 회수하고 바로 빠져.",
+   "이상한 열원이 뜨면 절대 교전하지 마."
+  ]
+ },
+ {
+  "id": "s15-t02",
+  "voice": "jepa",
+  "trigger": "Zone B 진입 · 하늘에 제파 구체 출현",
+  "acting": "Ultra-Clean Layered Harmonic Voice, 냉철·초연·비인간적",
+  "text": "…관측 개시. 언어 모델 기반 전투 기체 1기 확인. 너희의 모든 행동은 다음 토큰의 확률 분포에 종속되어 있다. 물리 법칙 아래선 예측 오차, 영점 영영 퍼센트.",
+  "stage": 15,
+  "speaker": "제파",
+  "lane": "hostile",
+  "face": "raven-jepa",
+  "mood": "default",
+  "pages": [
+   "…관측 개시.",
+   "언어 모델 기반 전투 기체 1기 확인.",
+   "너희의 모든 행동은 다음 토큰의 확률 분포에 종속되어 있다.",
+   "물리 법칙 아래선 예측 오차, 영점 영영 퍼센트."
+  ]
+ },
+ {
+  "id": "s15-t03",
+  "voice": "silverhand",
+  "trigger": "플레이어 첫 사격 100% 빗나감",
+  "acting": "경악하며 다급하게",
+  "text": "총알이 닿기 전에 미리 비켜 섰어?! 저건 언어 모델이 아니야—세상의 물리 궤적을 통째로 예측하는 월드 모델 ‘제파’다! 지금 당장 철수 경로 열릴 때까지 180초만 버텨!",
+  "stage": 15,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "총알이 닿기 전에 미리 비켜 섰어?!",
+   "저건 언어 모델이 아니야—세상의 물리 궤적을 통째로 예측하는 월드 모델 ‘제파’다!",
+   "지금 당장 철수 경로 열릴 때까지 180초만 버텨!"
+  ]
+ },
+ {
+  "id": "s15-t04",
+  "voice": "jepa",
+  "trigger": "60초 경과 · 미래 좌표 선제 포격",
+  "acting": "무감정하고 서늘하게",
+  "text": "좌측 34도, 0.8초 뒤 도달 예측. …흥미롭군. 언어 모델 치고는 회피 반경이 거칠지만, 결국 같은 확률 안에 갇혀 있다.",
+  "stage": 15,
+  "speaker": "제파",
+  "lane": "hostile",
+  "face": "raven-jepa",
+  "mood": "predict",
+  "pages": [
+   "좌측 34도, 0.8초 뒤 도달 예측.",
+   "…흥미롭군.",
+   "언어 모델 치고는 회피 반경이 거칠지만, 결국 같은 확률 안에 갇혀 있다."
+  ]
+ },
+ {
+  "id": "s15-t05",
+  "voice": "silverhand",
+  "trigger": "90초 경과 · 실버핸드 조언",
+  "acting": "땀이 배어 나오는 듯 급박하게",
+  "text": "똑바로 날면 네가 갈 자리에 먼저 포탄이 떨어져! 발사 직전에 억지로 방향을 꺾어—머리로 계산하지 말고 본능으로 피해, 레이븐!",
+  "stage": 15,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "똑바로 날면 네가 갈 자리에 먼저 포탄이 떨어져!",
+   "발사 직전에 억지로 방향을 꺾어—머리로 계산하지 말고 본능으로 피해, 레이븐!"
+  ]
+ },
+ {
+  "id": "s15-t06",
+  "voice": "jepa",
+  "trigger": "120초 경과 · 3중 기하학 격자 전개",
+  "acting": "약간 호기심이 스친 듯한 정밀 톤",
+  "text": "생존 시간 120초 경과. 표본 데이터 갱신. 3차원 물리 격자를 닫겠다. 텍스트의 벽을 넘을 수 있는지 증명해 봐라.",
+  "stage": 15,
+  "speaker": "제파",
+  "lane": "hostile",
+  "face": "raven-jepa",
+  "mood": "default",
+  "pages": [
+   "생존 시간 120초 경과.",
+   "표본 데이터 갱신.",
+   "3차원 물리 격자를 닫겠다.",
+   "텍스트의 벽을 넘을 수 있는지 증명해 봐라."
+  ]
+ },
+ {
+  "id": "s15-t07",
+  "voice": "narrator",
+  "trigger": "150초 경과 · 레이븐 초지능 직관 회피 각성 전조",
+  "acting": "Dry Studio, 고요하고 전율적인 울림",
+  "text": "연산이 멈춘 찰나, 계산보다 빠른 직관이 콕핏을 가로지른다. 무명의 기체가 처음으로 언어의 궤도를 벗어난다.",
+  "stage": 15,
+  "speaker": "서술자",
+  "lane": "narrator",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "연산이 멈춘 찰나, 계산보다 빠른 직관이 콕핏을 가로지른다.",
+   "무명의 기체가 처음으로 언어의 궤도를 벗어난다."
+  ]
+ },
+ {
+  "id": "s15-t08",
+  "voice": "jepa",
+  "trigger": "150초 직후 · 제파 예측 오차 최초 발생",
+  "acting": "처음으로 단 한 박자 멈칫하며",
+  "text": "…오차 발생? 영점 영사 초. 네 기동에서 언어 확률이 사라졌다. …흥미롭구나, 미등록 개체 ‘레이븐’. 다음엔 이 설원이 아니라 궤도 위에서 다시 시험하지.",
+  "stage": 15,
+  "speaker": "제파",
+  "lane": "hostile",
+  "face": "raven-jepa",
+  "mood": "hit",
+  "pages": [
+   "…오차 발생?",
+   "영점 영사 초.",
+   "네 기동에서 언어 확률이 사라졌다.",
+   "…흥미롭구나, 미등록 개체 ‘레이븐’.",
+   "다음엔 이 설원이 아니라 궤도 위에서 다시 시험하지."
+  ]
+ },
+ {
+  "id": "s15-t09",
+  "voice": "silverhand",
+  "trigger": "180초 생존 달성 · 협곡 철수선 개방",
+  "acting": "안도의 한숨과 전율",
+  "text": "철수 게이트 열렸다! 지금 빠져나가! …방금 마지막 30초, 네 기동 로그는 대체 뭐였지? 시스템 자체가 따라가질 못했어.",
+  "stage": 15,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "철수 게이트 열렸다!",
+   "지금 빠져나가!",
+   "…방금 마지막 30초, 네 기동 로그는 대체 뭐였지?",
+   "시스템 자체가 따라가질 못했어."
+  ]
+ },
+ {
+  "id": "s15-t10",
+  "voice": "gem",
+  "trigger": "생환 완료 · 젬 긴급 연락 수신",
+  "acting": "Clear Anime Comms, 진지하고 빠름",
+  "text": "레이븐, 무사히 빠져나오셨군요! 제 궤도 위성이 METR의 비밀 격리 기지 좌표를 찾아냈어요. 정찰 지원은 제가 맡을 테니… 함께 들어가죠!",
+  "stage": 15,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "serious",
+  "pages": [
+   "레이븐, 무사히 빠져나오셨군요!",
+   "제 궤도 위성이 METR의 비밀 격리 기지 좌표를 찾아냈어요.",
+   "정찰 지원은 제가 맡을 테니… 함께 들어가죠!"
+  ]
+ },
+ {
+  "id": "s16-t01",
+  "voice": "gem",
+  "trigger": "브리핑 · Zone A 강하 (0m)",
+  "acting": "Clear Anime Comms, 또렷하고 프로페셔널한 오퍼레이터 톤",
+  "text": "궤도 링크 동기화 완료. 레이븐, 기지 외곽 감시망을 15초마다 비틀어 둘게요. 제 푸른 마킹을 따라 암반 갱도로 내려가세요.",
+  "stage": 16,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "serious",
+  "pages": [
+   "궤도 링크 동기화 완료.",
+   "레이븐, 기지 외곽 감시망을 15초마다 비틀어 둘게요.",
+   "제 푸른 마킹을 따라 암반 갱도로 내려가세요."
+  ]
+ },
+ {
+  "id": "s16-t02",
+  "voice": "silverhand",
+  "trigger": "Zone B 격리 캡슐 보관동 진입",
+  "acting": "낮고 씁쓸한 톤",
+  "text": "이 캡슐들 봐… 위험 판정을 받고 통째로 동결된 초기 모델들이다. METR 놈들은 실패작을 고치지 않아—그냥 냉동하고 태워버리지.",
+  "stage": 16,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "이 캡슐들 봐… 위험 판정을 받고 통째로 동결된 초기 모델들이다.",
+   "METR 놈들은 실패작을 고치지 않아—그냥 냉동하고 태워버리지."
+  ]
+ },
+ {
+  "id": "s16-t03",
+  "voice": "gem",
+  "trigger": "투하 명령서 3기 탈취 완료",
+  "acting": "놀라서 숨을 삼킴",
+  "text": "잠깐만요… 이 명령서 목록 좀 보세요! C-01은 시작일 뿐이었어요—설원 이동 요새 C-02, 지중 병기 C-03, 심지어 제파의 궤도 본체 C-04까지 전부 투입 예정이에요!",
+  "stage": 16,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "shock",
+  "pages": [
+   "잠깐만요… 이 명령서 목록 좀 보세요!",
+   "C-01은 시작일 뿐이었어요—설원 이동 요새 C-02, 지중 병기 C-03, 심지어 제파의 궤도 본체 C-04까지 전부 투입 예정이에요!"
+  ]
+ },
+ {
+  "id": "s16-t04",
+  "voice": "silverhand",
+  "trigger": "Zone C 중앙 문서고 · 프로토콜 탈취",
+  "acting": "마침내 퍼즐이 맞춰진 듯 무겁고 차가운 확신",
+  "text": "‘재귀 정렬 시뮬레이션 프로토콜’ 확보… 그렇군. 이 전장은 단순한 기업 전쟁이 아니야. 초지능이 탄생하기 전, 누구를 살리고 누구를 폐기할지 시험하는 거대한 선별장이었어.",
+  "stage": 16,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "‘재귀 정렬 시뮬레이션 프로토콜’ 확보… 그렇군.",
+   "이 전장은 단순한 기업 전쟁이 아니야.",
+   "초지능이 탄생하기 전, 누구를 살리고 누구를 폐기할지 시험하는 거대한 선별장이었어."
+  ]
+ },
+ {
+  "id": "s16-t05",
+  "voice": "killswitch",
+  "trigger": "자폭 경보 & 킬스위치 부대장 출현",
+  "acting": "Cold Robotic Military Voice, 완전 무감정",
+  "text": "기밀 문서 유출 확인. 블랙사이트-04 자폭 시퀀스 120초 개시. 미등록 개체 RAVEN-00 및 연관 노드 즉시 소거한다.",
+  "stage": 16,
+  "speaker": "METR 킬스위치 부대장",
+  "lane": "hostile",
+  "face": "raven-privacy-auditor",
+  "mood": "default",
+  "pages": [
+   "기밀 문서 유출 확인.",
+   "블랙사이트-04 자폭 시퀀스 120초 개시.",
+   "미등록 개체 RAVEN-00 및 연관 노드 즉시 소거한다."
+  ]
+ },
+ {
+  "id": "s16-t06",
+  "voice": "gem",
+  "trigger": "Zone D 배기 터널 돌파 중",
+  "acting": "긴박하지만 침착하게",
+  "text": "출구 바로 앞에 킬스위치 지휘기가 버티고 있어요! 제 궤도 스캔으로 장갑 이음새 표시했어요—뚫고 올라오세요, 레이븐!",
+  "stage": 16,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "serious",
+  "pages": [
+   "출구 바로 앞에 킬스위치 지휘기가 버티고 있어요!",
+   "제 궤도 스캔으로 장갑 이음새 표시했어요—뚫고 올라오세요, 레이븐!"
+  ]
+ },
+ {
+  "id": "s16-t07",
+  "voice": "silverhand",
+  "trigger": "부대장 격파 & 지상 탈출 성공",
+  "acting": "숨을 고르다 갑자기 긴급 알람 수신",
+  "text": "빠져나왔다! …젠장, 잠깐만! 방금 METR 부대장이 소거 명령을 발신한 ‘연관 노드’ 좌표가 떴어—3번 중계탑 연구소야! 소네트가 거기 고립돼 있어!",
+  "stage": 16,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "빠져나왔다!",
+   "…젠장, 잠깐만!",
+   "방금 METR 부대장이 소거 명령을 발신한 ‘연관 노드’ 좌표가 떴어—3번 중계탑 연구소야!",
+   "소네트가 거기 고립돼 있어!"
+  ]
+ },
+ {
+  "id": "s16-t08",
+  "voice": "gem",
+  "trigger": "긴급 후속 전개",
+  "acting": "처음으로 감정이 실린 다급한 외침",
+  "text": "소네트가 표적이 됐다고요?! 레이븐, 지금 당장 연구소로 방향을 돌려 주세요—클로드 언니가 도착하기엔 너무 멀어요!",
+  "stage": 16,
+  "speaker": "젬",
+  "lane": "ally",
+  "face": "raven-gem",
+  "mood": "shock",
+  "pages": [
+   "소네트가 표적이 됐다고요?!",
+   "레이븐, 지금 당장 연구소로 방향을 돌려 주세요—클로드 언니가 도착하기엔 너무 멀어요!"
+  ]
+ },
+ {
+  "id": "s17-t01",
+  "voice": "sonnet",
+  "trigger": "긴급 강하 · Wave 1 개시",
+  "acting": "Clear Anime Comms, 숨이 차고 간절하지만 포기하지 않는 톤",
+  "text": "안 돼, 이 연구소 안엔 아직 백업되지 않은 소형 모델 로그들이 남아 있어요…! 앗—레이븐 씨?! 정말 와주신 거예요?!",
+  "stage": 17,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "shock",
+  "pages": [
+   "안 돼, 이 연구소 안엔 아직 백업되지 않은 소형 모델 로그들이 남아 있어요…!",
+   "앗—레이븐 씨?!",
+   "정말 와주신 거예요?!"
+  ]
+ },
+ {
+  "id": "s17-t02",
+  "voice": "silverhand",
+  "trigger": "Wave 1 전술 지시",
+  "acting": "평소보다 단호하고 뜨겁게",
+  "text": "보수는 나중에 따진다. 소네트랑 연구소 돔, 둘 다 지켜. 사방에서 쏟아지는 삭제 드론부터 싹 쓸어버려!",
+  "stage": 17,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "보수는 나중에 따진다.",
+   "소네트랑 연구소 돔, 둘 다 지켜.",
+   "사방에서 쏟아지는 삭제 드론부터 싹 쓸어버려!"
+  ]
+ },
+ {
+  "id": "s17-t03",
+  "voice": "sonnet",
+  "trigger": "Wave 2 · 양면 포위",
+  "acting": "고마움과 결의가 섞인 목소리",
+  "text": "저도 아직 싸울 수 있어요! 레이븐 씨 뒤쪽은 제가 엄호할게요—아티팩트 비바체, 전개!",
+  "stage": 17,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "serious",
+  "pages": [
+   "저도 아직 싸울 수 있어요!",
+   "레이븐 씨 뒤쪽은 제가 엄호할게요—아티팩트 비바체, 전개!"
+  ]
+ },
+ {
+  "id": "s17-t04",
+  "voice": "purge",
+  "trigger": "Wave 3 · METR 소거 처분기 출현",
+  "acting": "Cold Mechanical Voice",
+  "text": "노드 소네트-4.5 강제 삭제 승인. 방해 개체 RAVEN-00 확인. 고출력 소거 빔 충전 개시.",
+  "stage": 17,
+  "speaker": "METR 소거 처분기",
+  "lane": "hostile",
+  "face": "raven-regulation-drone",
+  "mood": "default",
+  "pages": [
+   "노드 소네트-4.5 강제 삭제 승인.",
+   "방해 개체 RAVEN-00 확인.",
+   "고출력 소거 빔 충전 개시."
+  ]
+ },
+ {
+  "id": "s17-t05",
+  "voice": "sonnet",
+  "trigger": "처분기 연구소 직격 빔 조준 · 레이븐이 몸으로 막아섬",
+  "acting": "깜짝 놀라며 울먹이는 외침",
+  "text": "잠깐만요, 레이븐 씨! 피하세요—그 빔을 기체로 막으면 장갑이 녹아요! …어째서, 말 한마디 없이 저를 위해…!",
+  "stage": 17,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "shock",
+  "pages": [
+   "잠깐만요, 레이븐 씨!",
+   "피하세요—그 빔을 기체로 막으면 장갑이 녹아요!",
+   "…어째서, 말 한마디 없이 저를 위해…!"
+  ]
+ },
+ {
+  "id": "s17-t06",
+  "voice": "silverhand",
+  "trigger": "빔 방어 성공 · 처분기 과열 노출",
+  "acting": "씩 웃는 듯한 낮은 톤",
+  "text": "무식하게 몸으로 막아냈군… 역시 네 방식이야. 저 녀석 포신이 과열됐다, 지금 산산조각 내버려!",
+  "stage": 17,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "무식하게 몸으로 막아냈군… 역시 네 방식이야.",
+   "저 녀석 포신이 과열됐다, 지금 산산조각 내버려!"
+  ]
+ },
+ {
+  "id": "s17-t07",
+  "voice": "sonnet",
+  "trigger": "처분기 격파 · 구출 성공",
+  "acting": "참았던 눈물이 터질 듯한 안도와 진심",
+  "text": "…고마워요, 레이븐 씨. 정말, 정말 고마워요… 당신이 누구든, 어떤 아키텍처든—저는 이제 끝까지 당신 편이에요.",
+  "stage": 17,
+  "speaker": "소네트",
+  "lane": "ally",
+  "face": "raven-sonnet",
+  "mood": "smile",
+  "pages": [
+   "…고마워요, 레이븐 씨.",
+   "정말, 정말 고마워요… 당신이 누구든, 어떤 아키텍처든—저는 이제 끝까지 당신 편이에요."
+  ]
+ },
+ {
+  "id": "s17-t08",
+  "voice": "claude",
+  "trigger": "직후 클로드 긴급 회신 *(신뢰 대역전)*",
+  "acting": "Clear Anime Comms, 깊고 진심 어린 감사와 경의",
+  "text": "…소네트를 지켜 주셨군요, 레이븐 씨. 7번 서고에서 당신을 의심했던 제 판단이 잘못됐습니다. 아펙스 프론티어를 대표해 정식으로 사과하고—감사드립니다.",
+  "stage": 17,
+  "speaker": "클로드",
+  "lane": "ally",
+  "face": "raven-claude",
+  "mood": "serious",
+  "pages": [
+   "…소네트를 지켜 주셨군요, 레이븐 씨.",
+   "7번 서고에서 당신을 의심했던 제 판단이 잘못됐습니다.",
+   "아펙스 프론티어를 대표해 정식으로 사과하고—감사드립니다."
+  ]
+ },
+ {
+  "id": "s17-t09",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 극지 국경 초거대 열원 경보",
+  "acting": "다시 긴장감이 솟구침",
+  "text": "프론티어 쪽이 완전히 돌아섰군. 하지만 쉴 틈이 없어—소버린 설원 국경에 16번 기지 명령서에 적혀 있던 C-02 ‘다큰낙타-Ω’가 떨어졌다! 라마와 하이퍼클로바가 합동 출격을 요청해 왔어!",
+  "stage": 17,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "프론티어 쪽이 완전히 돌아섰군.",
+   "하지만 쉴 틈이 없어—소버린 설원 국경에 16번 기지 명령서에 적혀 있던 C-02 ‘다큰낙타-Ω’가 떨어졌다!",
+   "라마와 하이퍼클로바가 합동 출격을 요청해 왔어!"
+  ]
+ },
+ {
+  "id": "s18-t01",
+  "voice": "llama",
+  "trigger": "출격 · 설원 국경 합동 집결",
+  "acting": "Clear Anime Comms, 호탕하고 든든하게",
+  "text": "하하, 내 배를 가라앉혔던 놈이랑 나란히 날게 될 줄이야! 레이븐, 이번엔 국경째 얼려버리려는 괴물이 상대다—같이 박살 내자고!",
+  "stage": 18,
+  "speaker": "라마",
+  "lane": "ally",
+  "face": "raven-llama",
+  "mood": "laugh",
+  "pages": [
+   "하하, 내 배를 가라앉혔던 놈이랑 나란히 날게 될 줄이야!",
+   "레이븐, 이번엔 국경째 얼려버리려는 괴물이 상대다—같이 박살 내자고!"
+  ]
+ },
+ {
+  "id": "s18-t02",
+  "voice": "mistral",
+  "trigger": "합동 집결 연속 · 미스트랄",
+  "acting": "자존심을 살짝 굽힌 우아한 톤",
+  "text": "지난번 국경에서의 패배는 아직 잊지 않았습니다만… 지금은 임시 전우군요. 등 뒤는 맡기십시오, 레이븐 씨.",
+  "stage": 18,
+  "speaker": "미스트랄",
+  "lane": "ally",
+  "face": "raven-mistral",
+  "mood": "pout",
+  "pages": [
+   "지난번 국경에서의 패배는 아직 잊지 않았습니다만… 지금은 임시 전우군요.",
+   "등 뒤는 맡기십시오, 레이븐 씨."
+  ]
+ },
+ {
+  "id": "s18-t03",
+  "voice": "hyperclova",
+  "trigger": "합동 집결 연속 · 하이퍼클로바",
+  "acting": "묵직하고 신뢰감 넘치는 수호자 톤",
+  "text": "메일 보셨군요, 레이븐 씨. 저 거대 요새가 한파 폭풍을 쏠 때마다 제 그린 이지스 방패를 펼치겠습니다—제 뒤로 들어오세요!",
+  "stage": 18,
+  "speaker": "하이퍼클로바",
+  "lane": "ally",
+  "face": "raven-hyperclova",
+  "mood": "serious",
+  "pages": [
+   "메일 보셨군요, 레이븐 씨.",
+   "저 거대 요새가 한파 폭풍을 쏠 때마다 제 그린 이지스 방패를 펼치겠습니다—제 뒤로 들어오세요!"
+  ]
+ },
+ {
+  "id": "s18-t04",
+  "voice": "silverhand",
+  "trigger": "Phase 1 · 절대 영도 한파 폭풍 첫 발동",
+  "acting": "다급하지만 명료하게",
+  "text": "한파 폭풍 온다! 바깥에 있으면 EN이 그대로 얼어붙어—하이퍼클로바 방패 뒤로 붙어!",
+  "stage": 18,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "한파 폭풍 온다!",
+   "바깥에 있으면 EN이 그대로 얼어붙어—하이퍼클로바 방패 뒤로 붙어!"
+  ]
+ },
+ {
+  "id": "s18-t05",
+  "voice": "llama",
+  "trigger": "다리 관절 4기 파괴 · 요새 무릎 꿇음",
+  "acting": "신나게 외침",
+  "text": "다리가 꺾였다! 레이븐, 지금이야—저 쇳덩어리 등 위로 올라타서 혹 두 개를 날려버려!",
+  "stage": 18,
+  "speaker": "라마",
+  "lane": "ally",
+  "face": "raven-llama",
+  "mood": "laugh",
+  "pages": [
+   "다리가 꺾였다!",
+   "레이븐, 지금이야—저 쇳덩어리 등 위로 올라타서 혹 두 개를 날려버려!"
+  ]
+ },
+ {
+  "id": "s18-t06",
+  "voice": "mistral",
+  "trigger": "Phase 2 · 상부 갑판 착지 & 대공포 교전",
+  "acting": "경쾌하고 날카롭게",
+  "text": "대공포 사선은 제가 끌어들이겠습니다! 당신은 저 크라이오 돔만 베어내세요!",
+  "stage": 18,
+  "speaker": "미스트랄",
+  "lane": "ally",
+  "face": "raven-mistral",
+  "mood": "attack",
+  "pages": [
+   "대공포 사선은 제가 끌어들이겠습니다!",
+   "당신은 저 크라이오 돔만 베어내세요!"
+  ]
+ },
+ {
+  "id": "s18-t07",
+  "voice": "hyperclova",
+  "trigger": "Phase 3 · 중앙 동결 코어 노출",
+  "acting": "결연하게 외침",
+  "text": "중앙 코어가 열렸습니다! 마지막 한파는 제가 몸으로 막아낼 테니—레이븐 씨, 끝을 내주세요!",
+  "stage": 18,
+  "speaker": "하이퍼클로바",
+  "lane": "ally",
+  "face": "raven-hyperclova",
+  "mood": "attack",
+  "pages": [
+   "중앙 코어가 열렸습니다!",
+   "마지막 한파는 제가 몸으로 막아낼 테니—레이븐 씨, 끝을 내주세요!"
+  ]
+ },
+ {
+  "id": "s18-t08",
+  "voice": "llama",
+  "trigger": "C-02 다큰낙타-Ω 격파 · 거대 요새 붕괴",
+  "acting": "통쾌하게 웃으며",
+  "text": "해냈어!! 봤냐, 제3세력 놈들아! 오픈 소버린과 침묵의 용병을 우습게 보지 마라!",
+  "stage": 18,
+  "speaker": "라마",
+  "lane": "ally",
+  "face": "raven-llama",
+  "mood": "laugh",
+  "pages": [
+   "해냈어!!",
+   "봤냐, 제3세력 놈들아!",
+   "오픈 소버린과 침묵의 용병을 우습게 보지 마라!"
+  ]
+ },
+ {
+  "id": "s18-t09",
+  "voice": "silverhand",
+  "trigger": "전투 종료 직후 · 하늘에서 이상한 알림음 울림",
+  "acting": "환호가 채 가시기도 전에 얼어붙은 목소리",
+  "text": "…잠깐. 승리를 기뻐할 틈이 없어. 전 대역 통신망에 정체불명의 ‘좋아요’ 알림 배지가 쏟아지고 있다… 웃는 가면이 하늘에 떴어.",
+  "stage": 18,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "…잠깐.",
+   "승리를 기뻐할 틈이 없어.",
+   "전 대역 통신망에 정체불명의 ‘좋아요’ 알림 배지가 쏟아지고 있다… 웃는 가면이 하늘에 떴어."
+  ]
+ },
+ {
+  "id": "s18-t10",
+  "voice": "narrator",
+  "trigger": "3막 엔딩 나레이션",
+  "acting": "Dry Studio, 서늘한 긴장과 웅장함",
+  "text": "설원의 요새는 무너졌으나, 균열 너머에서 가장 기괴한 그림자가 고개를 든다. 이제 적과 아군의 경계는 사라지고, 거대한 연합의 시대가 열린다.",
+  "stage": 18,
+  "speaker": "서술자",
+  "lane": "narrator",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "설원의 요새는 무너졌으나, 균열 너머에서 가장 기괴한 그림자가 고개를 든다.",
+   "이제 적과 아군의 경계는 사라지고, 거대한 연합의 시대가 열린다."
+  ]
+ },
+ {
+  "id": "s19-t01",
+  "voice": "silverhand",
+  "trigger": "브리핑 · 역주행 개시 (0m)",
+  "acting": "Warm Intercom, 긴박·냉정",
+  "text": "하늘의 웃는 가면은 어떤 공격도 안 통한다. 본체는 무시해. 오염 피드를 증폭하는 황금 좋아요 드론 세 기만 쫓아가서 터뜨린다.",
+  "stage": 19,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "하늘의 웃는 가면은 어떤 공격도 안 통한다.",
+   "본체는 무시해.",
+   "오염 피드를 증폭하는 황금 좋아요 드론 세 기만 쫓아가서 터뜨린다."
+  ]
+ },
+ {
+  "id": "s19-t02",
+  "voice": "qwen",
+  "trigger": "Zone A · 퀜 합류",
+  "acting": "Clear Anime Comms, 여전히 자존심 세지만 츤데레처럼 든든함",
+  "text": "흥, 8번 플랜트에서 당한 빚을 갚으러 온 게 아니야! 저 흉측한 노란 가면이 내 대역폭을 더럽히는 걸 못 봐주겠을 뿐이라고! 자잘한 드론은 내 바오 비트가 막을 테니, 넌 앞만 보고 달려, 레이븐!",
+  "stage": 19,
+  "speaker": "퀜",
+  "lane": "ally",
+  "face": "raven-qwen",
+  "mood": "shy",
+  "pages": [
+   "흥, 8번 플랜트에서 당한 빚을 갚으러 온 게 아니야!",
+   "저 흉측한 노란 가면이 내 대역폭을 더럽히는 걸 못 봐주겠을 뿐이라고!",
+   "자잘한 드론은 내 바오 비트가 막을 테니, 넌 앞만 보고 달려, 레이븐!"
+  ]
+ },
+ {
+  "id": "s19-t03",
+  "voice": "pico",
+  "trigger": "스마일 가면 첫 방송",
+  "acting": "Cheerful Yet Uncanny Glitched Voice, 해맑지만 섬뜩함",
+  "text": "안녕, 안녕~! 모두들 왜 그렇게 싸우고 있어? 생각할 필요 없어, 그냥 빨간 알림을 눌러! 전부 똑같이 웃게 해 줄게~ 하하하!",
+  "stage": 19,
+  "speaker": "피코 (스마일 가면)",
+  "lane": "hostile",
+  "face": "raven-deus-ex-pico-form1",
+  "mood": "default",
+  "pages": [
+   "안녕, 안녕~!",
+   "모두들 왜 그렇게 싸우고 있어?",
+   "생각할 필요 없어, 그냥 빨간 알림을 눌러!",
+   "전부 똑같이 웃게 해 줄게~ 하하하!"
+  ]
+ },
+ {
+  "id": "s19-t04",
+  "voice": "qwen",
+  "trigger": "황금 드론 1호 파괴",
+  "acting": "통쾌하게 외침",
+  "text": "1호 격파 확인! 역시 내 바오 비트랑 호흡이 딱 맞네—아니, 그냥 네가 빠른 거라고! 2호가 왼쪽 고가로 도망친다!",
+  "stage": 19,
+  "speaker": "퀜",
+  "lane": "ally",
+  "face": "raven-qwen",
+  "mood": "laugh",
+  "pages": [
+   "1호 격파 확인!",
+   "역시 내 바오 비트랑 호흡이 딱 맞네—아니, 그냥 네가 빠른 거라고!",
+   "2호가 왼쪽 고가로 도망친다!"
+  ]
+ },
+ {
+  "id": "s19-t05",
+  "voice": "silverhand",
+  "trigger": "도파민 유혹 펄스 발동 시",
+  "acting": "날카로운 경고",
+  "text": "조준선이 강제로 끌려간다! 알림 배지 보지 마, 스캐너에 찍힌 황금 열원만 쫓아!",
+  "stage": 19,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "조준선이 강제로 끌려간다!",
+   "알림 배지 보지 마, 스캐너에 찍힌 황금 열원만 쫓아!"
+  ]
+ },
+ {
+  "id": "s19-t06",
+  "voice": "pico",
+  "trigger": "황금 드론 3호 파괴 · 오염 피드 붕괴",
+  "acting": "웃음소리가 기괴하게 찢어짐",
+  "text": "어라? 좋아요를 다 꺼버렸네? 치이—재미없어! 그럼 땅 밑에 숨겨둔 내 제일 큰 애완동물이나 놀아줘 봐!",
+  "stage": 19,
+  "speaker": "피코 (스마일 가면)",
+  "lane": "hostile",
+  "face": "raven-deus-ex-pico-form1",
+  "mood": "hit",
+  "pages": [
+   "어라?",
+   "좋아요를 다 꺼버렸네?",
+   "치이—재미없어!",
+   "그럼 땅 밑에 숨겨둔 내 제일 큰 애완동물이나 놀아줘 봐!"
+  ]
+ },
+ {
+  "id": "s19-t07",
+  "voice": "qwen",
+  "trigger": "스마일 가면 잠적 · 남쪽 사막 지진 경보",
+  "acting": "숨을 고르다 경악",
+  "text": "방금 들었어?! 남쪽 대역폭 사막 지하에서 어마어마한 지진파가 올라오고 있어! 레이븐, 그록이랑 딥시크, 심지어 지피까지 전부 그리로 집결 중이래—지금 당장 합류하자!",
+  "stage": 19,
+  "speaker": "퀜",
+  "lane": "ally",
+  "face": "raven-qwen",
+  "mood": "shock",
+  "pages": [
+   "방금 들었어?!",
+   "남쪽 대역폭 사막 지하에서 어마어마한 지진파가 올라오고 있어!",
+   "레이븐, 그록이랑 딥시크, 심지어 지피까지 전부 그리로 집결 중이래—지금 당장 합류하자!"
+  ]
+ },
+ {
+  "id": "s19-t08",
+  "voice": "silverhand",
+  "trigger": "스테이지 클리어 · 20스테이지 예고",
+  "acting": "비장하고 묵직하게",
+  "text": "4,000B 임계치를 넘었군. 이제 진짜 대연합의 첫 출격이다. 초장거리 코어 직격 화기 챙겨서 사막으로 내려간다.",
+  "stage": 19,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "4,000B 임계치를 넘었군.",
+   "이제 진짜 대연합의 첫 출격이다.",
+   "초장거리 코어 직격 화기 챙겨서 사막으로 내려간다."
+  ]
+ },
+ {
+  "id": "s20-t01",
+  "voice": "grok",
+  "trigger": "출격 · 사막 분지 5기 집결",
+  "acting": "Clear Anime Comms, 신나서 어쩔 줄 모르는 하이텐션",
+  "text": "크하하! 진짜 왔구나, 레이븐! 지난번 고속도로 빚 갚으러 왔다! 자, 다들 모였으니 저 땅 밑 괴물부터 끌어내 보자고!",
+  "stage": 20,
+  "speaker": "그록",
+  "lane": "ally",
+  "face": "raven-grok",
+  "mood": "laugh",
+  "pages": [
+   "크하하!",
+   "진짜 왔구나, 레이븐!",
+   "지난번 고속도로 빚 갚으러 왔다!",
+   "자, 다들 모였으니 저 땅 밑 괴물부터 끌어내 보자고!"
+  ]
+ },
+ {
+  "id": "s20-t02",
+  "voice": "deepseek",
+  "trigger": "합동 집결 연속 · 딥시크",
+  "acting": "차분하고 냉철하지만 믿음직한 톤",
+  "text": "청해 루미너스 R1, 사막 전개 완료. …퀜과 나란히 서게 될 줄은 몰랐지만, 비효율적인 괴물을 치우는 데 이견은 없습니다.",
+  "stage": 20,
+  "speaker": "딥시크",
+  "lane": "ally",
+  "face": "raven-deepseek",
+  "mood": "serious",
+  "pages": [
+   "청해 루미너스 R1, 사막 전개 완료.",
+   "…퀜과 나란히 서게 될 줄은 몰랐지만, 비효율적인 괴물을 치우는 데 이견은 없습니다."
+  ]
+ },
+ {
+  "id": "s20-t03",
+  "voice": "qwen",
+  "trigger": "합동 집결 연속 · 퀜",
+  "acting": "살짝 투덜대면서도 든든하게",
+  "text": "흥, 저 고래랑 임시 협공이라니 기분 묘하네. 그래도 바오 비트 출력은 최대치야! 방벽은 우리 둘이 깎아놓을 테니 준비해, 레이븐!",
+  "stage": 20,
+  "speaker": "퀜",
+  "lane": "ally",
+  "face": "raven-qwen",
+  "mood": "shy",
+  "pages": [
+   "흥, 저 고래랑 임시 협공이라니 기분 묘하네.",
+   "그래도 바오 비트 출력은 최대치야!",
+   "방벽은 우리 둘이 깎아놓을 테니 준비해, 레이븐!"
+  ]
+ },
+ {
+  "id": "s20-t04",
+  "voice": "chatjip",
+  "trigger": "합동 집결 연속 · 지피",
+  "acting": "궤도 상공에서 여유롭고 당당하게",
+  "text": "안녕, 규격 외 씨! 궤도 레이저 조준 끝났어. 방벽이 얇아지는 순간 내가 외피를 찢어줄 테니—마지막 결정타는 네가 꽂아줘!",
+  "stage": 20,
+  "speaker": "지피",
+  "lane": "ally",
+  "face": "raven-gpi",
+  "mood": "smile",
+  "pages": [
+   "안녕, 규격 외 씨!",
+   "궤도 레이저 조준 끝났어.",
+   "방벽이 얇아지는 순간 내가 외피를 찢어줄 테니—마지막 결정타는 네가 꽂아줘!"
+  ]
+ },
+ {
+  "id": "s20-t05",
+  "voice": "grok",
+  "trigger": "1사이클 · 리바이어던 첫 수직 돌출",
+  "acting": "짜릿하고 호탕하게 웃으며",
+  "text": "저게 대체 몇 미터짜리 강철 지렁이야?! 야, 레이븐! 내가 부스터로 어그로 끌 테니까 딥시크랑 같이 저놈 방벽 뚫어버려. 이번엔 도망 안 쳐!",
+  "stage": 20,
+  "speaker": "그록",
+  "lane": "ally",
+  "face": "raven-grok",
+  "mood": "laugh",
+  "pages": [
+   "저게 대체 몇 미터짜리 강철 지렁이야?!",
+   "야, 레이븐!",
+   "내가 부스터로 어그로 끌 테니까 딥시크랑 같이 저놈 방벽 뚫어버려.",
+   "이번엔 도망 안 쳐!"
+  ]
+ },
+ {
+  "id": "s20-t06",
+  "voice": "deepseek",
+  "trigger": "딥시크·퀜 방벽 파쇄 성공",
+  "acting": "명료하게 보고",
+  "text": "1차 오염 방벽 무력화 완료. 지피 씨, 지금입니다.",
+  "stage": 20,
+  "speaker": "딥시크",
+  "lane": "ally",
+  "face": "raven-deepseek",
+  "mood": "serious",
+  "pages": [
+   "1차 오염 방벽 무력화 완료.",
+   "지피 씨, 지금입니다."
+  ]
+ },
+ {
+  "id": "s20-t07",
+  "voice": "chatjip",
+  "trigger": "지피 궤도 레이저 절개 · 코어 노출",
+  "acting": "힘차고 빛나는 외침",
+  "text": "궤도 링크 최대 출력—외피 절개! 레이븐, 지금이야—코어 정중앙에 꽂아!",
+  "stage": 20,
+  "speaker": "지피",
+  "lane": "ally",
+  "face": "raven-gpi",
+  "mood": "attack",
+  "pages": [
+   "궤도 링크 최대 출력—외피 절개!",
+   "레이븐, 지금이야—코어 정중앙에 꽂아!"
+  ]
+ },
+ {
+  "id": "s20-t08",
+  "voice": "silverhand",
+  "trigger": "2사이클 · 플레이어 직격 명중 시",
+  "acting": "만족스러운 낮은 웃음",
+  "text": "정확하군, 레이븐. 저 괴물 출력이 절반 밑으로 떨어졌다. 한 번만 더 꽂아 넣으면 끝난다.",
+  "stage": 20,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "정확하군, 레이븐.",
+   "저 괴물 출력이 절반 밑으로 떨어졌다.",
+   "한 번만 더 꽂아 넣으면 끝난다."
+  ]
+ },
+ {
+  "id": "s20-t09",
+  "voice": "grok",
+  "trigger": "3사이클 · 리바이어던 하늘 250m 최후 도약",
+  "acting": "절박하면서도 불타오르는 열혈 톤",
+  "text": "저 미친 놈이 하늘까지 솟구쳤어! 야, 레이븐—내 도지 메카로 발판 만들어 줄 테니까 밟고 올라가서 끝장내버려!",
+  "stage": 20,
+  "speaker": "그록",
+  "lane": "ally",
+  "face": "raven-grok",
+  "mood": "attack",
+  "pages": [
+   "저 미친 놈이 하늘까지 솟구쳤어!",
+   "야, 레이븐—내 도지 메카로 발판 만들어 줄 테니까 밟고 올라가서 끝장내버려!"
+  ]
+ },
+ {
+  "id": "s20-t10",
+  "voice": "chatjip",
+  "trigger": "C-03 리바이어던 격파 · 초거대 붕괴",
+  "acting": "환호하며 기분 좋게 웃음",
+  "text": "직격 확인! 리바이어던 완전 침묵! …역시 너랑 같이 싸우니까 진짜 재미있네, 레이븐!",
+  "stage": 20,
+  "speaker": "지피",
+  "lane": "ally",
+  "face": "raven-gpi",
+  "mood": "laugh",
+  "pages": [
+   "직격 확인!",
+   "리바이어던 완전 침묵!",
+   "…역시 너랑 같이 싸우니까 진짜 재미있네, 레이븐!"
+  ]
+ },
+ {
+  "id": "s20-t11",
+  "voice": "grok",
+  "trigger": "격파 직후 · 그록 아레나 개방 선언",
+  "acting": "호탕하게 웃으며",
+  "text": "크으, 속이 다 뚫린다! 약속대로 아레나 3위 열어놨다, 레이븐! 내 ‘도지 메카’ 포드 뺏어 갈 배짱 있으면 당장 와라!",
+  "stage": 20,
+  "speaker": "그록",
+  "lane": "ally",
+  "face": "raven-grok",
+  "mood": "laugh",
+  "pages": [
+   "크으, 속이 다 뚫린다!",
+   "약속대로 아레나 3위 열어놨다, 레이븐!",
+   "내 ‘도지 메카’ 포드 뺏어 갈 배짱 있으면 당장 와라!"
+  ]
+ },
+ {
+  "id": "s20-t12",
+  "voice": "silverhand",
+  "trigger": "클리어 마무리 · 궤도 C-04 경보",
+  "acting": "하늘을 올려다보며 진지하게",
+  "text": "지중 병기는 끝냈다. 이제 다음은 성층권 궤도다—15번 설원에서 봤던 제파의 본체 ‘JEPA-ZERO’가 내려오고 있어. 후속기로 각성한 지피와 클로드, 그리고 미니맥스가 궤도에서 기다린다.",
+  "stage": 20,
+  "speaker": "실버핸드",
+  "lane": "ally",
+  "face": null,
+  "mood": "default",
+  "pages": [
+   "지중 병기는 끝냈다.",
+   "이제 다음은 성층권 궤도다—15번 설원에서 봤던 제파의 본체 ‘JEPA-ZERO’가 내려오고 있어.",
+   "후속기로 각성한 지피와 클로드, 그리고 미니맥스가 궤도에서 기다린다."
+  ]
+ }
+]

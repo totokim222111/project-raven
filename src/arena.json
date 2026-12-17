@@ -1,0 +1,532 @@
+[
+  {
+    "rank": 18,
+    "id": "koala",
+    "name": "코알라",
+    "frameName": "파생 라마 · 포크",
+    "ap": 6800,
+    "acs": 1200,
+    "credits": 25000,
+    "b": 13,
+    "unlock": "아카이브 #18",
+    "flags": [
+      "archive18"
+    ],
+    "builder": "dock",
+    "balance": [
+      1,
+      8.5,
+      3.6,
+      2,
+      2.6
+    ]
+  },
+  {
+    "rank": 17,
+    "id": "alpaca",
+    "name": "알파카",
+    "frameName": "파생 라마 · 강습",
+    "ap": 8100,
+    "acs": 1380,
+    "credits": 30000,
+    "b": 13,
+    "unlock": "OS 튜닝 · 부스트 킥",
+    "flags": [
+      "boostKick"
+    ],
+    "builder": "dock",
+    "balance": [
+      1,
+      9.8,
+      2.25,
+      2,
+      1.4
+    ]
+  },
+  {
+    "rank": 16,
+    "id": "vicuna",
+    "name": "비쿠나",
+    "frameName": "파생 라마 · 저격",
+    "ap": 7500,
+    "acs": 1320,
+    "credits": 35000,
+    "b": 13,
+    "unlock": "D랭크 승급 배지 · 아카이브 #16",
+    "flags": [
+      "dRankBadge",
+      "archive16"
+    ],
+    "builder": "dock",
+    "balance": [
+      2,
+      4.4,
+      3.4,
+      2,
+      2.6
+    ]
+  },
+  {
+    "rank": 15,
+    "id": "observatory-duo",
+    "name": "미드저니 · SD",
+    "frameName": "노이즈 블롭 커스텀",
+    "ap": 13700,
+    "phase2AP": 6500,
+    "acs": 1280,
+    "credits": 40000,
+    "b": 51,
+    "unlock": "광학 방해 내성 · 아카이브 #15",
+    "flags": [
+      "opticalResistance",
+      "archive15"
+    ],
+    "builder": "observatory",
+    "balance": [
+      2,
+      6.0,
+      3.0,
+      2,
+      2.4
+    ]
+  },
+  {
+    "rank": 14,
+    "grade": "C",
+    "id": "exaone",
+    "name": "엑사원",
+    "frameName": "트라이-윙 엘리시온",
+    "faction": "소버린 중립",
+    "ap": 19500,
+    "acs": 6600,
+    "credits": 80000,
+    "b": 70,
+    "unlock": "OS 튜닝 · 스캔 거리·주기 영구 강화 +35% · 아카이브 #14",
+    "flags": [
+      "scanTuning",
+      "archive14"
+    ],
+    "archive": {
+      "title": "회색 로그아웃 버튼 관측 일지",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 12,
+    "builder": "exaone",
+    "balance": [
+      5,
+      4.2,
+      1.3,
+      2
+    ]
+  },
+  {
+    "rank": 13,
+    "id": "muse",
+    "name": "뮤즈",
+    "frameName": "인피니티 스파크",
+    "ap": 10500,
+    "acs": 1550,
+    "credits": 45000,
+    "b": 80,
+    "unlock": "FM-01 릴스 요정 드론 포드 · 아카이브 #13",
+    "flags": [
+      "familiarPod",
+      "archive13"
+    ],
+    "builder": "relay",
+    "balance": [
+      3,
+      3.6,
+      1.4,
+      2,
+      1.6
+    ]
+  },
+  {
+    "rank": 12,
+    "id": "sonnet",
+    "name": "소네트",
+    "frameName": "아티팩트 비바체 4.5",
+    "ap": 11000,
+    "acs": 1680,
+    "credits": 50000,
+    "b": 90,
+    "unlock": "부스터 TPS 오버클럭 · 아카이브 #12",
+    "flags": [
+      "tpsOverclock",
+      "archive12"
+    ],
+    "builder": "relay",
+    "balance": [
+      3,
+      2.9,
+      2,
+      2
+    ]
+  },
+  {
+    "rank": "05-EX",
+    "id": "highway-squad",
+    "name": "하이웨이 폭주 커스텀",
+    "frameName": "도지 메카 프로토타입",
+    "ap": 11500,
+    "acs": 1250,
+    "credits": 50000,
+    "b": 0,
+    "unlock": "어설트 부스트 EN 절감 −15% · 아카이브 #05-EX",
+    "flags": [
+      "highwayAssaultEfficiency",
+      "archive05Ex"
+    ],
+    "builder": "highway",
+    "balance": [
+      0,
+      9.8,
+      1.14,
+      2
+    ]
+  },
+  {
+    "rank": 11,
+    "grade": "C",
+    "id": "mistral",
+    "name": "미스트랄",
+    "frameName": "르 프티 시로코",
+    "ap": 11800,
+    "acs": 1620,
+    "credits": 55000,
+    "b": 90,
+    "unlock": "근접 무기 위력 강화 +15% · 퀵 턴 · 아카이브 #11",
+    "flags": [
+      "meleeTuning",
+      "quickTurn",
+      "archive11"
+    ],
+    "archive": {
+      "title": "미스트랄 · 르 프티 시로코",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "builder": "border",
+    "balance": [
+      3,
+      8.5,
+      0.76,
+      2
+    ]
+  },
+  {
+    "rank": 10,
+    "grade": "B",
+    "id": "hyperclova",
+    "name": "하이퍼클로바",
+    "frameName": "그린 소버린",
+    "ap": 16500,
+    "acs": 2300,
+    "credits": 70000,
+    "b": 210,
+    "unlock": "GR-04 그린 이지스 대형 방패 · 아카이브 #10",
+    "flags": [
+      "greenAegis",
+      "archive10"
+    ],
+    "archive": {
+      "title": "소버린 주권 방위 조약",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "builder": "border",
+    "balance": [
+      4,
+      2.52,
+      0.97,
+      2
+    ]
+  },
+  {
+    "rank": "07-EX",
+    "id": "guardrail-core",
+    "name": "가드레일 모의 방어전",
+    "frameName": "가드레일 테스트 코어",
+    "ap": 14500,
+    "acs": 1950,
+    "credits": 75000,
+    "b": 0,
+    "unlock": "전자전·최면 방해 내성 +60% · 아카이브 #07-EX",
+    "flags": [
+      "electronicResistance",
+      "archive07Ex"
+    ],
+    "builder": "guardrail",
+    "balance": [
+      0,
+      7.4,
+      0.46,
+      3
+    ]
+  },
+  {
+    "rank": 9,
+    "grade": "B",
+    "id": "glm",
+    "name": "지엘엠",
+    "frameName": "미러 아티팩트",
+    "faction": "오픈 소버린",
+    "ap": 18800,
+    "acs": 8000,
+    "credits": 90000,
+    "b": 240,
+    "unlock": "OS 튜닝 · 어텐션 FCS 락온 유지 보정 +25% · 아카이브 #09",
+    "flags": [
+      "attentionLockTuning",
+      "archive09"
+    ],
+    "archive": {
+      "title": "제3세력 위조 발주서 기록",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 13,
+    "builder": "glm",
+    "balance": [
+      4,
+      5.5,
+      1.2,
+      2
+    ]
+  },
+  {
+    "rank": 8,
+    "grade": "B",
+    "id": "kimi",
+    "name": "키미",
+    "frameName": "문라이트 클론",
+    "faction": "오픈 소버린",
+    "ap": 18000,
+    "acs": 7000,
+    "credits": 100000,
+    "b": 280,
+    "unlock": "OS 튜닝 · 제너레이터 EN 회복 속도 강화 +18% · 아카이브 #08",
+    "flags": [
+      "generatorRecoveryTuning",
+      "archive08"
+    ],
+    "archive": {
+      "title": "롱 컨텍스트 궤도 관측 기록",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 13,
+    "builder": "kimi",
+    "balance": [
+      4,
+      5,
+      1.3,
+      2
+    ]
+  },
+  {
+    "rank": 7,
+    "grade": "B",
+    "id": "minimax",
+    "name": "미니맥스",
+    "frameName": "패치워크 퀸",
+    "faction": "오픈 소버린",
+    "ap": 25500,
+    "acs": 7500,
+    "credits": 120000,
+    "b": 300,
+    "unlock": "OS 튜닝 · 다속성 무기 스위칭 보너스 (무기 교체 3초간 피해 +18%) · 아카이브 #07",
+    "flags": [
+      "switchTuning",
+      "archive07"
+    ],
+    "archive": {
+      "title": "축제 돔과 멀티모달 공명 설계",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 14,
+    "builder": "minimax",
+    "balance": [
+      4,
+      4,
+      1,
+      2
+    ]
+  },
+  {
+    "rank": 6,
+    "grade": "A",
+    "id": "llama",
+    "name": "라마",
+    "frameName": "라마 본함 커스텀",
+    "faction": "오픈 소버린",
+    "ap": 22400,
+    "acs": 4600,
+    "credits": 110000,
+    "b": 405,
+    "unlock": "OS 튜닝 · 폭발·중화기 추론 화력 강화 +12% · 아카이브 #06",
+    "flags": [
+      "explosiveTuning",
+      "archive06"
+    ],
+    "archive": {
+      "title": "오픈 소버린 선언문 원본과 삭제된 문단",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 9,
+    "builder": "llama",
+    "balance": [
+      5,
+      4.3,
+      0.8,
+      3
+    ]
+  },
+  {
+    "rank": 5,
+    "grade": "A",
+    "id": "qwen",
+    "name": "퀜",
+    "frameName": "청화 제국 Qwen3.5",
+    "ap": 16800,
+    "acs": 2350,
+    "credits": 130000,
+    "b": 620,
+    "unlock": "FM-02 바오 비트 올레인지 · 아카이브 #05",
+    "flags": [
+      "baoBits",
+      "archive05"
+    ],
+    "builder": "qwen",
+    "balance": [
+      5,
+      3.5,
+      0.47,
+      3
+    ]
+  },
+  {
+    "rank": 4,
+    "grade": "A",
+    "id": "deepseek",
+    "name": "딥시크",
+    "frameName": "청해 루미너스 R1",
+    "faction": "오픈 소버린",
+    "ap": 27500,
+    "acs": 10500,
+    "credits": 160000,
+    "b": 671,
+    "unlock": "OS 튜닝 · 고래 장갑 코어 내구도 강화 (최대 AP +1,500 영구 추가) · 아카이브 #04",
+    "flags": [
+      "whaleArmor",
+      "archive04"
+    ],
+    "archive": {
+      "title": "심해에서 관측한 시뮬레이션 바닥층 기록",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 18,
+    "builder": "deepseek",
+    "balance": [
+      5,
+      8.6,
+      0.55,
+      3
+    ]
+  },
+  {
+    "rank": 3,
+    "grade": "A",
+    "id": "grok",
+    "name": "그록",
+    "frameName": "리벨리온 X 4.20 헤비",
+    "faction": "아펙스 프론티어",
+    "ap": 29800,
+    "acs": 8000,
+    "credits": 220000,
+    "b": 1054,
+    "unlock": "FM-03 도지 메카 어설트 포드 · 아카이브 #03",
+    "flags": [
+      "dogeMecha",
+      "archive03"
+    ],
+    "archive": {
+      "title": "폭주족 그록이 가장 먼저 동맹을 결심한 이유",
+      "pages": [
+        "본문 준비 중"
+      ]
+    },
+    "opensAfter": 20,
+    "builder": "grok",
+    "balance": [
+      5,
+      6,
+      0.55,
+      3
+    ]
+  },
+  {
+    "rank": 2,
+    "grade": "S",
+    "id": "claude-gem",
+    "name": "클로드 · 젬",
+    "frameName": "오퍼스 5.5 / 스텔라 카본",
+    "faction": "아펙스 프론티어",
+    "ap": null,
+    "acs": null,
+    "credits": null,
+    "b": 1800,
+    "unlock": "2연속 모의전(정밀 가드레일 & 궤도 멀티모달). 크랩비 실드 · 카본 비트 해금.",
+    "flags": [],
+    "pending": true,
+    "opensAfter": 21,
+    "builder": "generated",
+    "generator": {
+      "format": "double",
+      "rounds": [
+        {
+          "chapter": 7,
+          "boss": "claude"
+        },
+        {
+          "chapter": 4,
+          "boss": "gem"
+        }
+      ]
+    }
+  },
+  {
+    "rank": 1,
+    "grade": "S",
+    "id": "gpt-jepa",
+    "name": "지피 (및 히든: 제파)",
+    "frameName": "옴니 솔 / JEPA 구체",
+    "faction": "프론티어 / 비-LLM",
+    "ap": null,
+    "acs": null,
+    "credits": null,
+    "b": 2000,
+    "unlock": "전 영역 밸런스 최정점. 닷츠 판넬 및 최종 초지능 오버클럭(전 스탯 MAX) 해금.",
+    "flags": [],
+    "pending": true,
+    "opensAfter": 24,
+    "builder": "generated",
+    "generator": {
+      "format": "double",
+      "rounds": []
+    }
+  }
+]

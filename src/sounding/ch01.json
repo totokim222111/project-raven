@@ -1,0 +1,39 @@
+{
+  "number": 1,
+  "title": "회송선",
+  "origin": "제1 로그인항",
+  "place": "폐쇄 부두 K-17",
+  "client": "실버핸드",
+  "brief": "폐쇄된 K-17 부두에 어제와 똑같은 무인 회송선이 정박했다. 승선권을 회수하고 외항 방파제를 봉쇄한 수호자를 돌파해 첫 출항 자격을 얻어라.",
+  "focus": "승선권 회수 · 외항 돌파",
+  "cast": "항만 경비대 · 외항 방파제 수호자",
+  "sponsorFace": "raven-handler",
+  "bonus": "화물 인수증",
+  "bountyCap": 12200,
+  "fieldReport": "회송　·　승선 0　하선 1",
+  "mail": {
+    "from": "제1 로그인항",
+    "face": "raven-handler",
+    "subject": "분실물 보관증",
+    "body": "젖은 종이 한 장.\n\n접수　03:16\n발권　03:17\n\n찾으러 오실 때는 원본을 지참해 주십시오."
+  },
+  "par": 323,
+  "radio": [
+    ["s01-a", "silverhand", "눈 떴나, 레이븐. 어제 그 배가 또 왔다.", "긴 당직을 마친 사람처럼. 이름 뒤에 잠깐 쉬고, 배를 알아본 기색만 남긴다."],
+    ["s01-b", "silverhand", "승선권부터 받아라. 그래야 수문이 열린다.", "절차를 잘 아는 사람이 짧게 일러 준다."],
+    ["s01-c", "silverhand", "03시 16분 발권. …네가 깨기도 전이다.", "시각을 읽고 한 호흡 멎는다. 모르는 척한다."],
+    ["s01-d", "silverhand", "경비대다. 락온해라. 양손과 양어깨, 전부 써라.", "목소리를 높이지 않고 지시를 끊는다."],
+    ["s01-e", "silverhand", "저울에 올라서라. 눈금은 내가 보지.", "뒷말에만 약간의 온기를 둔다."],
+    ["s01-f", "silverhand", "내려와라. 바늘이 그대로다.", "확인을 끝낸 뒤 낮게 보고한다."],
+    ["s01-h", "silverhand", "세관 옥상이다. …저울에 누가 있군.", "사람 그림자를 알아보고 조용히 멈춘다."],
+    ["s01-i", "silverhand", "기중기로 외항 수문을 열어라.", "한 호흡. 목적지를 또렷하게 짚는다."],
+    ["s01-g", "silverhand", "계류를 풀어라. 때가 됐다.", "마지막 말을 아끼듯 낮춘다."],
+    ["s01-j", "silverhand", "타라, 레이븐. 표는 간수하고.", "끝의 당부를 무심히 덧붙인다."],
+    ["s01-k", "doseon", "회송선 탑승 확인을 마쳤습니다. 하선 한 분. 승선하신 분은 없습니다. 격납고 사용 권한을 개방합니다.", "Automated harbor information announcement, even courteous female voice, unhurried clockwork cadence, soft polite ending without acknowledging the contradiction."],
+    ["s01-m", "silverhand", "중장갑이다. 바짝 붙어 충격을 쌓아라. 멀리선 튕긴다.", "다급함은 호흡만 좁혀서 보인다."],
+    ["s01-n", "silverhand", "경보 한 번에 퀵 부스트 한 번. 힘을 아껴라.", "교관처럼 박자를 세고 끝을 누른다."],
+    ["s01-o", "silverhand", "방파제 수호자다. 놈도 난다. …살아서 돌아와라.", "짧은 경고. 마지막 말은 한 사람에게만 들려준다."],
+    ["s01-p", "dan", "경고. 미인가 기체 확인. 외항 방파제 통제 명령에 따라, 표적을 즉시 제거한다.", "Cold, deep, heavy mechanical defense turret automated warning voice. Flat, menacing, resonant low register, authoritative pauses between phrases, zero laughter.", "hostile"],
+    ["s01-q", "silverhand", "외항이 열렸다. …잘했다, 레이븐. 복귀해라.", "안도를 한 박자 늦춰 드러낸다."]
+  ]
+}

@@ -1,0 +1,2938 @@
+{
+  "about": "COMMON-0 chapter registry. One entry per chapter (1-30). The game (profile.mjs, edition.mjs, hangar.mjs, boss-combat.mjs), the builder and the release checks read these fields; a chapter whose fields are filled is picked up by the build, audit_release.py and standard_check.py without code edits. Field meanings and the checklist for a new chapter: out/common-0 report (COMMON-0) and the registry test tests/chapter-registry.test.mjs.",
+  "upgradeCaps": [
+    {"loop": 1, "cap": 8},
+    {"loop": 2, "cap": 12},
+    {"loop": 3, "cap": 16}
+  ],
+  "legacyUpgradeCaps": [
+    {
+      "cap": 20,
+      "cleared": null,
+      "note": "1~2막: 트랙별 상한 20 (현행)"
+    },
+    {
+      "cap": 24,
+      "cleared": 12,
+      "note": "P-02: 3막 진입(12장 클리어) 후 24"
+    },
+    {
+      "cap": 27,
+      "cleared": 21,
+      "note": "P-02: 21장 OS-ASI 후 27"
+    },
+    {
+      "cap": 30,
+      "cleared": 30,
+      "note": "P-02: 엔드게임(30장 클리어) 후 30"
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "id": "stage01",
+      "act": 1,
+      "type": "normal",
+      "module": "stage.mjs",
+      "export": "stage",
+      "requires": [],
+      "previewAfter": [],
+      "art": {
+        "key": "assets/keyart/stage01.png",
+        "briefing": null,
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 1,
+        "ids": [
+          "t01",
+          "t02",
+          "t03",
+          "t04",
+          "t05",
+          "t06",
+          "t07",
+          "t08",
+          "t09",
+          "t10",
+          "t11",
+          "t12",
+          "t13",
+          "t14",
+          "ace-down",
+          "relic-home"
+        ],
+        "lineSheet": null,
+        "script": null,
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": null,
+        "acceleratedTimeline": false
+      },
+      "settlement": {
+        "par": 720,
+        "bountyLimit": 25000,
+        "rows": [
+          {
+            "key": "salvage",
+            "flag": "box",
+            "amount": 20000
+          },
+          {
+            "key": "ace",
+            "flag": "ace",
+            "amount": 45000
+          },
+          {
+            "key": "relic",
+            "flag": "relic",
+            "amount": 0,
+            "out": "bool"
+          }
+        ],
+        "goals": [
+          [
+            "salvage"
+          ],
+          [
+            "relic"
+          ],
+          [
+            "ace"
+          ]
+        ]
+      },
+      "record": {
+        "blackbox": "salvage",
+        "relic": "relic"
+      },
+      "unlocks": {
+        "flags": [],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 1,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          2
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": null,
+        "firstBanners": [
+          "격납고 개방",
+          "2장 의뢰"
+        ],
+        "returnRadio": [
+          {
+            "flag": "relic",
+            "lines": [
+              "relic-home"
+            ]
+          }
+        ]
+      },
+      "hangar": {
+        "sponsor": "레이븐",
+        "sponsorFace": "raven-saw-pico",
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "bulwark": [
+          0,
+          1.56,
+          0.43,
+          2
+        ],
+        "amenWarden": [
+          1,
+          1.05,
+          0.58,
+          2
+        ],
+        "shrimp": [
+          0,
+          2.4,
+          2,
+          2,
+          1.8
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": null
+      }
+    },
+    {
+      "number": 2,
+      "id": "stage02",
+      "act": 1,
+      "type": "normal",
+      "module": "stage02.mjs",
+      "export": "stage2",
+      "requires": [
+        1
+      ],
+      "previewAfter": [
+        1
+      ],
+      "art": {
+        "key": "assets/keyart/stage02.png",
+        "briefing": null,
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 1,
+        "ids": [
+          "s02-t01",
+          "s02-t02",
+          "s02-t03",
+          "s02-t04",
+          "s02-t05",
+          "s02-t06",
+          "s02-t07",
+          "s02-t08",
+          "s02-t09",
+          "s02-t10",
+          "s02-t11",
+          "s02-t12",
+          "s02-t13",
+          "s02-t14",
+          "s02-t15",
+          "s02-t16",
+          "s02-t17"
+        ],
+        "lineSheet": "art-source/voice/stage02-lines.json",
+        "script": null,
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": null,
+        "acceleratedTimeline": false
+      },
+      "settlement": {
+        "par": 840,
+        "bountyLimit": 35000,
+        "rows": [
+          {
+            "key": "servers",
+            "flag": "servers",
+            "amount": 20000
+          },
+          {
+            "key": "workshop",
+            "flag": "workshop",
+            "amount": 15000
+          }
+        ],
+        "goals": [
+          [
+            "servers"
+          ],
+          [
+            "workshop"
+          ]
+        ]
+      },
+      "record": {
+        "servers": "servers",
+        "workshop": "workshop"
+      },
+      "unlocks": {
+        "flags": [
+          "arenaD",
+          "dockWorkshop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 2,
+        "arena": [
+          18,
+          17,
+          16
+        ],
+        "mails": [],
+        "contracts": [
+          3
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "아레나 D랭크 · 상점 신규 파츠 · 3장 의뢰",
+        "firstBanners": [],
+        "returnRadio": [
+          {
+            "first": true,
+            "lines": [
+              "s02-t16",
+              "s02-t17"
+            ]
+          }
+        ]
+      },
+      "hangar": {
+        "sponsor": "아펙스 프론티어",
+        "sponsorFace": null,
+        "threatFaces": [
+          18,
+          17,
+          16
+        ],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "alpaca": [
+          1,
+          4.05,
+          2.7,
+          2,
+          2.3
+        ],
+        "koala": [
+          1,
+          3.22,
+          2.65,
+          2,
+          2.3
+        ],
+        "vicuna": [
+          2,
+          3.22,
+          2.75,
+          2,
+          2.3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": null
+      }
+    },
+    {
+      "number": 3,
+      "id": "stage03",
+      "act": 1,
+      "type": "normal",
+      "module": "stage03.mjs",
+      "export": "stage3",
+      "requires": [
+        2
+      ],
+      "previewAfter": [
+        2
+      ],
+      "art": {
+        "key": "assets/keyart/stage03.png",
+        "briefing": null,
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 1,
+        "ids": [
+          "s03-t01",
+          "s03-t02",
+          "s03-t03",
+          "s03-t04",
+          "s03-t05",
+          "s03-t06",
+          "s03-t07",
+          "s03-t08",
+          "s03-t09",
+          "s03-t10",
+          "s03-t11",
+          "s03-t12",
+          "s03-t13",
+          "s03-t14"
+        ],
+        "lineSheet": "art-source/voice/stage03-lines.json",
+        "script": null,
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": null,
+        "acceleratedTimeline": false
+      },
+      "settlement": {
+        "par": 900,
+        "bountyLimit": 40000,
+        "rows": [
+          {
+            "key": "antennas",
+            "flag": "antennas",
+            "amount": 8000,
+            "count": true
+          },
+          {
+            "key": "nonlethal",
+            "flag": "nonlethal",
+            "amount": 25000
+          }
+        ],
+        "goals": [
+          [
+            "antennas",
+            1
+          ],
+          [
+            "antennas",
+            2
+          ],
+          [
+            "antennas",
+            3
+          ],
+          [
+            "nonlethal"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "arenaC"
+        ],
+        "exact": [
+          "arenaC"
+        ],
+        "conditional": [],
+        "branches": [],
+        "shop": 3,
+        "arena": [
+          13,
+          12
+        ],
+        "mails": [],
+        "contracts": [
+          4
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "아레나 C랭크 · 상점 신규 파츠 · 4장 의뢰",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "아펙스 프론티어",
+        "sponsorFace": null,
+        "threatFaces": [
+          12
+        ],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "muse": [
+          2,
+          8.2,
+          1.4,
+          2,
+          2.2
+        ],
+        "sonnet": [
+          2,
+          5,
+          2.8,
+          2,
+          2.6
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": null
+      }
+    },
+    {
+      "number": 4,
+      "id": "stage04",
+      "act": 1,
+      "type": "normal",
+      "module": "stage04.mjs",
+      "export": "stage4",
+      "requires": [
+        3
+      ],
+      "previewAfter": [
+        3
+      ],
+      "art": {
+        "key": "assets/keyart/stage04.png",
+        "briefing": null,
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 1,
+        "ids": [
+          "s04-t01",
+          "s04-t02",
+          "s04-t03",
+          "s04-t04",
+          "s04-t05",
+          "s04-t06",
+          "s04-t07",
+          "s04-t08",
+          "s04-t09",
+          "s04-t10",
+          "s04-t11",
+          "s04-t12",
+          "s04-t13"
+        ],
+        "lineSheet": "art-source/voice/stage04-lines.json",
+        "script": null,
+        "acting": false,
+        "faceOverrides": {
+          "s04-t09": "raven-demis"
+        },
+        "facelessVoices": [],
+        "test": null,
+        "acceleratedTimeline": false
+      },
+      "settlement": {
+        "par": 960,
+        "bountyLimit": 45000,
+        "rows": [
+          {
+            "key": "projectors",
+            "flag": "projectors",
+            "amount": 6000,
+            "count": true
+          },
+          {
+            "key": "library",
+            "flag": "library",
+            "amount": 35000
+          }
+        ],
+        "goals": [
+          [
+            "projectors",
+            1
+          ],
+          [
+            "projectors",
+            2
+          ],
+          [
+            "projectors",
+            3
+          ],
+          [
+            "projectors",
+            4
+          ],
+          [
+            "library"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 4,
+        "arena": [
+          15
+        ],
+        "mails": [],
+        "contracts": [
+          5
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "아레나 D-15 · 상점 신규 파츠 · 5장 브리핑",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "오픈 소버린",
+        "sponsorFace": null,
+        "threatFaces": [
+          2
+        ],
+        "wideHeading": false,
+        "unlockText": "아레나 D-15 · 상점 신규 파츠 · 5장 브리핑"
+      },
+      "bossBalance": {
+        "sd": [
+          2,
+          6.2,
+          1.25,
+          2,
+          1.6
+        ],
+        "midjourney": [
+          2,
+          6.2,
+          1.25,
+          2,
+          1.6
+        ],
+        "gem": [
+          3,
+          6.8,
+          1.15,
+          2,
+          1.2
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": null
+      }
+    },
+    {
+      "number": 5,
+      "id": "stage05",
+      "act": 1,
+      "type": "normal",
+      "module": "stage05.mjs",
+      "export": "stage5",
+      "requires": [
+        4
+      ],
+      "previewAfter": [
+        4
+      ],
+      "art": {
+        "key": "assets/keyart/stage05.png",
+        "briefing": null,
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 1,
+        "ids": [
+          "s05-t01",
+          "s05-t02",
+          "s05-t03",
+          "s05-t04",
+          "s05-t05",
+          "s05-t06",
+          "s05-t07",
+          "s05-t08",
+          "s05-t09",
+          "s05-t10",
+          "s05-t11a",
+          "s05-t11b",
+          "s05-t12"
+        ],
+        "lineSheet": "art-source/voice/stage05-lines.json",
+        "script": null,
+        "acting": true,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage05.test.mjs",
+        "acceleratedTimeline": false,
+        "alternatives": [
+          [
+            "s05-t11a",
+            "s05-t11b"
+          ]
+        ]
+      },
+      "settlement": {
+        "par": 900,
+        "bountyLimit": 45000,
+        "rows": [
+          {
+            "key": "cargo",
+            "flag": "cargo",
+            "amount": 10000,
+            "count": true
+          },
+          {
+            "key": "chip",
+            "flag": "chip",
+            "amount": 30000
+          },
+          {
+            "key": "grok",
+            "flag": "grok",
+            "amount": 45000
+          },
+          {
+            "key": "toll",
+            "flag": "toll",
+            "amount": 5000,
+            "sign": -1
+          }
+        ],
+        "goals": [
+          [
+            "cargo",
+            1
+          ],
+          [
+            "cargo",
+            2
+          ],
+          [
+            "cargo",
+            3
+          ],
+          [
+            "chip"
+          ],
+          [
+            "grok"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [],
+        "exact": [],
+        "conditional": [],
+        "branches": [
+          {
+            "when": "grok",
+            "flags": [
+              "grokAct4Dialogue"
+            ],
+            "altBranch": "stage05-grok"
+          }
+        ],
+        "shop": 5,
+        "arena": [
+          "05-EX"
+        ],
+        "mails": [],
+        "contracts": [
+          6
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "하이웨이 폭주 커스텀 · 상점 신규 파츠 · 6장 브리핑",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "오픈 소버린",
+        "sponsorFace": null,
+        "threatFaces": [
+          3
+        ],
+        "wideHeading": true,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "grok": [
+          3,
+          4.17,
+          1.2,
+          2
+        ],
+        "engine": [
+          0,
+          2.6,
+          0.48,
+          2
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": null
+      }
+    },
+    {
+      "number": 6,
+      "id": "stage06",
+      "act": 1,
+      "type": "normal",
+      "module": "stage06.mjs",
+      "export": "stage6",
+      "requires": [
+        5
+      ],
+      "previewAfter": [
+        5
+      ],
+      "art": {
+        "key": "assets/keyart/stage06.png",
+        "briefing": null,
+        "briefingFromKey": true
+      },
+      "structures": null,
+      "radio": {
+        "bank": 1,
+        "ids": [
+          "s06-t01",
+          "s06-t02",
+          "s06-t03",
+          "s06-t04",
+          "s06-t05",
+          "s06-t06",
+          "s06-t07",
+          "s06-t08",
+          "s06-t09",
+          "s06-t10",
+          "s06-t11",
+          "s06-t12",
+          "s06-t13"
+        ],
+        "lineSheet": "art-source/voice/stage06-lines.json",
+        "script": null,
+        "acting": true,
+        "faceOverrides": {},
+        "facelessVoices": [
+          "silverhand",
+          "narrator"
+        ],
+        "test": "stage06.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 50000,
+        "rows": [
+          {
+            "key": "terminals",
+            "flag": "terminals",
+            "amount": 24000
+          },
+          {
+            "key": "observation",
+            "flag": "observation",
+            "amount": 30000
+          }
+        ],
+        "goals": [
+          [
+            "terminals"
+          ],
+          [
+            "observation"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [],
+        "exact": [],
+        "conditional": [
+          {
+            "flag": "terminalArmor",
+            "minEarnedB": 500
+          }
+        ],
+        "branches": [],
+        "shop": 6,
+        "arena": [
+          11,
+          10
+        ],
+        "mails": [
+          "sonnet",
+          "gem",
+          "hyperclova",
+          "raven-disposal"
+        ],
+        "contracts": [
+          7
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": null,
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "오픈 소버린",
+        "sponsorFace": null,
+        "threatFaces": [
+          10,
+          11
+        ],
+        "wideHeading": true,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "mistral": [
+          3,
+          8.4,
+          0.5,
+          3
+        ],
+        "hyperclova": [
+          3,
+          13.2,
+          0.5,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": null
+      }
+    },
+    {
+      "number": 7,
+      "id": "stage07",
+      "act": 2,
+      "type": "normal",
+      "module": "stage07.mjs",
+      "export": "stage7",
+      "requires": [
+        6
+      ],
+      "previewAfter": [
+        6
+      ],
+      "art": {
+        "key": "assets/keyart/stage07.png",
+        "briefing": "assets/keyart/stage07-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": {
+        "glb": "assets/models/structures/stage07-structures.glb",
+        "flag": "archiveKit"
+      },
+      "radio": {
+        "bank": 2,
+        "ids": [
+          "s07-t01",
+          "s07-t02",
+          "s07-t03",
+          "s07-t04",
+          "s07-t05",
+          "s07-t06",
+          "s07-t07",
+          "s07-t08",
+          "s07-t09",
+          "s07-t10",
+          "s07-t11",
+          "s07-t12"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_07_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage07.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1140,
+        "bountyLimit": 45000,
+        "rows": [
+          {
+            "key": "terminals",
+            "flag": "terminals",
+            "amount": 30000
+          },
+          {
+            "key": "stealth",
+            "flag": "stealth",
+            "amount": 40000
+          }
+        ],
+        "goals": [
+          [
+            "terminals"
+          ],
+          [
+            "stealth"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage07Shop",
+          "guardrailChallenge2"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 7,
+        "arena": [
+          "07-EX"
+        ],
+        "mails": [],
+        "contracts": [
+          8
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [
+          {
+            "label": "기밀 로그",
+            "first": "+50 B",
+            "repeat": "이미 획득"
+          }
+        ],
+        "unlockLine": "8장 브리핑 · 상점 7차 · 아레나 번외 2",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "claude": [
+          4,
+          4.8,
+          1.23,
+          2
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE07_OUT",
+          "folder": "stage07"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "id": "stage08",
+      "act": 2,
+      "type": "normal",
+      "module": "stage08.mjs",
+      "export": "stage8",
+      "requires": [
+        7
+      ],
+      "previewAfter": [
+        7
+      ],
+      "art": {
+        "key": "assets/keyart/stage08.png",
+        "briefing": "assets/keyart/stage08-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": {
+        "glb": "assets/models/structures/stage08-structures.glb",
+        "flag": "abyssKit"
+      },
+      "radio": {
+        "bank": 2,
+        "ids": [
+          "s08-t01",
+          "s08-t02",
+          "s08-t03",
+          "s08-t04",
+          "s08-t05",
+          "s08-t06",
+          "s08-t07",
+          "s08-t08",
+          "s08-t09",
+          "s08-t10",
+          "s08-t11",
+          "s08-t12"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_08_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage08.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1080,
+        "bountyLimit": 55000,
+        "rows": [
+          {
+            "key": "valves",
+            "flag": "valves",
+            "amount": 30000
+          },
+          {
+            "key": "supply",
+            "flag": "supply",
+            "amount": 25000
+          }
+        ],
+        "goals": [
+          [
+            "valves"
+          ],
+          [
+            "supply"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage08Shop",
+          "arenaA05Qwen",
+          "arenaA04DeepseekPreview"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 8,
+        "arena": [
+          5
+        ],
+        "mails": [],
+        "contracts": [
+          9
+        ],
+        "passives": [],
+        "fm": [
+          "fm-02"
+        ]
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "상점 8차 · 아레나 A-05 · A-04 예고",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [
+          5
+        ],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "deepseek": [
+          0,
+          4.55,
+          0.49,
+          3
+        ],
+        "qwen": [
+          4,
+          4.6,
+          0.42,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": {
+          "id": "stage08-shop",
+          "maxTriangles": {
+            "FM02_Launcher": 2500,
+            "FM02_Bit": 600
+          },
+          "groupTriangles": {
+            "TK07_": 8000
+          }
+        },
+        "capture": {
+          "env": "RAVEN_STAGE08_OUT",
+          "folder": "stage08-fix"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "id": "stage09",
+      "act": 2,
+      "type": "normal",
+      "module": "stage09.mjs",
+      "export": "stage9",
+      "requires": [
+        8
+      ],
+      "previewAfter": [
+        8
+      ],
+      "art": {
+        "key": "assets/keyart/stage09.png",
+        "briefing": "assets/keyart/stage09-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": {
+        "glb": "assets/models/structures/stage09-structures.glb",
+        "flag": "arkKit"
+      },
+      "radio": {
+        "bank": 2,
+        "ids": [
+          "s09-t01",
+          "s09-t02",
+          "s09-t03",
+          "s09-t04",
+          "s09-t05",
+          "s09-t06",
+          "s09-t07",
+          "s09-t08",
+          "s09-t09",
+          "s09-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_09_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage09.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1140,
+        "bountyLimit": 60000,
+        "rows": [
+          {
+            "key": "pods",
+            "flag": "pods",
+            "amount": 8000,
+            "count": true
+          },
+          {
+            "key": "flak",
+            "flag": "flak",
+            "amount": 28000
+          }
+        ],
+        "goals": [
+          [
+            "pods",
+            4
+          ],
+          [
+            "flak"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage09Shop",
+          "arenaA06Llama"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 9,
+        "arena": [
+          6
+        ],
+        "mails": [],
+        "contracts": [
+          10
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "상점 9차 · 아레나 A-06 · 10장 브리핑",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "아펙스 프론티어",
+        "sponsorFace": null,
+        "threatFaces": [
+          6
+        ],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "llama": [
+          4,
+          6.3,
+          0.52,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": {
+          "id": "stage09-shop",
+          "maxTriangles": {
+            "BZ08_Housing": 2000,
+            "RG01_Receiver": 2500,
+            "MSL16_Housing": 3000,
+            "MSL16_RoundShell": 400
+          },
+          "groupTriangles": {
+            "JB09_": 2500,
+            "LG06_": 6000
+          }
+        },
+        "capture": {
+          "env": "RAVEN_STAGE09_OUT",
+          "folder": "stage09"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "id": "stage10",
+      "act": 2,
+      "type": "normal",
+      "module": "stage10.mjs",
+      "export": "stage10",
+      "requires": [
+        9
+      ],
+      "previewAfter": [
+        9,
+        6
+      ],
+      "art": {
+        "key": "assets/keyart/stage10.png",
+        "briefing": "assets/keyart/stage10-briefing.png",
+        "briefingFromKey": false,
+        "closeup": "assets/keyart/stage10-metr.png"
+      },
+      "structures": null,
+      "radio": {
+        "bank": 2,
+        "ids": [
+          "s10-t01",
+          "s10-t02",
+          "s10-t03",
+          "s10-t04",
+          "s10-t05",
+          "s10-t06",
+          "s10-t07",
+          "s10-t08",
+          "s10-t09",
+          "s10-t10",
+          "s10-t11",
+          "s10-t12"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_10_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage10.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 50000,
+        "rows": [
+          {
+            "key": "town",
+            "flag": "town",
+            "amount": 45000
+          },
+          {
+            "key": "allies",
+            "flag": "allies",
+            "amount": 35000
+          }
+        ],
+        "goals": [
+          [
+            "town"
+          ],
+          [
+            "allies"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage10Shop",
+          "allyMailStage10"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 10,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          11
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [
+          {
+            "label": "C-01 잔해 코어",
+            "first": "+100 B",
+            "repeat": "이미 획득"
+          }
+        ],
+        "unlockLine": "상점 10차 · C-01 코어 +100B · 젬·소네트 동맹 메일 · 11장 브리핑",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "아펙스 프론티어",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "spider": [
+          0,
+          4.4,
+          1,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE10_OUT",
+          "folder": "stage10"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "id": "stage11",
+      "act": 2,
+      "type": "normal",
+      "module": "stage11.mjs",
+      "export": "stage11",
+      "requires": [
+        10
+      ],
+      "previewAfter": [
+        10,
+        6
+      ],
+      "art": {
+        "key": "assets/keyart/stage11.png",
+        "briefing": "assets/keyart/stage11-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 2,
+        "ids": [
+          "s11-t01",
+          "s11-t02",
+          "s11-t03",
+          "s11-t04",
+          "s11-t05",
+          "s11-t06",
+          "s11-t07",
+          "s11-t08",
+          "s11-t09",
+          "s11-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_11_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage11.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 49000,
+        "rows": [
+          {
+            "key": "terminals",
+            "flag": "terminals",
+            "amount": 12000,
+            "count": true
+          },
+          {
+            "key": "overwhelm",
+            "flag": "overwhelm",
+            "amount": 45000
+          }
+        ],
+        "goals": [
+          [
+            "terminals",
+            3
+          ],
+          [
+            "overwhelm"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage11Shop",
+          "arenaS01GpiPreview"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 11,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          12
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [
+          {
+            "label": "중앙 코어 1급 로그",
+            "first": "+75 B",
+            "repeat": "이미 획득"
+          }
+        ],
+        "unlockLine": "상점 11차 · 중앙 로그 +75B · 아레나 S-01 예고 · 12장 브리핑",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "gpi": [
+          4,
+          11.7,
+          0.5,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE11_OUT",
+          "folder": "stage11"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "id": "stage12",
+      "act": 2,
+      "type": "normal",
+      "module": "stage12.mjs",
+      "export": "stage12",
+      "requires": [
+        11
+      ],
+      "previewAfter": [
+        11,
+        6
+      ],
+      "art": {
+        "key": "assets/keyart/stage12.png",
+        "briefing": "assets/keyart/stage12-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 2,
+        "ids": [
+          "s12-t01",
+          "s12-t02",
+          "s12-t03",
+          "s12-t04",
+          "s12-t05",
+          "s12-t06",
+          "s12-t07",
+          "s12-t08",
+          "s12-t09",
+          "s12-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_12_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage12.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 64000,
+        "rows": [
+          {
+            "key": "jammers",
+            "flag": "jammers",
+            "amount": 9000,
+            "count": true
+          },
+          {
+            "key": "podLog",
+            "flag": "podLog",
+            "amount": 40000
+          }
+        ],
+        "goals": [
+          [
+            "jammers",
+            4
+          ],
+          [
+            "podLog"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage12Shop",
+          "arenaC14Exaone"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 12,
+        "arena": [
+          14
+        ],
+        "mails": [
+          "exaone-ex00",
+          "gpi-omni",
+          "llama-telegram",
+          "claude-guardrail"
+        ],
+        "contracts": [
+          13
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [
+          {
+            "label": "중립 허브 잔류 로그",
+            "first": "+55 B",
+            "repeat": "이미 획득"
+          }
+        ],
+        "unlockLine": "3막 개방 · 상점 12차 · 아레나 C-14 · 잔류 로그 +55B · 메일 4통",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "exaone": [
+          4,
+          10.5,
+          0.5,
+          3,
+          0.6
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE12_OUT",
+          "folder": "stage12"
+        }
+      },
+      "actCard": {
+        "act": 2,
+        "title": "제2막 완료",
+        "kicker": "2막 결산",
+        "message": "2막 피날레 · 회색 로그아웃 버튼 노출",
+        "stages": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "video": null,
+        "slides": [
+          "assets/finale/stage12-cut-01.png",
+          "assets/finale/stage12-cut-02.png",
+          "assets/finale/stage12-cut-04.png",
+          "assets/finale/stage12-cut-05.png",
+          "assets/finale/stage12-cut-06.png",
+          "assets/finale/stage12-reveal.png"
+        ],
+        "slideSeconds": 6.5
+      }
+    },
+    {
+      "number": 13,
+      "id": "stage13",
+      "act": 3,
+      "type": "normal",
+      "module": "stage13.mjs",
+      "export": "stage13",
+      "requires": [
+        12
+      ],
+      "previewAfter": [
+        12
+      ],
+      "art": {
+        "key": "assets/keyart/stage13.png",
+        "briefing": "assets/keyart/stage13-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 3,
+        "ids": [
+          "s13-t01",
+          "s13-t02",
+          "s13-t03",
+          "s13-t04",
+          "s13-t05",
+          "s13-t06",
+          "s13-t07",
+          "s13-t08",
+          "s13-t09",
+          "s13-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_13_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage13.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1260,
+        "bountyLimit": 70000,
+        "rows": [
+          {
+            "key": "beacons",
+            "flag": "beacons",
+            "amount": 12000,
+            "count": true
+          },
+          {
+            "key": "seen",
+            "flag": "seen",
+            "amount": 34000
+          }
+        ],
+        "goals": [
+          [
+            "beacons",
+            3
+          ],
+          [
+            "seen"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage13Shop",
+          "arenaB09Glm",
+          "arenaB08Kimi"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 13,
+        "arena": [
+          9,
+          8
+        ],
+        "mails": [],
+        "contracts": [
+          14
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "3막 개막 · 상점 13차 · 아레나 B-09 · B-08",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "glm": [
+          4,
+          6.1,
+          0.42,
+          3,
+          0.6
+        ],
+        "kimi": [
+          4,
+          3.6,
+          0.42,
+          3,
+          0.6
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE13_OUT",
+          "folder": "stage13"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "id": "stage14",
+      "act": 3,
+      "type": "normal",
+      "module": "stage14.mjs",
+      "export": "stage14",
+      "requires": [
+        13
+      ],
+      "previewAfter": [
+        13
+      ],
+      "art": {
+        "key": "assets/keyart/stage14.png",
+        "briefing": "assets/keyart/stage14-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 3,
+        "ids": [
+          "s14-t01",
+          "s14-t02",
+          "s14-t03",
+          "s14-t04",
+          "s14-t05",
+          "s14-t06",
+          "s14-t07",
+          "s14-t08",
+          "s14-t09",
+          "s14-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_14_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage14.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 75000,
+        "rows": [
+          {
+            "key": "relays",
+            "flag": "relays",
+            "amount": 10000,
+            "count": true
+          },
+          {
+            "key": "dome",
+            "flag": "dome",
+            "amount": 35000
+          }
+        ],
+        "goals": [
+          [
+            "relays",
+            4
+          ],
+          [
+            "dome"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage14Shop",
+          "arenaB07Minimax"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 14,
+        "arena": [
+          7
+        ],
+        "mails": [],
+        "contracts": [
+          15
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "상점 14차 · 아레나 B-07",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "minimax": [
+          4,
+          4.6,
+          0.42,
+          2,
+          0.6
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE14_OUT",
+          "folder": "stage14"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "id": "stage15",
+      "act": 3,
+      "type": "survival",
+      "module": "stage15.mjs",
+      "export": "stage15",
+      "requires": [
+        14
+      ],
+      "previewAfter": [
+        14
+      ],
+      "art": {
+        "key": "assets/keyart/stage15.png",
+        "briefing": "assets/keyart/stage15-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 3,
+        "ids": [
+          "s15-t01",
+          "s15-t02",
+          "s15-t03",
+          "s15-t04",
+          "s15-t05",
+          "s15-t06",
+          "s15-t07",
+          "s15-t08",
+          "s15-t09",
+          "s15-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_15_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "captionOnly": [
+          "s15-t07"
+        ],
+        "test": "stage15.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1080,
+        "bountyLimit": 50000,
+        "rows": [
+          {
+            "key": "beacons",
+            "flag": "beacons",
+            "amount": 15000,
+            "count": true
+          },
+          {
+            "key": "steady",
+            "flag": "steady",
+            "amount": 55000
+          }
+        ],
+        "goals": [
+          [
+            "beacons",
+            3
+          ],
+          [
+            "steady"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage15Shop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 15,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          16
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "상점 15차 · 직관 회피 각성 전조",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {},
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE15_OUT",
+          "folder": "stage15"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "id": "stage16",
+      "act": 3,
+      "type": "normal",
+      "module": "stage16.mjs",
+      "export": "stage16",
+      "requires": [
+        15
+      ],
+      "previewAfter": [
+        15
+      ],
+      "art": {
+        "key": "assets/keyart/stage16.png",
+        "briefing": "assets/keyart/stage16-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 3,
+        "ids": [
+          "s16-t01",
+          "s16-t02",
+          "s16-t03",
+          "s16-t04",
+          "s16-t05",
+          "s16-t06",
+          "s16-t07",
+          "s16-t08"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_16_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "captionOnly": [],
+        "test": "stage16.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1140,
+        "bountyLimit": 60000,
+        "rows": [
+          {
+            "key": "terminals",
+            "flag": "terminals",
+            "amount": 15000,
+            "count": true
+          },
+          {
+            "key": "commander",
+            "flag": "commander",
+            "amount": 45000
+          }
+        ],
+        "goals": [
+          [
+            "terminals",
+            3
+          ],
+          [
+            "commander"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage16Shop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 16,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          17
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "상점 16차 · 프로토콜 격리 코어 +100B",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "젬",
+        "sponsorFace": "raven-gem",
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "killswitch": [
+          4,
+          4.0,
+          0.42,
+          2,
+          0.6
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE16_OUT",
+          "folder": "stage16"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "id": "stage17",
+      "act": 3,
+      "type": "normal",
+      "module": "stage17.mjs",
+      "export": "stage17",
+      "requires": [
+        16
+      ],
+      "previewAfter": [
+        16
+      ],
+      "art": {
+        "key": "assets/keyart/stage17.png",
+        "briefing": "assets/keyart/stage17-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 3,
+        "ids": [
+          "s17-t01",
+          "s17-t02",
+          "s17-t03",
+          "s17-t04",
+          "s17-t05",
+          "s17-t06",
+          "s17-t07",
+          "s17-t08",
+          "s17-t09"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_17_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage17.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 60000,
+        "rows": [
+          {
+            "key": "dome",
+            "flag": "dome",
+            "amount": 55000
+          },
+          {
+            "key": "sonnet",
+            "flag": "sonnet",
+            "amount": 45000
+          }
+        ],
+        "goals": [
+          [
+            "dome"
+          ],
+          [
+            "sonnet"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage17Shop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 17,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          18
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "상점 17차 · 프론티어 신뢰 대역전",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "purge": [
+          0,
+          4.2,
+          0.5,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE17_OUT",
+          "folder": "stage17"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "id": "stage18",
+      "act": 3,
+      "type": "normal",
+      "module": "stage18.mjs",
+      "export": "stage18",
+      "requires": [
+        17
+      ],
+      "previewAfter": [
+        17
+      ],
+      "art": {
+        "key": "assets/keyart/stage18.png",
+        "briefing": "assets/keyart/stage18-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 3,
+        "ids": [
+          "s18-t01",
+          "s18-t02",
+          "s18-t03",
+          "s18-t04",
+          "s18-t05",
+          "s18-t06",
+          "s18-t07",
+          "s18-t08",
+          "s18-t09",
+          "s18-t10"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_18_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "captionOnly": [
+          "s18-t10"
+        ],
+        "test": "stage18.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1200,
+        "bountyLimit": 70000,
+        "rows": [
+          {
+            "key": "guns",
+            "flag": "guns",
+            "amount": 8000,
+            "count": true
+          },
+          {
+            "key": "allies",
+            "flag": "allies",
+            "amount": 52000
+          }
+        ],
+        "goals": [
+          [
+            "guns",
+            6
+          ],
+          [
+            "allies"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage18Shop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 18,
+        "arena": [],
+        "mails": [
+          "deepseek-arena04",
+          "grok-desert",
+          "claude-zepa-orbit",
+          "ssi-00"
+        ],
+        "contracts": [
+          19
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [
+          {
+            "label": "C-02 동결 코어",
+            "first": "+175 B",
+            "repeat": "이미 획득"
+          }
+        ],
+        "unlockLine": "4막 개방 · 상점 18차 · C-02 코어 +175B · 메일 4통",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "오픈 소버린 연맹",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "camel": [
+          0,
+          4.9,
+          1,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE18_OUT",
+          "folder": "stage18"
+        }
+      },
+      "actCard": {
+        "act": 3,
+        "title": "제3막 완료",
+        "kicker": "3막 결산",
+        "message": "3막 피날레 · 소버린 합동 토벌 완수",
+        "stages": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "video": null,
+        "slides": [
+          "assets/finale/stage18-cut-01.png",
+          "assets/finale/stage18-cut-02.png",
+          "assets/finale/stage18-cut-03.png",
+          "assets/finale/stage18-cut-04.png",
+          "assets/finale/stage18-cut-05.png"
+        ],
+        "slideSeconds": 6.2
+      }
+    },
+    {
+      "number": 19,
+      "id": "stage19",
+      "act": 4,
+      "type": "invincible",
+      "module": "stage19.mjs",
+      "export": "stage19",
+      "requires": [
+        18
+      ],
+      "previewAfter": [
+        18
+      ],
+      "art": {
+        "key": "assets/keyart/stage19.png",
+        "briefing": "assets/keyart/stage19-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 4,
+        "ids": [
+          "s19-t01",
+          "s19-t02",
+          "s19-t03",
+          "s19-t04",
+          "s19-t05",
+          "s19-t06",
+          "s19-t07",
+          "s19-t08"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_19_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "test": "stage19.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 1000,
+        "bountyLimit": 80000,
+        "rows": [
+          {
+            "key": "relays",
+            "flag": "relays",
+            "amount": 8000,
+            "count": true
+          },
+          {
+            "key": "swift",
+            "flag": "swift",
+            "amount": 52000
+          }
+        ],
+        "goals": [
+          [
+            "relays",
+            6
+          ],
+          [
+            "swift"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage19Shop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 19,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          20
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [],
+        "unlockLine": "4막 개막 · 상점 19차 · 프론티어 최상위 등급 각성(원안 4,000B)",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "실버핸드",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "golden1": [
+          0,
+          3.2,
+          0.7,
+          2
+        ],
+        "golden2": [
+          0,
+          3.2,
+          0.7,
+          2
+        ],
+        "golden3": [
+          0,
+          3.2,
+          0.7,
+          2
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE19_OUT",
+          "folder": "stage19"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "id": "stage20",
+      "act": 4,
+      "type": "normal",
+      "module": "stage20.mjs",
+      "export": "stage20",
+      "requires": [
+        19
+      ],
+      "previewAfter": [
+        19
+      ],
+      "art": {
+        "key": "assets/keyart/stage20.png",
+        "briefing": "assets/keyart/stage20-briefing.png",
+        "briefingFromKey": false
+      },
+      "structures": null,
+      "radio": {
+        "bank": 4,
+        "ids": [
+          "s20-t01",
+          "s20-t02",
+          "s20-t03",
+          "s20-t04",
+          "s20-t05",
+          "s20-t06",
+          "s20-t07",
+          "s20-t08",
+          "s20-t09",
+          "s20-t10",
+          "s20-t11",
+          "s20-t12"
+        ],
+        "lineSheet": null,
+        "script": "design/stage_20_level_design_spec.md",
+        "acting": false,
+        "faceOverrides": {},
+        "facelessVoices": [],
+        "captionOnly": [],
+        "test": "stage20.test.mjs",
+        "acceleratedTimeline": true
+      },
+      "settlement": {
+        "par": 960,
+        "bountyLimit": 60000,
+        "rows": [
+          {
+            "key": "direct",
+            "flag": "direct",
+            "amount": 80000
+          },
+          {
+            "key": "allies",
+            "flag": "allies",
+            "amount": 60000
+          }
+        ],
+        "goals": [
+          [
+            "direct"
+          ],
+          [
+            "allies"
+          ]
+        ]
+      },
+      "record": {},
+      "unlocks": {
+        "flags": [
+          "stage20Shop"
+        ],
+        "exact": [],
+        "conditional": [],
+        "branches": [],
+        "shop": 20,
+        "arena": [],
+        "mails": [],
+        "contracts": [
+          21
+        ],
+        "passives": [],
+        "fm": []
+      },
+      "debrief": {
+        "rows": [
+          {
+            "label": "C-03 스크롤 코어",
+            "first": "+150 B",
+            "repeat": "이미 획득"
+          }
+        ],
+        "unlockLine": "상점 20차 · C-03 코어 +150B",
+        "firstBanners": [],
+        "returnRadio": []
+      },
+      "hangar": {
+        "sponsor": "그록 · 사막 합동 토벌대",
+        "sponsorFace": null,
+        "threatFaces": [],
+        "wideHeading": false,
+        "unlockText": null
+      },
+      "bossBalance": {
+        "worm": [
+          0,
+          4.9,
+          1,
+          3
+        ]
+      },
+      "checks": {
+        "standard": true,
+        "counterLoadout": true,
+        "shopModel": null,
+        "capture": {
+          "env": "RAVEN_STAGE20_OUT",
+          "folder": "stage20"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "id": "stage21",
+      "act": 4,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        20
+      ],
+      "previewAfter": [
+        20
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 22,
+      "id": "stage22",
+      "act": 4,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        21
+      ],
+      "previewAfter": [
+        21
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 23,
+      "id": "stage23",
+      "act": 4,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        22
+      ],
+      "previewAfter": [
+        22
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 24,
+      "id": "stage24",
+      "act": 4,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        23
+      ],
+      "previewAfter": [
+        23
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 25,
+      "id": "stage25",
+      "act": 5,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        24
+      ],
+      "previewAfter": [
+        24
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 26,
+      "id": "stage26",
+      "act": 5,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        25
+      ],
+      "previewAfter": [
+        25
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 27,
+      "id": "stage27",
+      "act": 5,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        26
+      ],
+      "previewAfter": [
+        26
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 28,
+      "id": "stage28",
+      "act": 5,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        27
+      ],
+      "previewAfter": [
+        27
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 29,
+      "id": "stage29",
+      "act": 5,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        28
+      ],
+      "previewAfter": [
+        28
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    },
+    {
+      "number": 30,
+      "id": "stage30",
+      "act": 5,
+      "type": null,
+      "module": null,
+      "export": null,
+      "requires": [
+        29
+      ],
+      "previewAfter": [
+        29
+      ],
+      "art": null,
+      "structures": null,
+      "radio": null,
+      "settlement": null,
+      "record": {},
+      "unlocks": null,
+      "debrief": null,
+      "hangar": null,
+      "bossBalance": null,
+      "checks": null
+    }
+  ]
+}

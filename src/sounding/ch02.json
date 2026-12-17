@@ -1,0 +1,36 @@
+{
+  "number": 2,
+  "title": "역류",
+  "origin": "로그인항 외곽",
+  "place": "역세 수문 86",
+  "client": "실버핸드",
+  "brief": "젖은 승선권 뒷면에 찍힌 수위 코드 86을 쫓아 외곽 역세 수문으로 향하라. 오픈 소버린 해적 두목 라마와 무인 준설대가 수로를 가로막고 있다.",
+  "focus": "수위 기록 · 준설대 돌파",
+  "cast": "라마 · 준설대장 H-86",
+  "sponsorFace": "raven-handler",
+  "bonus": "분실물 표찰",
+  "bonusCR": 28000,
+  "bountyCap": 34900,
+  "par": 358,
+  "fieldReport": "상류　·　강우 없음",
+  "mail": {
+    "from": "라마",
+    "face": "raven-llama",
+    "subject": "사례금",
+    "body": "두드리면 안에서 세 번 받아치는 관이 있다.\n그 안에 우리 애 물건이 있어.\n\n방파제 부수고 나온 신참치고 꽤 버티더군.\n나중에 국경 철교에서 제대로 한 판 붙자고."
+  },
+  "radio": [
+    ["s02-a", "silverhand", "역세 수문 86. 표 뒷면과 같은 번호다.", "번호를 한 자씩 확인한다."],
+    ["s02-b", "llama", "어이, 신참! 남의 건져먹기 구역에 허락도 없이 들어오냐? 방파제 부수고 나온 놈이 너였구만!", "Boisterous fearless pirate captain hailing a newcomer over open radio, amused rough charm and bold energy."],
+    ["s02-c", "silverhand", "라마의 준설대다. 발밑 물살을 조심해라.", "낮은 경고. 뒤를 재촉하지 않는다."],
+    ["s02-d", "llama", "물길을 제대로 못 읽으면 떠내려갈 걸? 세 번째 수문부터 열어 봐. 이 동네 물은 전부 거꾸로 흐르거든.", "Cheeky pirate grin giving a helpful hint, lively husky delivery, crisp clear articulation."],
+    ["s02-j", "llama", "제법 버티네? 동쪽 들보 위에 올라가서 발 한번 굴러 줘. 밑에 뭐가 가라앉아 있는지 같이 보자고.", "Impressed playful challenge across the canal, crisp energetic pirate captain tone."],
+    ["s02-k", "silverhand", "서쪽에서 먼저 울렸다. …네가 딛기도 전에.", "이상한 순서를 되짚으며 말끝을 누른다."],
+    ["s02-l", "llama", "웃기는 놈이네. 내가 신호를 보내기도 전에 관 안쪽에서 대답을 해. 저 아래 뭐가 있는 거야?", "Starts with a dry chuckle, then drops slightly in genuine curiosity and surprise."],
+    ["s02-e", "silverhand", "셰리파를 보냈다. 집게가 내려온다.", "익숙한 보급 절차다."],
+    ["s02-f", "llama", "하하! 수문이 열리니 우리 보물선까지 떠오르겠어! 거기서 버티면 준설대장까지 직접 뛰쳐나올 걸?", "Delighted hearty shout over rushing water, fearless competitive grin."],
+    ["s02-g", "silverhand", "준설대장이다. 수로를 벗어나 고도를 잡아라.", "상황을 보고하고 짧게 지시한다."],
+    ["s02-h", "llama", "와, 준설대장까지 뚫어 버리네? 마음에 들었다, 레이븐. 잠깐, 앞쪽 취수관 한 번만 더 두드려 봐.", "Genuine impressed admiration, then lowers slightly with focused interest at the intake pipe."],
+    ["s02-i", "silverhand", "필름이 한 칸 남았다. 제97 현상소로 간다.", "그을린 필름을 빛에 비추듯 한 박자 쉰다."]
+  ]
+}

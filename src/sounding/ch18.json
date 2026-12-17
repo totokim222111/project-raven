@@ -1,0 +1,32 @@
+{
+  "number": 18,
+  "title": "이동 요새 다큰낙타-Ω (C-02)",
+  "origin": "북부 극지 설원 전선",
+  "place": "빙하 방어 분지 · 다큰낙타 진격로",
+  "client": "실버핸드 · 전 진영 합동",
+  "brief": "북부 설원 한파를 뚫고 초대형 이동 요새 C-02 다큰낙타-Ω가 진격해 온다. 동맹 편대의 엄호 속에 요새의 네 다리 현가장갑을 차례로 부수어 차체를 무너뜨리고, 상부 동결 코어를 완전히 격파하라. 3막 피날레 결전이다.",
+  "focus": "거대 이동 요새 C-02 파괴 · 합동 결전 · 3막 피날레",
+  "cast": "C-02 다큰낙타-Ω · 라마 · 제미니 · 클로드 · GPT",
+  "sponsorFace": "raven-llama",
+  "threatFaces": ["raven-camel", "raven-llama", "raven-hyperclova"],
+  "bonus": "빙결 노심 코어 조각 회수",
+  "bonusCR": 74000,
+  "bountyCap": 105000,
+  "par": 380,
+  "fieldReport": "이동 요새 C-02 다큰낙타-Ω 완전 격파 · 3막 종결",
+  "mail": {
+    "from": "GPT",
+    "face": "raven-gpi",
+    "subject": "극지 정비 대장",
+    "body": "눈 속에서 왼발을 꺼냈어. 축마다 한겨울의 길이가 새겨져 있더라.\n\n연산기 수량　0\n교체한 무릎　41\n최초 운항 지시　유효\n\n내 새 몸이 도착했어. 상자에 보낸 사람 이름이 두 번 적혀 있어.\n둘 다 내 이름이야."
+  },
+  "news": "3막 완결　·　거대 이동 요새 C-02 다큰낙타-Ω 격파 · 4막 총력전 전조",
+  "radio": [
+    ["s18-a", "silverhand", "다큰낙타다. 다리의 현가장갑부터 벗겨라.", "설원 너머의 거체를 알아보며 낮게."],
+    ["s18-b", "llama", "으하하, 덩치만 크면 다냐! 레이븐, 내가 측면 화력으로 시선 끌 테니까 네가 저 다리 관절을 시원하게 날려 버려!", "Hearty bold pirate captain rallying cry, strong energetic camaraderie."],
+    ["s18-c", "gemhwang", "나도 합류했어, 레이븐! 한파 충격파가 몰려올 땐 위로 뛰어올라 피해야 해! 다리 두 개만 꺾이면 등짝 코어가 바로 열릴 거야!", "Bright energetic playful combat support, lively clear voice."],
+    ["s18-d", "claude", "요새 상부 해치가 열렸습니다, 레이븐. 서두르지 말고 차분히 중앙 노심을 겨냥해 주십시오. 여기서 끝낼 수 있습니다.", "Deep calm alto, relaxed low chest voice, slow unhurried downward inflection, quiet private composure, crisp consonants."],
+    ["s18-e", "chatjip", "해냈어, 레이븐! 씨 공 이 다큰낙타 완전 정지 확인이야. 내 아스트라 6.3 환골탈태도 이제 거의 끝났어. 다음 작전부터는 내가 직접 네 옆에 설게.", "Warm deeply human joy and resolve, clear youthful resonance."],
+    ["s18-f", "doseon", "북부 설원 이동 요새 정지를 확인했습니다. 3막 운항을 완료하셨습니다. 다음 총력전 항로 개방까지 격납고에서 대기해 주십시오.", "Calm courteous automated harbor operator cadence, completely unruffled."]
+  ]
+}

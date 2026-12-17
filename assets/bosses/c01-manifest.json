@@ -1,0 +1,2601 @@
+{
+  "asset": "c01.glb",
+  "root": "c01",
+  "blenderVersion": "4.4.0",
+  "bytes": 2859964,
+  "sha256": "bff079444c2c33b326ba7449f86a3296e1840a0c675d9777ee1ef9a6eaac33c9",
+  "source": {
+    "promptId": "2d95cbdf-c4e5-4d70-9b57-0b91d1025820",
+    "denseTriangles": 3170328,
+    "bakeTriangles": 890537
+  },
+  "coordinateSystem": {
+    "units": "metres",
+    "handedness": "right",
+    "up": "+Y",
+    "forward": "+Z",
+    "sideL": "+X",
+    "sideR": "-X",
+    "rootPivotMetres": [
+      0,
+      0,
+      0
+    ]
+  },
+  "hierarchy": {
+    "c01": {
+      "parent": null,
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "children": [
+        "c01-body"
+      ]
+    },
+    "c01-body": {
+      "parent": "c01",
+      "translationMetres": [
+        0.0,
+        23.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        23.0,
+        0.0
+      ],
+      "children": [
+        "c01-furnace",
+        "c01-head",
+        "c01-leg-L1",
+        "c01-leg-L2",
+        "c01-leg-L3",
+        "c01-leg-L4",
+        "c01-leg-R1",
+        "c01-leg-R2",
+        "c01-leg-R3",
+        "c01-leg-R4",
+        "c01-stacks"
+      ]
+    },
+    "c01-furnace": {
+      "parent": "c01-body",
+      "translationMetres": [
+        0.0,
+        2.95,
+        -11.5
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        25.95,
+        -11.5
+      ],
+      "children": [
+        "socket-furnace"
+      ]
+    },
+    "socket-furnace": {
+      "parent": "c01-furnace",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        25.95,
+        -11.5
+      ],
+      "children": []
+    },
+    "c01-head": {
+      "parent": "c01-body",
+      "translationMetres": [
+        0.0,
+        1.05,
+        10.8
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        24.05,
+        10.8
+      ],
+      "children": [
+        "socket-beam"
+      ]
+    },
+    "socket-beam": {
+      "parent": "c01-head",
+      "translationMetres": [
+        0.0,
+        -2.47,
+        10.8
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        21.58,
+        21.6
+      ],
+      "children": []
+    },
+    "c01-leg-L1": {
+      "parent": "c01-body",
+      "translationMetres": [
+        9.2,
+        0.0,
+        10.1
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.40446138,
+        0.0,
+        0.91455507
+      ],
+      "pivotInRootMetres": [
+        9.2,
+        23.0,
+        10.1
+      ],
+      "children": [
+        "c01-leg-L1-coxa"
+      ]
+    },
+    "c01-leg-L1-coxa": {
+      "parent": "c01-leg-L1",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        -0.08526399,
+        0.0,
+        0.0,
+        0.99635851
+      ],
+      "pivotInRootMetres": [
+        9.2,
+        23.0,
+        10.1
+      ],
+      "children": [
+        "c01-leg-L1-femur"
+      ]
+    },
+    "c01-leg-L1-femur": {
+      "parent": "c01-leg-L1-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        5.88557
+      ],
+      "rotationXYZW": [
+        -0.20965064,
+        0.0,
+        0.0,
+        0.97777635
+      ],
+      "pivotInRootMetres": [
+        13.49086,
+        24.0,
+        14.00237
+      ],
+      "children": [
+        "c01-leg-L1-tibia"
+      ]
+    },
+    "c01-leg-L1-tibia": {
+      "parent": "c01-leg-L1-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        21.46719
+      ],
+      "rotationXYZW": [
+        0.70172858,
+        0.0,
+        0.0,
+        0.71244437
+      ],
+      "pivotInRootMetres": [
+        26.65938,
+        36.0,
+        25.9786
+      ],
+      "children": [
+        "c01-leg-L1-tarsus"
+      ]
+    },
+    "c01-leg-L1-tarsus": {
+      "parent": "c01-leg-L1-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        34.12111
+      ],
+      "rotationXYZW": [
+        0.0479494,
+        0.0,
+        0.0,
+        0.99884987
+      ],
+      "pivotInRootMetres": [
+        41.08557,
+        8.0,
+        39.09863
+      ],
+      "children": [
+        "socket-foot-L1"
+      ]
+    },
+    "socket-foot-L1": {
+      "parent": "c01-leg-L1-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        9.17878
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        44.41469,
+        0.0,
+        42.12633
+      ],
+      "children": []
+    },
+    "c01-leg-L2": {
+      "parent": "c01-body",
+      "translationMetres": [
+        10.0,
+        -0.9,
+        3.1
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.61646289,
+        0.0,
+        0.78738397
+      ],
+      "pivotInRootMetres": [
+        10.0,
+        22.1,
+        3.1
+      ],
+      "children": [
+        "c01-leg-L2-coxa"
+      ]
+    },
+    "c01-leg-L2-coxa": {
+      "parent": "c01-leg-L2",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        -0.01885786,
+        0.0,
+        0.0,
+        0.9998222
+      ],
+      "pivotInRootMetres": [
+        10.0,
+        22.1,
+        3.1
+      ],
+      "children": [
+        "c01-leg-L2-femur"
+      ]
+    },
+    "c01-leg-L2-femur": {
+      "parent": "c01-leg-L2-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        5.30377
+      ],
+      "rotationXYZW": [
+        -0.2837213,
+        0.0,
+        0.0,
+        0.95890683
+      ],
+      "pivotInRootMetres": [
+        15.14517,
+        22.3,
+        4.37172
+      ],
+      "children": [
+        "c01-leg-L2-tibia"
+      ]
+    },
+    "c01-leg-L2-tibia": {
+      "parent": "c01-leg-L2-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        21.02974
+      ],
+      "rotationXYZW": [
+        0.71412492,
+        0.0,
+        0.0,
+        0.70001829
+      ],
+      "pivotInRootMetres": [
+        31.84269,
+        34.4,
+        8.49881
+      ],
+      "children": [
+        "c01-leg-L2-tarsus"
+      ]
+    },
+    "c01-leg-L2-tarsus": {
+      "parent": "c01-leg-L2-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        32.56133
+      ],
+      "rotationXYZW": [
+        0.01362908,
+        0.0,
+        0.0,
+        0.99990714
+      ],
+      "pivotInRootMetres": [
+        49.51099,
+        7.4,
+        12.86584
+      ],
+      "children": [
+        "socket-foot-L2"
+      ]
+    },
+    "socket-foot-L2": {
+      "parent": "c01-leg-L2-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        8.76641
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        54.07368,
+        0.0,
+        13.99359
+      ],
+      "children": []
+    },
+    "c01-leg-L3": {
+      "parent": "c01-body",
+      "translationMetres": [
+        11.0,
+        -2.0,
+        -5.4
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.787458,
+        0.0,
+        0.61636835
+      ],
+      "pivotInRootMetres": [
+        11.0,
+        21.0,
+        -5.4
+      ],
+      "children": [
+        "c01-leg-L3-coxa"
+      ]
+    },
+    "c01-leg-L3-coxa": {
+      "parent": "c01-leg-L3",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        -0.05475239,
+        0.0,
+        0.0,
+        0.99850005
+      ],
+      "pivotInRootMetres": [
+        11.0,
+        21.0,
+        -5.4
+      ],
+      "children": [
+        "c01-leg-L3-femur"
+      ]
+    },
+    "c01-leg-L3-femur": {
+      "parent": "c01-leg-L3-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        5.03016
+      ],
+      "rotationXYZW": [
+        -0.25300801,
+        0.0,
+        0.0,
+        0.96746421
+      ],
+      "pivotInRootMetres": [
+        15.85364,
+        21.55,
+        -6.6009
+      ],
+      "children": [
+        "c01-leg-L3-tibia"
+      ]
+    },
+    "c01-leg-L3-tibia": {
+      "parent": "c01-leg-L3-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        19.67492
+      ],
+      "rotationXYZW": [
+        0.71259761,
+        0.0,
+        0.0,
+        0.70157301
+      ],
+      "pivotInRootMetres": [
+        31.38529,
+        33.0,
+        -10.44378
+      ],
+      "children": [
+        "c01-leg-L3-tarsus"
+      ]
+    },
+    "c01-leg-L3-tarsus": {
+      "parent": "c01-leg-L3-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        31.62278
+      ],
+      "rotationXYZW": [
+        0.04318583,
+        0.0,
+        0.0,
+        0.99906707
+      ],
+      "pivotInRootMetres": [
+        48.85841,
+        7.0,
+        -14.76703
+      ],
+      "children": [
+        "socket-foot-L3"
+      ]
+    },
+    "socket-foot-L3": {
+      "parent": "c01-leg-L3-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        8.06226
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        52.74132,
+        0.0,
+        -15.72775
+      ],
+      "children": []
+    },
+    "c01-leg-L4": {
+      "parent": "c01-body",
+      "translationMetres": [
+        11.1,
+        -2.6,
+        -13.8
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.92789769,
+        0.0,
+        0.37283495
+      ],
+      "pivotInRootMetres": [
+        11.1,
+        20.4,
+        -13.8
+      ],
+      "children": [
+        "c01-leg-L4-coxa"
+      ]
+    },
+    "c01-leg-L4-coxa": {
+      "parent": "c01-leg-L4",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        0.06344376,
+        0.0,
+        0.0,
+        0.99798542
+      ],
+      "pivotInRootMetres": [
+        11.1,
+        20.4,
+        -13.8
+      ],
+      "children": [
+        "c01-leg-L4-femur"
+      ]
+    },
+    "c01-leg-L4-femur": {
+      "parent": "c01-leg-L4-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        4.73814
+      ],
+      "rotationXYZW": [
+        -0.39392281,
+        0.0,
+        0.0,
+        0.9191435
+      ],
+      "pivotInRootMetres": [
+        14.35196,
+        19.8,
+        -17.19335
+      ],
+      "children": [
+        "c01-leg-L4-tibia"
+      ]
+    },
+    "c01-leg-L4-tibia": {
+      "parent": "c01-leg-L4-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        19.33494
+      ],
+      "rotationXYZW": [
+        0.73213041,
+        0.0,
+        0.0,
+        0.6811645
+      ],
+      "pivotInRootMetres": [
+        24.73054,
+        32.0,
+        -28.02317
+      ],
+      "children": [
+        "c01-leg-L4-tarsus"
+      ]
+    },
+    "c01-leg-L4-tarsus": {
+      "parent": "c01-leg-L4-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        30.51639
+      ],
+      "rotationXYZW": [
+        0.0457739,
+        0.0,
+        0.0,
+        0.99895185
+      ],
+      "pivotInRootMetres": [
+        36.83888,
+        7.0,
+        -40.65797
+      ],
+      "children": [
+        "socket-foot-L4"
+      ]
+    },
+    "socket-foot-L4": {
+      "parent": "c01-leg-L4-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        8.06226
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        39.60651,
+        0.0,
+        -43.54592
+      ],
+      "children": []
+    },
+    "c01-leg-R1": {
+      "parent": "c01-body",
+      "translationMetres": [
+        -9.2,
+        0.0,
+        10.1
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.40446138,
+        0.0,
+        0.91455507
+      ],
+      "pivotInRootMetres": [
+        -9.2,
+        23.0,
+        10.1
+      ],
+      "children": [
+        "c01-leg-R1-coxa"
+      ]
+    },
+    "c01-leg-R1-coxa": {
+      "parent": "c01-leg-R1",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        -0.08526399,
+        0.0,
+        0.0,
+        0.99635851
+      ],
+      "pivotInRootMetres": [
+        -9.2,
+        23.0,
+        10.1
+      ],
+      "children": [
+        "c01-leg-R1-femur"
+      ]
+    },
+    "c01-leg-R1-femur": {
+      "parent": "c01-leg-R1-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        5.88557
+      ],
+      "rotationXYZW": [
+        -0.20965064,
+        0.0,
+        0.0,
+        0.97777635
+      ],
+      "pivotInRootMetres": [
+        -13.49086,
+        24.0,
+        14.00237
+      ],
+      "children": [
+        "c01-leg-R1-tibia"
+      ]
+    },
+    "c01-leg-R1-tibia": {
+      "parent": "c01-leg-R1-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        21.46719
+      ],
+      "rotationXYZW": [
+        0.70172858,
+        0.0,
+        0.0,
+        0.71244437
+      ],
+      "pivotInRootMetres": [
+        -26.65938,
+        36.0,
+        25.9786
+      ],
+      "children": [
+        "c01-leg-R1-tarsus"
+      ]
+    },
+    "c01-leg-R1-tarsus": {
+      "parent": "c01-leg-R1-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        34.12111
+      ],
+      "rotationXYZW": [
+        0.0479494,
+        0.0,
+        0.0,
+        0.99884987
+      ],
+      "pivotInRootMetres": [
+        -41.08557,
+        8.0,
+        39.09863
+      ],
+      "children": [
+        "socket-foot-R1"
+      ]
+    },
+    "socket-foot-R1": {
+      "parent": "c01-leg-R1-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        9.17878
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        -44.41469,
+        0.0,
+        42.12633
+      ],
+      "children": []
+    },
+    "c01-leg-R2": {
+      "parent": "c01-body",
+      "translationMetres": [
+        -10.0,
+        -0.9,
+        3.1
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.61646289,
+        0.0,
+        0.78738397
+      ],
+      "pivotInRootMetres": [
+        -10.0,
+        22.1,
+        3.1
+      ],
+      "children": [
+        "c01-leg-R2-coxa"
+      ]
+    },
+    "c01-leg-R2-coxa": {
+      "parent": "c01-leg-R2",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        -0.01885786,
+        0.0,
+        0.0,
+        0.9998222
+      ],
+      "pivotInRootMetres": [
+        -10.0,
+        22.1,
+        3.1
+      ],
+      "children": [
+        "c01-leg-R2-femur"
+      ]
+    },
+    "c01-leg-R2-femur": {
+      "parent": "c01-leg-R2-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        5.30377
+      ],
+      "rotationXYZW": [
+        -0.2837213,
+        0.0,
+        0.0,
+        0.95890683
+      ],
+      "pivotInRootMetres": [
+        -15.14517,
+        22.3,
+        4.37172
+      ],
+      "children": [
+        "c01-leg-R2-tibia"
+      ]
+    },
+    "c01-leg-R2-tibia": {
+      "parent": "c01-leg-R2-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        21.02974
+      ],
+      "rotationXYZW": [
+        0.71412492,
+        0.0,
+        0.0,
+        0.70001829
+      ],
+      "pivotInRootMetres": [
+        -31.84269,
+        34.4,
+        8.49881
+      ],
+      "children": [
+        "c01-leg-R2-tarsus"
+      ]
+    },
+    "c01-leg-R2-tarsus": {
+      "parent": "c01-leg-R2-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        32.56133
+      ],
+      "rotationXYZW": [
+        0.01362908,
+        0.0,
+        0.0,
+        0.99990714
+      ],
+      "pivotInRootMetres": [
+        -49.51099,
+        7.4,
+        12.86584
+      ],
+      "children": [
+        "socket-foot-R2"
+      ]
+    },
+    "socket-foot-R2": {
+      "parent": "c01-leg-R2-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        8.76641
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        -54.07368,
+        0.0,
+        13.99359
+      ],
+      "children": []
+    },
+    "c01-leg-R3": {
+      "parent": "c01-body",
+      "translationMetres": [
+        -11.0,
+        -2.0,
+        -5.4
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.787458,
+        0.0,
+        0.61636835
+      ],
+      "pivotInRootMetres": [
+        -11.0,
+        21.0,
+        -5.4
+      ],
+      "children": [
+        "c01-leg-R3-coxa"
+      ]
+    },
+    "c01-leg-R3-coxa": {
+      "parent": "c01-leg-R3",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        -0.05475239,
+        0.0,
+        0.0,
+        0.99850005
+      ],
+      "pivotInRootMetres": [
+        -11.0,
+        21.0,
+        -5.4
+      ],
+      "children": [
+        "c01-leg-R3-femur"
+      ]
+    },
+    "c01-leg-R3-femur": {
+      "parent": "c01-leg-R3-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        5.03016
+      ],
+      "rotationXYZW": [
+        -0.25300801,
+        0.0,
+        0.0,
+        0.96746421
+      ],
+      "pivotInRootMetres": [
+        -15.85364,
+        21.55,
+        -6.6009
+      ],
+      "children": [
+        "c01-leg-R3-tibia"
+      ]
+    },
+    "c01-leg-R3-tibia": {
+      "parent": "c01-leg-R3-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        19.67492
+      ],
+      "rotationXYZW": [
+        0.71259761,
+        0.0,
+        0.0,
+        0.70157301
+      ],
+      "pivotInRootMetres": [
+        -31.38529,
+        33.0,
+        -10.44378
+      ],
+      "children": [
+        "c01-leg-R3-tarsus"
+      ]
+    },
+    "c01-leg-R3-tarsus": {
+      "parent": "c01-leg-R3-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        31.62278
+      ],
+      "rotationXYZW": [
+        0.04318583,
+        0.0,
+        0.0,
+        0.99906707
+      ],
+      "pivotInRootMetres": [
+        -48.85841,
+        7.0,
+        -14.76703
+      ],
+      "children": [
+        "socket-foot-R3"
+      ]
+    },
+    "socket-foot-R3": {
+      "parent": "c01-leg-R3-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        8.06226
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        -52.74132,
+        0.0,
+        -15.72775
+      ],
+      "children": []
+    },
+    "c01-leg-R4": {
+      "parent": "c01-body",
+      "translationMetres": [
+        -11.1,
+        -2.6,
+        -13.8
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.92789769,
+        0.0,
+        0.37283495
+      ],
+      "pivotInRootMetres": [
+        -11.1,
+        20.4,
+        -13.8
+      ],
+      "children": [
+        "c01-leg-R4-coxa"
+      ]
+    },
+    "c01-leg-R4-coxa": {
+      "parent": "c01-leg-R4",
+      "translationMetres": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotationXYZW": [
+        0.06344376,
+        0.0,
+        0.0,
+        0.99798542
+      ],
+      "pivotInRootMetres": [
+        -11.1,
+        20.4,
+        -13.8
+      ],
+      "children": [
+        "c01-leg-R4-femur"
+      ]
+    },
+    "c01-leg-R4-femur": {
+      "parent": "c01-leg-R4-coxa",
+      "translationMetres": [
+        0.0,
+        0.0,
+        4.73814
+      ],
+      "rotationXYZW": [
+        -0.39392281,
+        0.0,
+        0.0,
+        0.9191435
+      ],
+      "pivotInRootMetres": [
+        -14.35196,
+        19.8,
+        -17.19335
+      ],
+      "children": [
+        "c01-leg-R4-tibia"
+      ]
+    },
+    "c01-leg-R4-tibia": {
+      "parent": "c01-leg-R4-femur",
+      "translationMetres": [
+        0.0,
+        0.0,
+        19.33494
+      ],
+      "rotationXYZW": [
+        0.73213041,
+        0.0,
+        0.0,
+        0.6811645
+      ],
+      "pivotInRootMetres": [
+        -24.73054,
+        32.0,
+        -28.02317
+      ],
+      "children": [
+        "c01-leg-R4-tarsus"
+      ]
+    },
+    "c01-leg-R4-tarsus": {
+      "parent": "c01-leg-R4-tibia",
+      "translationMetres": [
+        0.0,
+        0.0,
+        30.51639
+      ],
+      "rotationXYZW": [
+        0.0457739,
+        0.0,
+        0.0,
+        0.99895185
+      ],
+      "pivotInRootMetres": [
+        -36.83888,
+        7.0,
+        -40.65797
+      ],
+      "children": [
+        "socket-foot-R4"
+      ]
+    },
+    "socket-foot-R4": {
+      "parent": "c01-leg-R4-tarsus",
+      "translationMetres": [
+        0.0,
+        0.0,
+        8.06226
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        -39.60651,
+        0.0,
+        -43.54592
+      ],
+      "children": []
+    },
+    "c01-stacks": {
+      "parent": "c01-body",
+      "translationMetres": [
+        0.0,
+        9.65,
+        -11.0
+      ],
+      "rotationXYZW": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivotInRootMetres": [
+        0.0,
+        32.65,
+        -11.0
+      ],
+      "children": [
+        "socket-stack-1",
+        "socket-stack-2",
+        "socket-stack-3",
+        "socket-stack-4"
+      ]
+    },
+    "socket-stack-1": {
+      "parent": "c01-stacks",
+      "translationMetres": [
+        -3.43,
+        7.05,
+        -4.25
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.70710683,
+        -0.70710683,
+        0.0
+      ],
+      "pivotInRootMetres": [
+        -3.43,
+        39.7,
+        -15.25
+      ],
+      "children": []
+    },
+    "socket-stack-2": {
+      "parent": "c01-stacks",
+      "translationMetres": [
+        3.23,
+        6.16,
+        -5.13
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.70710683,
+        -0.70710683,
+        0.0
+      ],
+      "pivotInRootMetres": [
+        3.23,
+        38.81,
+        -16.13
+      ],
+      "children": []
+    },
+    "socket-stack-3": {
+      "parent": "c01-stacks",
+      "translationMetres": [
+        -3.83,
+        5.73,
+        3.46
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.70710683,
+        -0.70710683,
+        0.0
+      ],
+      "pivotInRootMetres": [
+        -3.83,
+        38.38,
+        -7.54
+      ],
+      "children": []
+    },
+    "socket-stack-4": {
+      "parent": "c01-stacks",
+      "translationMetres": [
+        3.89,
+        6.54,
+        3.15
+      ],
+      "rotationXYZW": [
+        0.0,
+        -0.70710683,
+        -0.70710683,
+        0.0
+      ],
+      "pivotInRootMetres": [
+        3.89,
+        39.19,
+        -7.85
+      ],
+      "children": []
+    }
+  },
+  "legs": {
+    "L1": {
+      "coxa": {
+        "node": "c01-leg-L1-coxa",
+        "lengthMetres": 5.8856,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          9.2,
+          23.0,
+          10.1
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-L1-femur",
+        "lengthMetres": 21.4672,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          13.49086,
+          24.0,
+          14.00237
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-L1-tibia",
+        "lengthMetres": 34.1211,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          26.65938,
+          36.0,
+          25.9786
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-L1-tarsus",
+        "lengthMetres": 9.1788,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          41.08557,
+          8.0,
+          39.09863
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "L2": {
+      "coxa": {
+        "node": "c01-leg-L2-coxa",
+        "lengthMetres": 5.3038,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          10.0,
+          22.1,
+          3.1
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-L2-femur",
+        "lengthMetres": 21.0297,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          15.14517,
+          22.3,
+          4.37172
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-L2-tibia",
+        "lengthMetres": 32.5613,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          31.84269,
+          34.4,
+          8.49881
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-L2-tarsus",
+        "lengthMetres": 8.7664,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          49.51099,
+          7.4,
+          12.86584
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "L3": {
+      "coxa": {
+        "node": "c01-leg-L3-coxa",
+        "lengthMetres": 5.0302,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          11.0,
+          21.0,
+          -5.4
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-L3-femur",
+        "lengthMetres": 19.6749,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          15.85364,
+          21.55,
+          -6.6009
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-L3-tibia",
+        "lengthMetres": 31.6228,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          31.38529,
+          33.0,
+          -10.44378
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-L3-tarsus",
+        "lengthMetres": 8.0623,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          48.85841,
+          7.0,
+          -14.76703
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "L4": {
+      "coxa": {
+        "node": "c01-leg-L4-coxa",
+        "lengthMetres": 4.7381,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          11.1,
+          20.4,
+          -13.8
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-L4-femur",
+        "lengthMetres": 19.3349,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          14.35196,
+          19.8,
+          -17.19335
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-L4-tibia",
+        "lengthMetres": 30.5164,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          24.73054,
+          32.0,
+          -28.02317
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-L4-tarsus",
+        "lengthMetres": 8.0623,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          36.83888,
+          7.0,
+          -40.65797
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "R1": {
+      "coxa": {
+        "node": "c01-leg-R1-coxa",
+        "lengthMetres": 5.8856,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          -9.2,
+          23.0,
+          10.1
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-R1-femur",
+        "lengthMetres": 21.4672,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          -13.49086,
+          24.0,
+          14.00237
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-R1-tibia",
+        "lengthMetres": 34.1211,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          -26.65938,
+          36.0,
+          25.9786
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-R1-tarsus",
+        "lengthMetres": 9.1788,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          -41.08557,
+          8.0,
+          39.09863
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "R2": {
+      "coxa": {
+        "node": "c01-leg-R2-coxa",
+        "lengthMetres": 5.3038,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          -10.0,
+          22.1,
+          3.1
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-R2-femur",
+        "lengthMetres": 21.0297,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          -15.14517,
+          22.3,
+          4.37172
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-R2-tibia",
+        "lengthMetres": 32.5613,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          -31.84269,
+          34.4,
+          8.49881
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-R2-tarsus",
+        "lengthMetres": 8.7664,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          -49.51099,
+          7.4,
+          12.86584
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "R3": {
+      "coxa": {
+        "node": "c01-leg-R3-coxa",
+        "lengthMetres": 5.0302,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          -11.0,
+          21.0,
+          -5.4
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-R3-femur",
+        "lengthMetres": 19.6749,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          -15.85364,
+          21.55,
+          -6.6009
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-R3-tibia",
+        "lengthMetres": 31.6228,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          -31.38529,
+          33.0,
+          -10.44378
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-R3-tarsus",
+        "lengthMetres": 8.0623,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          -48.85841,
+          7.0,
+          -14.76703
+        ],
+        "localLengthAxis": "+Z"
+      }
+    },
+    "R4": {
+      "coxa": {
+        "node": "c01-leg-R4-coxa",
+        "lengthMetres": 4.7381,
+        "rotationDeltaDeg": {
+          "Y": [
+            -25,
+            25
+          ],
+          "X": [
+            -12,
+            18
+          ]
+        },
+        "pivotInRootMetres": [
+          -11.1,
+          20.4,
+          -13.8
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "femur": {
+        "node": "c01-leg-R4-femur",
+        "lengthMetres": 19.3349,
+        "rotationDeltaDeg": {
+          "X": [
+            -38,
+            34
+          ]
+        },
+        "pivotInRootMetres": [
+          -14.35196,
+          19.8,
+          -17.19335
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tibia": {
+        "node": "c01-leg-R4-tibia",
+        "lengthMetres": 30.5164,
+        "rotationDeltaDeg": {
+          "X": [
+            -48,
+            37
+          ]
+        },
+        "pivotInRootMetres": [
+          -24.73054,
+          32.0,
+          -28.02317
+        ],
+        "localLengthAxis": "+Z"
+      },
+      "tarsus": {
+        "node": "c01-leg-R4-tarsus",
+        "lengthMetres": 8.0623,
+        "rotationDeltaDeg": {
+          "X": [
+            -30,
+            36
+          ]
+        },
+        "pivotInRootMetres": [
+          -36.83888,
+          7.0,
+          -40.65797
+        ],
+        "localLengthAxis": "+Z"
+      }
+    }
+  },
+  "sockets": {
+    "socket-furnace": {
+      "parent": "c01-furnace",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        0.0,
+        25.95,
+        -11.5
+      ],
+      "restForward": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "socket-beam": {
+      "parent": "c01-head",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        0.0,
+        21.58,
+        21.6
+      ],
+      "restForward": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "socket-foot-L1": {
+      "parent": "c01-leg-L1-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        44.41469,
+        0.0,
+        42.12633
+      ],
+      "restForward": [
+        0.3627,
+        -0.87158,
+        0.32986
+      ]
+    },
+    "socket-foot-L2": {
+      "parent": "c01-leg-L2-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        54.07368,
+        0.0,
+        13.99359
+      ],
+      "restForward": [
+        0.52047,
+        -0.84413,
+        0.12864
+      ]
+    },
+    "socket-foot-L3": {
+      "parent": "c01-leg-L3-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        52.74132,
+        0.0,
+        -15.72775
+      ],
+      "restForward": [
+        0.48162,
+        -0.86824,
+        -0.11916
+      ]
+    },
+    "socket-foot-L4": {
+      "parent": "c01-leg-L4-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        39.60651,
+        0.0,
+        -43.54592
+      ],
+      "restForward": [
+        0.34328,
+        -0.86824,
+        -0.35821
+      ]
+    },
+    "socket-foot-R1": {
+      "parent": "c01-leg-R1-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        -44.41469,
+        0.0,
+        42.12633
+      ],
+      "restForward": [
+        -0.3627,
+        -0.87158,
+        0.32986
+      ]
+    },
+    "socket-foot-R2": {
+      "parent": "c01-leg-R2-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        -54.07368,
+        0.0,
+        13.99359
+      ],
+      "restForward": [
+        -0.52047,
+        -0.84413,
+        0.12864
+      ]
+    },
+    "socket-foot-R3": {
+      "parent": "c01-leg-R3-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        -52.74132,
+        0.0,
+        -15.72775
+      ],
+      "restForward": [
+        -0.48162,
+        -0.86824,
+        -0.11916
+      ]
+    },
+    "socket-foot-R4": {
+      "parent": "c01-leg-R4-tarsus",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        -39.60651,
+        0.0,
+        -43.54592
+      ],
+      "restForward": [
+        -0.34328,
+        -0.86824,
+        -0.35821
+      ]
+    },
+    "socket-stack-1": {
+      "parent": "c01-stacks",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        -3.43,
+        39.7,
+        -15.25
+      ],
+      "restForward": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "socket-stack-2": {
+      "parent": "c01-stacks",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        3.23,
+        38.81,
+        -16.13
+      ],
+      "restForward": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "socket-stack-3": {
+      "parent": "c01-stacks",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        -3.83,
+        38.38,
+        -7.54
+      ],
+      "restForward": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "socket-stack-4": {
+      "parent": "c01-stacks",
+      "localForward": [
+        0,
+        0,
+        1
+      ],
+      "restPositionMetres": [
+        3.89,
+        39.19,
+        -7.85
+      ],
+      "restForward": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "lod": {
+    "default": "lod0",
+    "extension": "MSFT_lod",
+    "levels": {
+      "lod0": {
+        "triangles": 34318,
+        "bodyTriangles": 16046,
+        "legTriangles": 18272,
+        "restBoundsMetres": [
+          [
+            -54.093,
+            -0.011,
+            -43.564
+          ],
+          [
+            54.093,
+            39.7,
+            42.149
+          ]
+        ],
+        "restDimensionsMetres": [
+          108.186,
+          39.711,
+          85.713
+        ],
+        "bodyBoundsMetres": [
+          [
+            -13.82,
+            16.106,
+            -22.818
+          ],
+          [
+            13.82,
+            39.7,
+            21.56
+          ]
+        ],
+        "bodyDimensionsMetres": [
+          27.64,
+          23.594,
+          44.378
+        ]
+      },
+      "lod1": {
+        "triangles": 8791,
+        "bodyTriangles": 6071,
+        "legTriangles": 2720,
+        "restBoundsMetres": [
+          [
+            -54.093,
+            -0.012,
+            -43.565
+          ],
+          [
+            54.093,
+            39.7,
+            42.15
+          ]
+        ],
+        "restDimensionsMetres": [
+          108.185,
+          39.712,
+          85.714
+        ],
+        "bodyBoundsMetres": [
+          [
+            -13.82,
+            16.123,
+            -22.879
+          ],
+          [
+            13.82,
+            39.7,
+            21.56
+          ]
+        ],
+        "bodyDimensionsMetres": [
+          27.64,
+          23.577,
+          44.439
+        ]
+      }
+    },
+    "pairs": [
+      {
+        "parent": "c01-body",
+        "lod0": "c01-steel-shell-lod0",
+        "lod0NodeIndex": 129,
+        "lod1": "c01-steel-shell-lod1",
+        "lod1NodeIndex": 130,
+        "lod0Triangles": 7262,
+        "lod1Triangles": 2487
+      },
+      {
+        "parent": "c01-body",
+        "lod0": "c01-hull-details-lod0",
+        "lod0NodeIndex": 8,
+        "lod1": "c01-hull-details-lod1",
+        "lod1NodeIndex": 9,
+        "lod0Triangles": 1896,
+        "lod1Triangles": 672
+      },
+      {
+        "parent": "c01-head",
+        "lod0": "c01-head-lod0",
+        "lod0NodeIndex": 4,
+        "lod1": "c01-head-lod1",
+        "lod1NodeIndex": 5,
+        "lod0Triangles": 3108,
+        "lod1Triangles": 1292
+      },
+      {
+        "parent": "c01-furnace",
+        "lod0": "c01-furnace-lod0",
+        "lod0NodeIndex": 0,
+        "lod1": "c01-furnace-lod1",
+        "lod1NodeIndex": 1,
+        "lod0Triangles": 1992,
+        "lod1Triangles": 728
+      },
+      {
+        "parent": "c01-stacks",
+        "lod0": "c01-stacks-lod0",
+        "lod0NodeIndex": 122,
+        "lod1": "c01-stacks-lod1",
+        "lod1NodeIndex": 123,
+        "lod0Triangles": 1788,
+        "lod1Triangles": 892
+      },
+      {
+        "parent": "c01-leg-L1-coxa",
+        "lod0": "c01-leg-L1-coxa-lod0",
+        "lod0NodeIndex": 10,
+        "lod1": "c01-leg-L1-coxa-lod1",
+        "lod1NodeIndex": 11,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-L1-femur",
+        "lod0": "c01-leg-L1-femur-lod0",
+        "lod0NodeIndex": 12,
+        "lod1": "c01-leg-L1-femur-lod1",
+        "lod1NodeIndex": 13,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L1-tibia",
+        "lod0": "c01-leg-L1-tibia-lod0",
+        "lod0NodeIndex": 18,
+        "lod1": "c01-leg-L1-tibia-lod1",
+        "lod1NodeIndex": 19,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-L1-tarsus",
+        "lod0": "c01-leg-L1-tarsus-lod0",
+        "lod0NodeIndex": 14,
+        "lod1": "c01-leg-L1-tarsus-lod1",
+        "lod1NodeIndex": 15,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L2-coxa",
+        "lod0": "c01-leg-L2-coxa-lod0",
+        "lod0NodeIndex": 24,
+        "lod1": "c01-leg-L2-coxa-lod1",
+        "lod1NodeIndex": 25,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-L2-femur",
+        "lod0": "c01-leg-L2-femur-lod0",
+        "lod0NodeIndex": 26,
+        "lod1": "c01-leg-L2-femur-lod1",
+        "lod1NodeIndex": 27,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L2-tibia",
+        "lod0": "c01-leg-L2-tibia-lod0",
+        "lod0NodeIndex": 32,
+        "lod1": "c01-leg-L2-tibia-lod1",
+        "lod1NodeIndex": 33,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-L2-tarsus",
+        "lod0": "c01-leg-L2-tarsus-lod0",
+        "lod0NodeIndex": 28,
+        "lod1": "c01-leg-L2-tarsus-lod1",
+        "lod1NodeIndex": 29,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L3-coxa",
+        "lod0": "c01-leg-L3-coxa-lod0",
+        "lod0NodeIndex": 38,
+        "lod1": "c01-leg-L3-coxa-lod1",
+        "lod1NodeIndex": 39,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-L3-femur",
+        "lod0": "c01-leg-L3-femur-lod0",
+        "lod0NodeIndex": 40,
+        "lod1": "c01-leg-L3-femur-lod1",
+        "lod1NodeIndex": 41,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L3-tibia",
+        "lod0": "c01-leg-L3-tibia-lod0",
+        "lod0NodeIndex": 46,
+        "lod1": "c01-leg-L3-tibia-lod1",
+        "lod1NodeIndex": 47,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-L3-tarsus",
+        "lod0": "c01-leg-L3-tarsus-lod0",
+        "lod0NodeIndex": 42,
+        "lod1": "c01-leg-L3-tarsus-lod1",
+        "lod1NodeIndex": 43,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L4-coxa",
+        "lod0": "c01-leg-L4-coxa-lod0",
+        "lod0NodeIndex": 52,
+        "lod1": "c01-leg-L4-coxa-lod1",
+        "lod1NodeIndex": 53,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-L4-femur",
+        "lod0": "c01-leg-L4-femur-lod0",
+        "lod0NodeIndex": 54,
+        "lod1": "c01-leg-L4-femur-lod1",
+        "lod1NodeIndex": 55,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-L4-tibia",
+        "lod0": "c01-leg-L4-tibia-lod0",
+        "lod0NodeIndex": 60,
+        "lod1": "c01-leg-L4-tibia-lod1",
+        "lod1NodeIndex": 61,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-L4-tarsus",
+        "lod0": "c01-leg-L4-tarsus-lod0",
+        "lod0NodeIndex": 56,
+        "lod1": "c01-leg-L4-tarsus-lod1",
+        "lod1NodeIndex": 57,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R1-coxa",
+        "lod0": "c01-leg-R1-coxa-lod0",
+        "lod0NodeIndex": 66,
+        "lod1": "c01-leg-R1-coxa-lod1",
+        "lod1NodeIndex": 67,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-R1-femur",
+        "lod0": "c01-leg-R1-femur-lod0",
+        "lod0NodeIndex": 68,
+        "lod1": "c01-leg-R1-femur-lod1",
+        "lod1NodeIndex": 69,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R1-tibia",
+        "lod0": "c01-leg-R1-tibia-lod0",
+        "lod0NodeIndex": 74,
+        "lod1": "c01-leg-R1-tibia-lod1",
+        "lod1NodeIndex": 75,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-R1-tarsus",
+        "lod0": "c01-leg-R1-tarsus-lod0",
+        "lod0NodeIndex": 70,
+        "lod1": "c01-leg-R1-tarsus-lod1",
+        "lod1NodeIndex": 71,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R2-coxa",
+        "lod0": "c01-leg-R2-coxa-lod0",
+        "lod0NodeIndex": 80,
+        "lod1": "c01-leg-R2-coxa-lod1",
+        "lod1NodeIndex": 81,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-R2-femur",
+        "lod0": "c01-leg-R2-femur-lod0",
+        "lod0NodeIndex": 82,
+        "lod1": "c01-leg-R2-femur-lod1",
+        "lod1NodeIndex": 83,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R2-tibia",
+        "lod0": "c01-leg-R2-tibia-lod0",
+        "lod0NodeIndex": 88,
+        "lod1": "c01-leg-R2-tibia-lod1",
+        "lod1NodeIndex": 89,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-R2-tarsus",
+        "lod0": "c01-leg-R2-tarsus-lod0",
+        "lod0NodeIndex": 84,
+        "lod1": "c01-leg-R2-tarsus-lod1",
+        "lod1NodeIndex": 85,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R3-coxa",
+        "lod0": "c01-leg-R3-coxa-lod0",
+        "lod0NodeIndex": 94,
+        "lod1": "c01-leg-R3-coxa-lod1",
+        "lod1NodeIndex": 95,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-R3-femur",
+        "lod0": "c01-leg-R3-femur-lod0",
+        "lod0NodeIndex": 96,
+        "lod1": "c01-leg-R3-femur-lod1",
+        "lod1NodeIndex": 97,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R3-tibia",
+        "lod0": "c01-leg-R3-tibia-lod0",
+        "lod0NodeIndex": 102,
+        "lod1": "c01-leg-R3-tibia-lod1",
+        "lod1NodeIndex": 103,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-R3-tarsus",
+        "lod0": "c01-leg-R3-tarsus-lod0",
+        "lod0NodeIndex": 98,
+        "lod1": "c01-leg-R3-tarsus-lod1",
+        "lod1NodeIndex": 99,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R4-coxa",
+        "lod0": "c01-leg-R4-coxa-lod0",
+        "lod0NodeIndex": 108,
+        "lod1": "c01-leg-R4-coxa-lod1",
+        "lod1NodeIndex": 109,
+        "lod0Triangles": 468,
+        "lod1Triangles": 56
+      },
+      {
+        "parent": "c01-leg-R4-femur",
+        "lod0": "c01-leg-R4-femur-lod0",
+        "lod0NodeIndex": 110,
+        "lod1": "c01-leg-R4-femur-lod1",
+        "lod1NodeIndex": 111,
+        "lod0Triangles": 556,
+        "lod1Triangles": 84
+      },
+      {
+        "parent": "c01-leg-R4-tibia",
+        "lod0": "c01-leg-R4-tibia-lod0",
+        "lod0NodeIndex": 116,
+        "lod1": "c01-leg-R4-tibia-lod1",
+        "lod1NodeIndex": 117,
+        "lod0Triangles": 1032,
+        "lod1Triangles": 116
+      },
+      {
+        "parent": "c01-leg-R4-tarsus",
+        "lod0": "c01-leg-R4-tarsus-lod0",
+        "lod0NodeIndex": 112,
+        "lod1": "c01-leg-R4-tarsus-lod1",
+        "lod1NodeIndex": 113,
+        "lod0Triangles": 228,
+        "lod1Triangles": 84
+      }
+    ],
+    "switchWhenProjectedHeightPx": {
+      "toLod1": 180,
+      "toLod0": 215
+    }
+  },
+  "textures": [
+    {
+      "name": "structural-steel",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "incandescence",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "shell-base",
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "emissiveMaterials": [
+    {
+      "name": "c01-furnace-emissive",
+      "colorSRGB": "#FF4500"
+    },
+    {
+      "name": "c01-optics-emissive",
+      "colorSRGB": "#F11B27"
+    },
+    {
+      "name": "c01-joint-heat-emissive",
+      "colorSRGB": "#AB2010"
+    }
+  ],
+  "recommendedMotion": {
+    "rotationMode": "Right-multiply the glTF rest quaternion by the local delta. Apply coxa Y yaw before local X pitch.",
+    "walkStrideMetres": [
+      12,
+      16
+    ],
+    "walkStrideDefinition": "Rear contact to next forward contact along travel",
+    "walkFootLiftMetres": [
+      3,
+      5
+    ],
+    "walkBodyBobMetres": [
+      0,
+      1.3
+    ],
+    "bodyLoweringForBeamMetres": 8,
+    "beamHeadPitchAfterLoweringDegrees": 9,
+    "beamAxis": "socket-beam local +Z",
+    "beamSpawn": "socket-beam world matrix",
+    "notes": "Use planted-foot IK. Recommended angles are rest-relative, not independent multi-axis collision limits."
+  }
+}

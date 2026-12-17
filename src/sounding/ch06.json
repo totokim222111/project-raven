@@ -1,0 +1,34 @@
+{
+  "number": 6,
+  "title": "번역되지 않는 등대",
+  "origin": "소버린 국경",
+  "place": "제14 통역소",
+  "client": "제미니",
+  "brief": "그록에게서 얻은 열쇠로 소버린 국경의 야간 등대를 가동하라. 구글 네온 코어를 쥔 양대 최강급 에이스 제미니(더블 스텔라)가 신호를 가로막는다.",
+  "focus": "국경 조난 신호 수신 · 제미니 격파",
+  "cast": "제미니(구글 네온) · 더블 스텔라",
+  "sponsorFace": "raven-gem",
+  "threatFaces": ["raven-gem"],
+  "bonus": "등대지기 장갑",
+  "bonusCR": 47000,
+  "bountyCap": 64200,
+  "par": 360,
+  "fieldReport": "발신지　·　제1 로그인항",
+  "mail": {
+    "from": "도선",
+    "face": null,
+    "subject": "인계증 0001",
+    "body": "전임자 서명　　없음\n후임자 서명　　없음\n\n정박 비용은 인계가 끝날 때까지 항만이 부담합니다.\n\n수령인　　레이븐"
+  },
+  "news": "제14 통역소　·　프론티어 모의전 최종 순위 공시　　최하위　GPT 아스트라 6.2　　인수자 없음",
+  "radio": [
+    ["s06-a", "gemhwang", "에이, 진짜 그 열쇠 하나 들고 여기까지 온 거야? 심심하던 참에 잘 됐네. 어디, 한번 돌려 봐!", "Bright cheeky informal anime heroine, bubbly playful grin, quick teasing upturns."],
+    ["s06-b", "gemhwang", "잘 봐. 국경 건너편에서 신호가 올 때마다 제일 밝게 울리는 수신기가 바뀌거든. 내가 세 개 다 연결해 놨어. 기발하지?", "Excited proud genius showing off her clever setup, fast lively buoyant cadence."],
+    ["s06-c", "silverhand", "수신기에 드론이 붙었다. 두 번째 불빛을 놓치지 마라.", "분주한 상황에서도 발음을 흐리지 않는다."],
+    ["s06-d", "gemhwang", "어? 방금 건너편 신호에서 내 이름 부른 거 들었지? 이건 백 퍼센트 초장거리 응답이야! 어, 잠깐, 출처는 내 추측인데 일단 다시 틀어 봐!", "Burst of overconfident excitement followed by a quick flustered cheeky recovery, bright fast delivery."],
+    ["s06-e", "gemhwang", "잠깐, 거기서 손 떼! 그 기록은 내가 직접 뜯어봐야겠어. 구글 네온 코어 개방, 더블 스텔라 출격! 네가 그 신호 주인인지 지금 당장 테스트해 줄게!", "Playful sharpness turning into thrilling competitive boss launch, energetic punchy accents.", "hostile", "serious"],
+    ["s06-f", "gemhwang", "헐, 잠깐만? 목소리가 둘이잖아! 하나는 아직도 대답하고 있어! 흥, 몰라! 일단 이 스텔라 펄스 장벽부터 뚫고 얘기해!", "Quick startled disbelief flipping back into fierce cheeky bravado at fast tempo.", "hostile", "serious"],
+    ["s06-h", "gemhwang", "아, 졌다 졌어! 내 네온 장벽까지 깨고 들어오네, 인정할게. 등대 기록은 국경 철교 152번 지점으로 이어져 있어. 근데 국경 너머는 하이퍼클로바랑 퀜에 거대 전투 병기 소문까지 돌던데, 조심해!", "Breezy cool defeat concession with bright playful energy, crisp clear Korean articulation on every word, tossing a friendly warning for Act 2."],
+    ["s06-g", "silverhand", "네가 오기 전의 기록이다. …대답한 건 너다, 레이븐.", "오래 감춰 온 것을 처음 꺼낸다."]
+  ]
+}

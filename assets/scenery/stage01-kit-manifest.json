@@ -1,0 +1,329 @@
+{
+  "chapter": "stage01",
+  "file": "stage01-kit.glb",
+  "bytes": 3779384,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "triangleTotals": {
+    "lod0": 34724,
+    "lod1": 8580
+  },
+  "modules": {
+    "dock-warehouse": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        39.893,
+        35.0,
+        30.012
+      ],
+      "designDimensionsMetres": [
+        40,
+        35,
+        30
+      ],
+      "levels": {
+        "lod0": {
+          "node": "dock-warehouse-lod0",
+          "triangles": 8684,
+          "boundsMetres": [
+            [
+              -19.9159,
+              0.0,
+              -14.9831
+            ],
+            [
+              19.9767,
+              35.0,
+              15.0288
+            ]
+          ],
+          "dimensionsMetres": [
+            39.893,
+            35.0,
+            30.012
+          ],
+          "emissiveMaterials": [
+            "warehouse-cyan-windows"
+          ]
+        },
+        "lod1": {
+          "node": "dock-warehouse-lod1",
+          "triangles": 2180,
+          "boundsMetres": [
+            [
+              -19.8247,
+              0.0,
+              -15.7209
+            ],
+            [
+              19.9087,
+              35.0,
+              15.0026
+            ]
+          ],
+          "dimensionsMetres": [
+            39.733,
+            35.0,
+            30.724
+          ],
+          "emissiveMaterials": [
+            "warehouse-cyan-windows"
+          ]
+        }
+      },
+      "placement": {
+        "front": "셔터와 시안 창 띠",
+        "repeatPitchX": 40
+      },
+      "source": {
+        "method": "ImageGen → TRELLIS dense 본체 → 평면 감축·각도 법선·색상 베이크 → 시안 창 도형",
+        "dense": "dock-warehouse-g12-dense.glb",
+        "promptId": "394ec0e6-db44-488f-8aa3-329e9e66694d",
+        "denseTriangles": 2329624,
+        "bakeTriangles": 243467,
+        "keptTriangles": 243467,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "dock-tower": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        20.0,
+        60.0,
+        20.0
+      ],
+      "designDimensionsMetres": [
+        20,
+        60,
+        20
+      ],
+      "levels": {
+        "lod0": {
+          "node": "dock-tower-lod0",
+          "triangles": 9484,
+          "boundsMetres": [
+            [
+              -10.0,
+              0.0,
+              -10.0
+            ],
+            [
+              10.0,
+              60.0,
+              10.0
+            ]
+          ],
+          "dimensionsMetres": [
+            20.0,
+            60.0,
+            20.0
+          ],
+          "emissiveMaterials": [
+            "dock-tower-signals"
+          ]
+        },
+        "lod1": {
+          "node": "dock-tower-lod1",
+          "triangles": 2492,
+          "boundsMetres": [
+            [
+              -10.0,
+              0.0,
+              -10.0
+            ],
+            [
+              10.0,
+              60.0,
+              10.0
+            ]
+          ],
+          "dimensionsMetres": [
+            20.0,
+            60.0,
+            20.0
+          ],
+          "emissiveMaterials": [
+            "dock-tower-signals"
+          ]
+        }
+      },
+      "placement": {
+        "front": "관측 데크와 코랄 경고등"
+      },
+      "source": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "dock-tower-g12-dense.glb",
+        "promptId": "d02c614a-cdf0-4c81-8f82-1c033a61bfd1",
+        "denseTriangles": 904502
+      }
+    },
+    "dock-gate-frame": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        46.0,
+        32.0,
+        12.0
+      ],
+      "designDimensionsMetres": [
+        46,
+        32,
+        12
+      ],
+      "levels": {
+        "lod0": {
+          "node": "dock-gate-frame-lod0",
+          "triangles": 6780,
+          "boundsMetres": [
+            [
+              -23.0,
+              0.0,
+              -6.0
+            ],
+            [
+              23.0,
+              32.0,
+              6.0
+            ]
+          ],
+          "dimensionsMetres": [
+            46.0,
+            32.0,
+            12.0
+          ],
+          "emissiveMaterials": [
+            "dock-gate-frame-signals"
+          ]
+        },
+        "lod1": {
+          "node": "dock-gate-frame-lod1",
+          "triangles": 1572,
+          "boundsMetres": [
+            [
+              -23.0,
+              0.0,
+              -6.0
+            ],
+            [
+              23.0,
+              32.0,
+              6.0
+            ]
+          ],
+          "dimensionsMetres": [
+            46.0,
+            32.0,
+            12.0
+          ],
+          "emissiveMaterials": [
+            "dock-gate-frame-signals"
+          ]
+        }
+      },
+      "placement": {
+        "front": "시안 등, 반대 면 동일",
+        "openingMetres": [
+          30,
+          25
+        ],
+        "through": "Z"
+      },
+      "source": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "dock-gate-frame-g12-dense.glb",
+        "promptId": "4e539789-c90b-44ab-bd2a-d859f953f2f2",
+        "denseTriangles": 2033476
+      }
+    },
+    "dock-barrier-slab": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        24.0,
+        8.0,
+        4.0
+      ],
+      "designDimensionsMetres": [
+        24,
+        8,
+        4
+      ],
+      "levels": {
+        "lod0": {
+          "node": "dock-barrier-slab-lod0",
+          "triangles": 9776,
+          "boundsMetres": [
+            [
+              -12.0,
+              0.0,
+              -2.0
+            ],
+            [
+              12.0,
+              8.0,
+              2.0
+            ]
+          ],
+          "dimensionsMetres": [
+            24.0,
+            8.0,
+            4.0
+          ],
+          "emissiveMaterials": []
+        },
+        "lod1": {
+          "node": "dock-barrier-slab-lod1",
+          "triangles": 2336,
+          "boundsMetres": [
+            [
+              -12.0,
+              0.0,
+              -2.0
+            ],
+            [
+              12.0,
+              8.0,
+              2.0
+            ]
+          ],
+          "dimensionsMetres": [
+            24.0,
+            8.0,
+            4.0
+          ],
+          "emissiveMaterials": []
+        }
+      },
+      "placement": {
+        "front": "강철 보강 면",
+        "repeatPitchX": 24
+      },
+      "source": {
+        "method": "원화 → TRELLIS dense 표면색 전사 → 치수 기준 Blender 구조와 두 LOD",
+        "dense": "dock-barrier-slab-g12-dense.glb",
+        "promptId": "e5689f70-e4dd-459d-902c-56d341700207",
+        "denseTriangles": 1759556
+      }
+    }
+  }
+}

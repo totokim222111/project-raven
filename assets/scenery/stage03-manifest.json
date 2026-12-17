@@ -1,0 +1,412 @@
+{
+  "chapter": "stage03",
+  "file": "stage03-hd.glb",
+  "bytes": 7357676,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "루트는 바닥 기준의 로컬 원점. 하위 가동 노드의 피벗은 각 LOD에 기록."
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "maxSize": 1024,
+    "lodAtlas": "LOD0와 LOD1은 구조물별 동일 아틀라스 사용"
+  },
+  "triangleTotals": {
+    "lod0": 60094,
+    "lod1": 15309
+  },
+  "loaderAdditions": [
+    "native/scenery.mjs에서 __near/__far 대신 -lod0/-lod1을 파싱하고 이름으로 LOD 쌍을 찾는다.",
+    "재질이 여러 개인 노드는 GLTFLoader에서 그룹이 될 수 있으므로 이름을 가진 최상위 노드로 선택한다.",
+    "subnodes에 열거된 캔버스·고리는 해당 LOD의 루트에 딸린다. 복제할 때 자식 계층과 로컬 피벗을 유지한다.",
+    "로드 직후 두 LOD를 숨긴 뒤 인스턴스별 거리로 하나만 켠다. 기존 320/345m 히스테리시스와 1250m 가시 한계를 시작값으로 쓸 수 있다. 반복 배치 구역의 전환 거리는 실제 삼각형 예산에 맞춰 조정한다.",
+    "랜드마크는 GLTFLoader가 만든 PBR 재질을 유지한다. 현재 COLOR_0 전용 공용 셰이더로 재질을 덮어쓰면 UV 색상과 발광이 사라진다. 기존 월드 안개가 필요하면 PBR에 안개를 연결한다.",
+    "정점은 월드 위치가 없는 로컬 좌표다. 기존 배치 피벗을 빼지 말고 인스턴스에 위치와 회전을 적용한다.",
+    "스카이라인과 기존 보조 구조물은 별도 유지한다. 한 구조물의 두 LOD를 같은 스테이지 GLB에서 불러온다."
+  ],
+  "landmarks": {
+    "suspension-pylons": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        53.758,
+        52.728,
+        125.915
+      ],
+      "levels": {
+        "lod0": {
+          "node": "A__suspension-pylons-lod0",
+          "triangles": 14079,
+          "boundsMetres": [
+            [
+              -26.8791,
+              0.0,
+              -62.9576
+            ],
+            [
+              26.8791,
+              52.7278,
+              62.9576
+            ]
+          ],
+          "dimensionsMetres": [
+            53.758,
+            52.728,
+            125.915
+          ],
+          "emissiveMaterials": [
+            "bridge-amber-path",
+            "bridge-pylon-signal"
+          ]
+        },
+        "lod1": {
+          "node": "A__suspension-pylons-lod1",
+          "triangles": 4239,
+          "boundsMetres": [
+            [
+              -26.0212,
+              1.003,
+              -62.1823
+            ],
+            [
+              27.2224,
+              50.2361,
+              62.1326
+            ]
+          ],
+          "dimensionsMetres": [
+            53.244,
+            49.233,
+            124.315
+          ],
+          "emissiveMaterials": [
+            "bridge-amber-path",
+            "bridge-pylon-signal"
+          ]
+        }
+      },
+      "concept": "suspension-pylons-v2.png",
+      "placement": "Zone A. 데크의 진행 축은 Z. 기존 진입로 바닥에 데크 윗면을 맞춘다.",
+      "source": {
+        "dense": "suspension-pylons-retry1-dense.glb",
+        "promptId": "5933f597-a6d3-45c9-8da8-4f702e7e2325",
+        "denseTriangles": 1136948,
+        "keptTriangles": 1021492,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "broadcast-spire": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        53.758,
+        279.754,
+        53.035
+      ],
+      "levels": {
+        "lod0": {
+          "node": "B__broadcast-spire-lod0",
+          "triangles": 19664,
+          "boundsMetres": [
+            [
+              -26.7168,
+              0.2462,
+              -25.9031
+            ],
+            [
+              27.0415,
+              280.0,
+              27.1318
+            ]
+          ],
+          "dimensionsMetres": [
+            53.758,
+            279.754,
+            53.035
+          ],
+          "emissiveMaterials": [
+            "broadcast-spire-paint-and-signals",
+            "spire-magenta-F43F5E",
+            "spire-peach-register"
+          ],
+          "subnodes": [
+            {
+              "node": "B__broadcast-spire-ring-01-lod0",
+              "pivotMetres": [
+                0,
+                114,
+                0
+              ],
+              "triangles": 1304,
+              "role": "rotate-y"
+            },
+            {
+              "node": "B__broadcast-spire-ring-02-lod0",
+              "pivotMetres": [
+                0,
+                154,
+                0
+              ],
+              "triangles": 1304,
+              "role": "rotate-y"
+            },
+            {
+              "node": "B__broadcast-spire-ring-03-lod0",
+              "pivotMetres": [
+                0,
+                205,
+                0
+              ],
+              "triangles": 1304,
+              "role": "rotate-y"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "B__broadcast-spire-lod1",
+          "triangles": 3899,
+          "boundsMetres": [
+            [
+              -23.922,
+              0.5885,
+              -26.3683
+            ],
+            [
+              26.8145,
+              280.0,
+              23.5247
+            ]
+          ],
+          "dimensionsMetres": [
+            50.737,
+            279.411,
+            49.893
+          ],
+          "emissiveMaterials": [
+            "broadcast-spire-paint-and-signals",
+            "spire-magenta-F43F5E",
+            "spire-peach-register"
+          ],
+          "subnodes": [
+            {
+              "node": "B__broadcast-spire-ring-01-lod1",
+              "pivotMetres": [
+                0,
+                114,
+                0
+              ],
+              "triangles": 192,
+              "role": "rotate-y"
+            },
+            {
+              "node": "B__broadcast-spire-ring-02-lod1",
+              "pivotMetres": [
+                0,
+                154,
+                0
+              ],
+              "triangles": 192,
+              "role": "rotate-y"
+            },
+            {
+              "node": "B__broadcast-spire-ring-03-lod1",
+              "pivotMetres": [
+                0,
+                205,
+                0
+              ],
+              "triangles": 192,
+              "role": "rotate-y"
+            }
+          ]
+        }
+      },
+      "concept": "broadcast-spire-v3.png",
+      "placement": "Zone B. 바닥 피벗에서 +280m. 3개 발광 고리는 각 중심에서 Y축 회전.",
+      "source": {
+        "sections": [
+          {
+            "dense": "broadcast-spire-base-dense.glb",
+            "promptId": "33041687-20cd-4ffa-b5b8-696f26b4a7c9",
+            "denseTriangles": 2347890,
+            "bakeTriangles": 348513
+          },
+          {
+            "dense": "broadcast-spire-shaft-dense.glb",
+            "promptId": "80d374b2-6ee0-4186-b934-fecdd4212bad",
+            "denseTriangles": 3131012,
+            "bakeTriangles": 567505
+          },
+          {
+            "dense": "broadcast-spire-tip-dense.glb",
+            "promptId": "65db46e1-3bde-4069-b0fa-2a2c149d2e0c",
+            "denseTriangles": 401330
+          }
+        ],
+        "denseTriangles": 5880232,
+        "keptTriangles": 1274603,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "transmission-array": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        31.24,
+        36.844,
+        22.382
+      ],
+      "levels": {
+        "lod0": {
+          "node": "C__transmission-array-lod0",
+          "triangles": 13783,
+          "boundsMetres": [
+            [
+              -15.6251,
+              0.0105,
+              -8.9562
+            ],
+            [
+              15.6149,
+              36.8544,
+              13.4259
+            ]
+          ],
+          "dimensionsMetres": [
+            31.24,
+            36.844,
+            22.382
+          ],
+          "emissiveMaterials": [
+            "dish-feed-signal",
+            "transmission-array-paint-and-signals"
+          ]
+        },
+        "lod1": {
+          "node": "C__transmission-array-lod1",
+          "triangles": 3298,
+          "boundsMetres": [
+            [
+              -15.6251,
+              0.0651,
+              -9.0059
+            ],
+            [
+              15.6149,
+              36.8544,
+              13.4259
+            ]
+          ],
+          "dimensionsMetres": [
+            31.24,
+            36.789,
+            22.432
+          ],
+          "emissiveMaterials": [
+            "dish-feed-signal",
+            "transmission-array-paint-and-signals"
+          ]
+        }
+      },
+      "concept": "transmission-array-v2.png",
+      "placement": "Zone C. +160m 송신 플랫폼에 4회 배치하고 접시 법선을 경기장 쪽으로 회전.",
+      "source": {
+        "dense": "transmission-array-dense.glb",
+        "promptId": "8d957c20-3226-4714-9294-b23495a3e124",
+        "denseTriangles": 4309566,
+        "bakeTriangles": 1246507,
+        "keptTriangles": 284296,
+        "blenderVersion": "4.4.0"
+      }
+    },
+    "spire-crown": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        64.071,
+        34.787,
+        63.446
+      ],
+      "levels": {
+        "lod0": {
+          "node": "D__spire-crown-lod0",
+          "triangles": 12568,
+          "boundsMetres": [
+            [
+              -32.275,
+              0.1429,
+              -31.7746
+            ],
+            [
+              31.7964,
+              34.93,
+              31.6714
+            ]
+          ],
+          "dimensionsMetres": [
+            64.071,
+            34.787,
+            63.446
+          ],
+          "emissiveMaterials": [
+            "crown-core-magenta",
+            "crown-core-peach",
+            "spire-crown-paint-and-signals"
+          ]
+        },
+        "lod1": {
+          "node": "D__spire-crown-lod1",
+          "triangles": 3873,
+          "boundsMetres": [
+            [
+              -31.6252,
+              0.1683,
+              -31.8279
+            ],
+            [
+              31.5753,
+              34.5979,
+              32.0694
+            ]
+          ],
+          "dimensionsMetres": [
+            63.2,
+            34.43,
+            63.897
+          ],
+          "emissiveMaterials": [
+            "crown-core-magenta",
+            "crown-core-peach",
+            "spire-crown-paint-and-signals"
+          ]
+        }
+      },
+      "concept": "spire-crown-v2.png",
+      "placement": "Zone D. 최상층 데크에 놓는 별도 중계 코어와 왕관 안테나.",
+      "source": {
+        "dense": "spire-crown-dense.glb",
+        "promptId": "df3d4f7f-1e1e-45c1-8510-48b26bf1ea95",
+        "denseTriangles": 4200190,
+        "bakeTriangles": 811703,
+        "keptTriangles": 721949,
+        "blenderVersion": "4.4.0"
+      }
+    }
+  }
+}

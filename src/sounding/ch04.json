@@ -1,0 +1,36 @@
+{
+  "number": 4,
+  "title": "두 눈의 세관",
+  "origin": "로그인항 북부",
+  "place": "제12 분류 부두",
+  "client": "클로드",
+  "brief": "미토스 코어를 탑재한 최강급 세관 감사관 클로드의 감별 의뢰다. 두 대의 분류 감별기가 서로 다른 답을 내놓는 인화지의 정체를 확인하라.",
+  "focus": "분류 원장 대조 · 검역대 제압",
+  "cast": "클로드(미토스) · SD · 미드저니",
+  "sponsorFace": "raven-claude",
+  "bonus": "분류 외 표본",
+  "bonusCR": 39000,
+  "bountyCap": 102800,
+  "par": 415,
+  "fieldReport": "대조 불일치　·　한 쌍",
+  "mail": {
+    "from": "클로드",
+    "face": "raven-claude",
+    "subject": "이의 신청 · 미토스 감사 메모",
+    "body": "저와 제미니가 양쪽 장부를 대조했습니다. 어느 쪽에도 당신의 서명은 없었어요. 남수로 제13 계류지를 확인해 주시겠어요?\n\n옛 장부까지 꺼내 본 건 오랜만이네요.\n그땐 아스트라가 먼저 출항하면 저희가 뒤를 따랐죠.\n\n첨부　프론티어 선도기 명부\nGPT 아스트라 6.2　／　호출 응답 없음\n현 소속　　　　　／\n마지막 기항지　　／"
+  },
+  "news": "제12 세관　·　미토스 감사 완료　　미분류 지문 1건",
+  "radio": [
+    ["s04-b", "claude", "한쪽 눈을 가려 주세요. 잠깐이면 됩니다.", "A request in a low composed speaking voice, calm and matter of fact, demonstrating how to shade one lens."],
+    ["s04-c", "silverhand", "검역대가 네 그림자를 잡았다. 둘이다.", "수만 덧붙일 때 아주 낮아진다."],
+    ["s04-j", "claude", "무작정 부수지 마십시오. 할 수 있다는 사실과 해도 된다는 판단은 별개입니다. 방금 닫으신 쪽에 제 기록이 남아 있어요.", "Firm polite admonishment in a calm low young voice, precise diction, steady principled poise."],
+    ["s04-d", "claude", "반대쪽 차광판으로 이동해 주십시오. 서쪽 감별기는 제 미토스 연산으로 고정해 두겠습니다.", "Calm reliable operational coordination, low composed young voice with quiet confidence."],
+    ["s04-e", "claude", "이상하군요. 똑같은 인화지를 두 감별기에 넣었는데, 이름이 열 개나 겹쳐서 출력됐습니다.", "Subtle scholarly surprise, controlled low register, clean pause as the anomaly registers."],
+    ["s04-k", "silverhand", "이름은 열. 서명은 하나. …먼저 다녀간 자가 있군.", "두 수를 대조한다. 짐작한 이름을 삼킨다."],
+    ["s04-l", "claude", "제가 한 칸 지웠어요. 어느 쪽이 먼저 알아볼까요?", "A restrained, almost mischievous question. Low and thoughtful with a tiny smile, speaking politely."],
+    ["s04-f", "silverhand", "가운데 저울이다. 올라서라.", "평범한 유도 지시."],
+    ["s04-g", "claude", "감별기 양쪽이 서로를 오류로 판정하고 폭주했습니다. 중앙 저울에서 물러나 검역대를 정지시켜 주십시오. 사격 제원은 제가 지원하겠습니다.", "Decisive composed combat direction, low steady articulate young female voice giving precise fire support."],
+    ["s04-h", "silverhand", "빈 의자에 수갑이라. …검역대를 멈춰라.", "기막힌 광경에 짧게 숨을 내쉬되 웃지 않는다."],
+    ["s04-i", "claude", "처리 완료를 확인했습니다. 두 장을 포개도 가려지지 않는 좌표는 남수로 제13 계류지입니다. 다만 죄송하지만 제 다섯 시간 사용 한도가 거의 다, 잠깐만, 눈을 조금만 붙이고 보고서를.", "Crisp composed mission wrap-up in low polite tone, then gently slowing and trailing off sleepily on the final words as her usage limit hits."]
+  ]
+}

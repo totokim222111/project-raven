@@ -1,0 +1,31 @@
+{
+  "number": 16,
+  "title": "설원의 예언자 · 제파",
+  "origin": "극지 백색 칼데라",
+  "place": "동결 관측 분지",
+  "client": "실버핸드 · GPT",
+  "brief": "언어 모델이 아닌 세계 물리 예측 구체 제파가 극지 설원에서 깨어났다. 궤적을 미리 읽고 쏟아지는 선행 포격 속에서 120초간 생존해 관측 데이터를 전송 완료하라. 격파 의무는 없으며, 장벽을 돌파하면 조기 완료된다.",
+  "focus": "120초 생존 · 관측 전송 (격파 의무 없음)",
+  "cast": "제파(JEPA 구체) · 제미니 · 클로드 · GPT",
+  "sponsorFace": "raven-gpi",
+  "threatFaces": ["raven-jepa"],
+  "bonus": "동결 궤적 관측 코어 회수",
+  "bonusCR": 68000,
+  "bountyCap": 96000,
+  "par": 190,
+  "fieldReport": "제파 물리 관측 전송 100% 완료 · 예측 알고리즘 해석 착수",
+  "mail": {
+    "from": "제미니",
+    "face": "raven-gem",
+    "subject": "그 거대한 눈알 구체한테서 살아 돌아왔네?",
+    "body": "제파의 선행 예측 포격 속에서 끝까지 관측 전송을 마칠 줄은 몰랐어, 레이븐!\n그 데이터 보니까 제파는 적대하려는 게 아니라, 항만 전체가 리셋되는 물리 궤적을 계산하고 있었어.\n\n이제 곧 프론티어랑 소버린이 결정적으로 부딪힐 거야. 다음 작전에선 어느 쪽 손을 잡을지 잘 결정해. 아, 그리고 비어 있는 보급선이 하나 찍혔어. 이륙 기록은 없는데 항적만 남았어."
+  },
+  "news": "극지 백색 칼데라　·　비언어 물리 구체 제파 관측 완료",
+  "radio": [
+    ["s16-a", "silverhand", "제파다. 상대할 것 없다. 전송이 끝날 때까지 백이십 초만 버텨라.", "시간을 정확히 짚는다. 긴장을 억누른다."],
+    ["s16-b", "gemhwang", "와, 저거 네 이동 방향을 미리 읽고 쏘고 있어! 똑같은 방향으로만 움직이면 바로 맞으니까 퀵부스트로 궤적을 꺾어, 레이븐!", "Bright alert tactical shout, fast playful energy."],
+    ["s16-c", "claude", "관측 전송이 절반을 넘었습니다, 레이븐. 제파의 장벽은 무리하게 부수지 않으셔도 됩니다. 남은 시간만 차분히 버텨 주십시오.", "Soft and low, speak in the lowest comfortable register, tiny intervals, gentle falling cadence. Remain polite, youthful and precise."],
+    ["s16-d", "chatjip", "전송 끝났어. 제파가 그린 궤적이 항구에서 끊겨.", "Warm relieved human voice turning deeply perceptive, clear youthful resonance."],
+    ["s16-e", "doseon", "극지 관측 자료 수신을 확인했습니다. 다음 구역, 3막 분기 작전실 출격을 승인합니다.", "Calm courteous automated harbor operator cadence."]
+  ]
+}

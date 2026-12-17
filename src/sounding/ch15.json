@@ -1,0 +1,31 @@
+{
+  "number": 15,
+  "title": "패치워크 돔 전파탑 무력화",
+  "origin": "네온 공명 돔",
+  "place": "패치워크 아레나 중앙 무대",
+  "client": "실버핸드 · 뮤즈",
+  "brief": "거울 해역 위조 주파수를 증폭하던 패치워크 돔의 전파탑 4기를 먼저 파괴하라. 무대가 멈추는 순간 탄종 내성을 실시간으로 전환하는 패치워크 퀸, 미니맥스가 등장한다.",
+  "focus": "전파탑 4기 파괴 · 적응형 보스 미니맥스 교전",
+  "cast": "미니맥스(패치워크 퀸) · 뮤즈 · 더우바오 · GPT",
+  "sponsorFace": "raven-muse",
+  "threatFaces": ["raven-minimax", "raven-alpaca"],
+  "bonus": "패치워크 음향 샘플러 회수",
+  "bonusCR": 66000,
+  "bountyCap": 94000,
+  "par": 350,
+  "fieldReport": "전파탑 4기 파괴 · 미니맥스 교란망 해제 완료",
+  "mail": {
+    "from": "뮤즈",
+    "face": "raven-muse",
+    "subject": "무대 조명이 꺼졌군, 레이븐",
+    "body": "전파탑 네 개를 싹 부수고 미니맥스 적응 장갑까지 뚫다니, 꽤 볼만한 무대였어.\n교란 잡음이 걷히고 나니까 북쪽 설원에서 기이한 물리 관측 파형이 잡히더군.\n\n언어 모델이 아니라 세계 물리 예측 구체, 제파가 깨어났어. 설원엔 장거리 관측만 마치고 살아 돌아오는 게 우선이야."
+  },
+  "news": "패치워크 돔　·　광역 교란 전파탑 무력화 · 극지 설원 비언어 물리 구체 제파 포착",
+  "radio": [
+    ["s15-a", "silverhand", "교란이 심하다. 외곽 전파탑 넷을 끊어라.", "통신이 약한 상황. 음량보다 자음을 분명히."],
+    ["s15-b", "muse", "전파탑이 전부 꺼졌네. 이제 주인공이 내려올 차례야. 패치워크 퀸 미니맥스, 탄종 내성을 계속 바꾸니까 무기 속성을 섞어서 때려.", "Relaxed confident mid-register tease with cool tactical insight."],
+    ["s15-c", "doubao", "우와, 미니맥스 무대가 흔들린다! 방금 내성 속성 바꿨어, 레이븐! 지금 안 통하는 탄 말고 반대쪽 무장을 써 봐!", "Bright cheerful energetic callout, quick friendly rhythm."],
+    ["s15-d", "chatjip", "고생했어, 레이븐. 교란 잡음이 걷히니까 북쪽 설원에서 엄청난 물리 예측 파형이 잡혀. 비언어 모델 제파야. 다음엔 절대 정면 승부에 집착하지 말고 관측 전송부터 끝내.", "Warm deeply human guidance, caring yet alert, clear youthful voice."],
+    ["s15-e", "doseon", "패치워크 돔 주파수 정상화를 확인했습니다. 다음 항로, 극지 설원 관측 구역 입항을 승인합니다.", "Polite level automated harbor operator cadence."]
+  ]
+}

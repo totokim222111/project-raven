@@ -1,0 +1,434 @@
+{
+  "chapter": "stage05",
+  "file": "stage05-kit.glb",
+  "bytes": 3198736,
+  "coordinates": {
+    "units": "m",
+    "handedness": "right",
+    "up": "+Y",
+    "front": "+Z",
+    "pivot": "바닥 중심",
+    "dimensionsOrder": "XYZ"
+  },
+  "triangleTotals": {
+    "lod0": 17544,
+    "lod1": 6476
+  },
+  "textures": {
+    "baseColor": "embedded sRGB JPEG",
+    "emissive": "embedded sRGB PNG",
+    "size": [
+      960,
+      768
+    ]
+  },
+  "loaderAdditions": [
+    "인스턴스마다 LOD 하나를 표시한다.",
+    "PBR 재질과 발광 자식 노드를 보존한다."
+  ],
+  "modules": {
+    "highway-sign-gantry": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        40.0,
+        14.0,
+        3.559
+      ],
+      "levels": {
+        "lod0": {
+          "node": "highway-sign-gantry-lod0",
+          "triangles": 2052,
+          "boundsMetres": [
+            [
+              -20.0,
+              0.0,
+              -1.55
+            ],
+            [
+              20.0,
+              14.0,
+              2.009
+            ]
+          ],
+          "dimensionsMetres": [
+            40.0,
+            14.0,
+            3.559
+          ],
+          "emissiveMaterials": [
+            "highway-sign-gantry-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "highway-sign-gantry-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 324,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "highway-sign-gantry-lod1",
+          "triangles": 972,
+          "boundsMetres": [
+            [
+              -20.0,
+              0.0,
+              -1.55
+            ],
+            [
+              20.0,
+              14.0,
+              2.009
+            ]
+          ],
+          "dimensionsMetres": [
+            40.0,
+            14.0,
+            3.559
+          ],
+          "emissiveMaterials": [
+            "highway-sign-gantry-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "highway-sign-gantry-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 228,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "highway-sign-gantry.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "a12d95c3-79f8-4ae7-9aee-fb56ced5f5fc",
+        "dense": "highway-sign-gantry-dense.glb",
+        "denseTriangles": 2324810,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "through": "Z",
+        "signFace": "+Z",
+        "deckClearWidthMetres": 37.4,
+        "centerClearHeightMetres": 8.94
+      }
+    },
+    "highway-light-pole": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        2.36,
+        18.0,
+        9.255
+      ],
+      "levels": {
+        "lod0": {
+          "node": "highway-light-pole-lod0",
+          "triangles": 964,
+          "boundsMetres": [
+            [
+              -1.18,
+              0.0,
+              -1.2
+            ],
+            [
+              1.18,
+              18.0,
+              8.055
+            ]
+          ],
+          "dimensionsMetres": [
+            2.36,
+            18.0,
+            9.255
+          ],
+          "emissiveMaterials": [
+            "highway-light-pole-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "highway-light-pole-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 144,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "highway-light-pole-lod1",
+          "triangles": 468,
+          "boundsMetres": [
+            [
+              -1.18,
+              0.0,
+              -1.2
+            ],
+            [
+              1.18,
+              18.0,
+              8.055
+            ]
+          ],
+          "dimensionsMetres": [
+            2.36,
+            18.0,
+            9.255
+          ],
+          "emissiveMaterials": [
+            "highway-light-pole-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "highway-light-pole-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 120,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "highway-light-pole.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "5a34ce5f-54c4-4d07-ad9a-fd905570e882",
+        "dense": "highway-light-pole-dense.glb",
+        "denseTriangles": 1246608,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "armDirection": "+Z"
+      }
+    },
+    "maglev-rail-segment": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        7.4,
+        8.0,
+        40.0
+      ],
+      "levels": {
+        "lod0": {
+          "node": "maglev-rail-segment-lod0",
+          "triangles": 3344,
+          "boundsMetres": [
+            [
+              -3.7,
+              0.0,
+              -20.0
+            ],
+            [
+              3.7,
+              8.0,
+              20.0
+            ]
+          ],
+          "dimensionsMetres": [
+            7.4,
+            8.0,
+            40.0
+          ],
+          "emissiveMaterials": [
+            "maglev-rail-segment-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "maglev-rail-segment-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 72,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "maglev-rail-segment-lod1",
+          "triangles": 956,
+          "boundsMetres": [
+            [
+              -3.7,
+              0.0,
+              -20.0
+            ],
+            [
+              3.7,
+              8.0,
+              20.0
+            ]
+          ],
+          "dimensionsMetres": [
+            7.4,
+            8.0,
+            40.0
+          ],
+          "emissiveMaterials": [
+            "maglev-rail-segment-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "maglev-rail-segment-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 72,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "maglev-rail-segment.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "619547c0-15d9-445f-87a8-abd28e440b6f",
+        "dense": "maglev-rail-segment-dense.glb",
+        "denseTriangles": 1772454,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "through": "Z",
+        "repeatPitchZ": 40,
+        "seamsZ": [
+          -20,
+          20
+        ],
+        "runTopYMetres": 8,
+        "leadInXMetres": [
+          -1.7,
+          1.7
+        ]
+      }
+    },
+    "boost-ring": {
+      "pivotMetres": [
+        0,
+        0,
+        0
+      ],
+      "dimensionsMetres": [
+        24.0,
+        24.0,
+        3.73
+      ],
+      "levels": {
+        "lod0": {
+          "node": "boost-ring-lod0",
+          "triangles": 11184,
+          "boundsMetres": [
+            [
+              -12.0,
+              0.0,
+              -1.865
+            ],
+            [
+              12.0,
+              24.0,
+              1.865
+            ]
+          ],
+          "dimensionsMetres": [
+            24.0,
+            24.0,
+            3.73
+          ],
+          "emissiveMaterials": [
+            "boost-ring-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "boost-ring-emissive-lod0",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 8192,
+              "role": "발광부"
+            }
+          ]
+        },
+        "lod1": {
+          "node": "boost-ring-lod1",
+          "triangles": 4080,
+          "boundsMetres": [
+            [
+              -12.0,
+              0.0,
+              -1.865
+            ],
+            [
+              12.0,
+              24.0,
+              1.865
+            ]
+          ],
+          "dimensionsMetres": [
+            24.0,
+            24.0,
+            3.73
+          ],
+          "emissiveMaterials": [
+            "boost-ring-lamps"
+          ],
+          "subnodes": [
+            {
+              "node": "boost-ring-emissive-lod1",
+              "pivotMetres": [
+                0,
+                0,
+                0
+              ],
+              "triangles": 2368,
+              "role": "발광부"
+            }
+          ]
+        }
+      },
+      "concept": "boost-ring.png",
+      "source": {
+        "method": "내장 ImageGen → TRELLIS dense 표면색 전사 → 치수 기준 Blender 재구성 및 LOD",
+        "promptId": "a41744de-c337-4c95-9f39-df927e4508a2",
+        "dense": "boost-ring-dense.glb",
+        "denseTriangles": 6922306,
+        "blenderVersion": "4.4.0"
+      },
+      "placement": {
+        "through": "Z",
+        "clearDiameterMetres": 20.8,
+        "centreYMetres": 12
+      }
+    }
+  }
+}
