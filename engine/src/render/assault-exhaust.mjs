@@ -4,7 +4,7 @@ import {exhaustIrradiance} from './armor-finish.mjs';
 import {terrainHeight} from '../engine/space.mjs';
 
 const axis=new T.Vector3(0,0,1),socket=new T.Vector3();
-const outlet=new T.Vector3(),stream=new T.Vector3(),wake=new T.Vector3(),orientation=new T.Quaternion(),form=new T.Object3D();
+const outlet=new T.Vector3(),stream=new T.Vector3(),wake=new T.Vector3(),need=new T.Vector3(),wind=new T.Vector3(),orientation=new T.Quaternion(),form=new T.Object3D();
 const clamp=T.MathUtils.clamp,layers=3;
 
 // Cross-sections are soft gas samples placed along the physical world-space wake.
@@ -23,79 +23,94 @@ function plumeGeometry(capacity){
   g.setAttribute('surface',dynamic(capacity*layers,2));
   return g;
 }
+// Three nested volumes: a needle core with shock cells, the burning sheath and a
+// thin outer glow. All lengths inside the shader are measured in throat radii, so
+// a wingtip thruster and an assault booster share one flame at two sizes.
 const plumeVertex=/* glsl */`
 attribute float shell;attribute vec4 thrust;attribute vec2 surface;
 uniform float clock,seated;uniform vec3 cabinEye;
 varying vec2 sampleUV,terrain;varying vec3 P;
-varying float layer,u,power,cell,phase,axial;
+varying float layer,u,power,reach,phase,axial,cells;
 void main(){
   bool cabin=seated>.5;
-  layer=cabin?0.:shell;power=thrust.w;u=position.z*(cabin?2.:1.);terrain=surface;sampleUV=position.xy;
+  layer=cabin?0.:shell;u=position.z*(cabin?2.:1.);terrain=surface;sampleUV=position.xy;
   float seed=float(cabin?gl_InstanceID:gl_InstanceID/3)*1.713;
+  // Combustion never holds still: two incommensurate beats on pressure and reach.
+  float beat=.60*sin(clock*63.+seed*5.)+.40*sin(clock*101.+seed*9.);
+  power=thrust.w*(1.+.055*beat);
   vec3 mouth=instanceMatrix[3].xyz;
   vec3 initial=normalize(instanceMatrix[2].xyz),desired=thrust.xyz;
-  float throat=length(instanceMatrix[0].xyz),lengthM=length(instanceMatrix[2].xyz);
-  float extent=layer>1.5?.68:layer>.5?.88:1.,t=u*extent,decay=exp(-t*14.);
-  vec3 center=mouth+lengthM*(desired*t+(initial-desired)*(1.-decay)/14.);
+  float throat=length(instanceMatrix[0].xyz),lengthM=length(instanceMatrix[2].xyz)*(1.+.07*beat);
+  float extent=layer>1.5?.44+.14*power:layer>.5?.80:1.,t=u*extent,decay=exp(-t*7.);
+  vec3 center=mouth+lengthM*(desired*t+(initial-desired)*(1.-decay)/7.);
   vec3 tangent=normalize(mix(desired,initial,decay));
   vec3 ray=normalize((cabin?cabinEye:cameraPosition)-center);axial=abs(dot(ray,tangent));
   vec3 across=cross(tangent,ray);
   if(length(across)<.001)across=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);
   across=normalize(across);
   vec3 along=normalize(cross(ray,across));
-  phase=clock*(2.6+1.7*power)-seed;
-  cell=.5+.5*cos(t*(28.+10.*power)-phase*2.4);
-  float open=smoothstep(0.,.28,u),tail=1.-.55*smoothstep(.42,1.,u);
-  float spread=layer>1.5?.65+open*(.44+.50*power):layer>.5?1.02+open*(1.12+1.36*power):1.25+open*(1.88+2.20*power);
-  float radius=throat*tail*spread*(1.+open*.11*(cell-.5));
-  float wander=sin(14.*t+seed-phase)*sin(9.*t+seed*.35+.7*phase);
-  center+=across*(wander*throat*open*(layer<.5?.39:.13));
+  phase=clock*(24.+15.*power)-seed*3.;
+  float d=t*lengthM/max(throat,.001),open=smoothstep(0.,.22,u);
+  cells=6.2832/(2.7+2.3*power);
+  float swell=1.+.26*cos(d*cells-.7)*exp(-d*.10);
+  float spread=layer>1.5?mix(.76,.13,u)*swell:layer>.5?(1.+.26*open)*(1.-.82*u)*mix(1.,swell,.35):(1.18+(.55+.50*power)*open)*(1.-.62*smoothstep(.30,1.,u));
+  float radius=throat*spread;
+  // The tail whips with the air. The first few throats stay locked to the bell.
+  float whip=sin(d*.31-phase*.34+seed)*.6+sin(d*.73-phase*.61)*.4;
+  center+=across*(whip*throat*u*u*(layer>1.5?.25:.62));
   // The overlapping sample length follows the jet tangent in metres. A side-on jet never breaks into separate dots.
   vec3 slice=along*radius+tangent*(lengthM*extent*(cabin?.10:.05)*1.40);
+  reach=d+position.y*dot(slice,tangent)/max(throat,.001);
   P=center+across*(position.x*radius)+slice*position.y;
   gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
 const plumeFragment=/* glsl */`
 uniform float seated;uniform vec3 cabinEye,cabinForward;
 varying vec2 sampleUV,terrain;varying vec3 P;
-varying float layer,u,power,cell,phase,axial;
+varying float layer,u,power,reach,phase,axial,cells;
 void main(){
   float r2=dot(sampleUV,sampleUV);
   if(r2>=1.)discard;
   float eyeDistance=distance(seated>.5?cabinEye:cameraPosition,P);
   float safe=smoothstep(.76,1.52,eyeDistance)*smoothstep(terrain.x+.012,terrain.x+.10,P.y);
-  float density=exp(-2.25*r2)*(1.-smoothstep(.65,1.,r2));
-  float diamond=pow(cell,2.6),hostile=terrain.y,tail=1.-smoothstep(.06,1.,u);
-  float vein=.5+.5*sin(sampleUV.x*5.+u*28.-phase*2.+1.75*sin(u*17.+phase+sampleUV.y));
-  vec3 blue=mix(vec3(.011,.30,1.14),vec3(1.22,.135,.020),hostile);
-  vec3 hot=mix(vec3(.095,1.02,1.39),vec3(1.55,.74,.19),hostile);
-  vec3 color;float shellDensity;
+  float density=exp(-2.4*r2)*(1.-smoothstep(.60,1.,r2)),hostile=terrain.y;
+  // Standing shock cells, brightest just outside the bell.
+  float knot=.5+.5*cos(reach*cells-.7),diamond=knot*knot*knot*exp(-reach*.075);
+  // Rolling gas tears the envelope into tongues toward the tail.
+  float f=reach*.62-phase,x=sampleUV.x;
+  float roll=sin(f*.83+x*2.1+1.2*sin(f*.31))*.46+sin(f*1.9-x*4.3)*.32+sin(f*4.1+x*7.7+sin(f))*.22;
+  float torn=smoothstep(-.06,.52,1.-r2+roll*(.08+.62*u)-.82*u*u);
+  vec3 edge=mix(vec3(.014,.155,.90),vec3(.95,.115,.004),hostile);
+  vec3 burn=mix(vec3(.13,.78,1.38),vec3(1.38,.47,.030),hostile);
+  vec3 white=mix(vec3(1.42,1.62,1.72),vec3(1.60,1.16,.56),hostile);
+  vec3 color;float gain;
   if(seated>.5){
     // Reconstruct the hot core inside one cross section. The player's own plume can move across
     // the entire windshield during a locked flyby; fade the common near volume before eye projection.
-    float core=exp(-9.*r2)*tail;
-    color=mix(mix(blue,hot,.34+.29*vein),vec3(1.47,1.51,1.49),core*(.47+.32*diamond));
-    shellDensity=.42+.48*core;
+    float core=exp(-8.*r2)*(1.-smoothstep(.04,.72,u));
+    color=mix(mix(edge,burn,.40+.34*torn*(1.-u)),white,core*(.52+.48*diamond));
+    gain=(.24*torn*(1.-u*.6)+.74*core)*(.72+.28*diamond);
     if(hostile<.5){
       safe*=smoothstep(2.8,8.,eyeDistance)*.32;
       float forward=dot((P-cabinEye)/max(eyeDistance,.001),cabinForward);
       safe*=1.-smoothstep(.78,.94,forward);
     }
   }else if(layer>1.5){
-    color=mix(hot,vec3(1.63,1.69,1.67),.39+.51*tail);
-    shellDensity=.53*(.65+.35*diamond);
+    color=mix(burn,white,.56+.44*max(diamond,1.-u*1.4));
+    gain=.60*(.34+1.0*diamond)*(1.-smoothstep(.12,1.,u));
   }else if(layer>.5){
-    color=mix(blue,hot,.48+.34*diamond+.14*vein);
-    shellDensity=.35*(.60+.40*diamond);
+    color=mix(edge,burn,clamp(.92-.74*u+.34*diamond+.16*roll,0.,1.));
+    gain=.30*torn*(.66+.62*diamond)*exp(-2.3*u)*(1.-smoothstep(.55,1.,u));
   }else{
-    color=mix(blue,hot,.16+.32*vein);
-    shellDensity=.22*(.54+.46*vein);
+    color=mix(edge,burn,.22*(1.-u)+.10*roll+.08);
+    gain=.085*mix(torn,1.,.35)*exp(-1.7*u)*(1.-smoothstep(.40,1.,u));
   }
-  float opacity=(1.-exp(-density*shellDensity*tail*(.21+power*1.99)))*safe*mix(1.,.45,axial);
-  if(opacity<.002)discard;
+  float opacity=(1.-exp(-density*gain*(.22+power*2.05)))*safe*mix(1.,.42,axial);
+  if(opacity<.0025)discard;
   gl_FragColor=vec4(color,opacity);
   #include <colorspace_fragment>
-  gl_FragColor.rgb*=opacity*(1.+power*.22);
+  // Emission mostly adds. A little coverage keeps the core readable against a bright sky.
+  gl_FragColor=vec4(gl_FragColor.rgb*opacity*(1.06+power*.34),opacity*mix(layer>1.5?.72:.40,.84,hostile));
 }`;
 
 const deckVertex=`attribute vec2 irradiance;varying vec2 at;varying vec2 source;
@@ -163,6 +178,7 @@ export class AssaultExhaust{
   begin(run,reduced,seated=false,displayTime=run.time){
     this.clear();
     this.clock.value=reduced?0:displayTime;
+    this.dt=clamp(displayTime-(this.shown??displayTime),0,.05);this.shown=displayTime;
     this.seated.value=seated?1:0;this.shells=seated?1:layers;
     const possible=(run.units.length+1)*12;
     if(possible>this.capacity){
@@ -183,53 +199,76 @@ export class AssaultExhaust{
       this.igniters.setMatrixAt(i,form.matrix);levels.setX(i,charge);
     }
   }
+  // Each motor owns its temperature. The demand is a force: drag to overcome, a change
+  // of velocity to produce and, off the deck, the weight of the machine. A bell burns
+  // only as far as it points along that force, lights with a pop and cools on its own.
   add(run,body,rig,reduced){
-    const player=body===run.actor,velocity=body.travelVelocity;
+    const player=body===run.actor,velocity=body.travelVelocity,dt=this.dt??0;
     const speed=velocity?Math.hypot(velocity.x,velocity.y,velocity.z):0;
     const charging=player&&body.abPhase==='charge'&&!body.enDepleted;
-    const drive=rig.drive??={first:0,count:0,speed:0,power:0,length:0,mode:'idle'};
+    const drive=rig.drive??={first:0,count:0,speed:0,power:0,length:0,mode:'idle',seen:-1,quick:false,last:new T.Vector3(),push:new T.Vector3()};
     drive.first=this.emitters.length;drive.count=0;drive.speed=speed;drive.power=drive.length=0;
     drive.mode=charging?'charge':'idle';
-    if(run.status!=='active'||body.hp<=0)return;
-    if(rig.motor?.mode==='walk'&&!charging)return;
-    const floating=rig.legKind==='quad'&&(body.hovering||(!player&&rig.motor?.hover>.34));
-    if(charging||speed>.045||floating)rig.root.updateWorldMatrix(true,true);
+    const ports=rig.watched?.plumes??rig.exhaustPorts;
+    if(run.status!=='active'||body.hp<=0){for(const port of ports)port.userData.heat=0;return;}
+    const walking=rig.motor?.mode==='walk'&&!charging;
+    const floating=!walking&&rig.legKind==='quad'&&(body.hovering||(!player&&rig.motor?.hover>.34));
+    const driven=!walking&&(speed>.045||floating);
+    if(!rig.watched&&(charging||driven||drive.warm))rig.root.updateWorldMatrix(true,true);
     if(charging)this.preheat(rig,clamp(body.abCharge||0,0,1));
     if(player)this.mode=drive.mode;
-    if(!(speed>.045||floating))return;
-    if(speed>.045)stream.set(-velocity.x,-velocity.y,-velocity.z).multiplyScalar(1/speed);
-    else stream.set(0,-1,0);
-    wake.copy(stream);
-    const quick=body.qb>0||body.flight?.dash>0||!!body.bossMotion||rig.signal?.quick;
-    drive.mode=body.ab?'assault':quick?'quick':floating?'hover':charging?'charge':velocity.y>3?'lift':velocity.y< -3?'descent':body.glide?'glide':'travel';
+    if(!driven&&!drive.warm)return;
+    const quick=body.qb>0||body.flight?.dash>0||!!body.bossMotion||!!rig.signal?.quick;
+    if(driven)drive.mode=body.ab?'assault':quick?'quick':floating?'hover':charging?'charge':velocity.y>3?'lift':velocity.y< -3?'descent':body.glide?'glide':'travel';
+    const vx=velocity?.x??0,vy=velocity?.y??0,vz=velocity?.z??0;
+    if(run.time-drive.seen>.12||run.time<drive.seen){drive.push.set(0,0,0);drive.last.set(vx,vy,vz);}
+    else if(dt>0){
+      need.set(vx,vy,vz).sub(drive.last).multiplyScalar(1/dt).clampLength(0,150);
+      drive.push.lerp(need,1-Math.exp(-15*dt));drive.last.set(vx,vy,vz);
+    }
+    drive.seen=run.time;
     const unitScale=player?1:clamp(body.radius/2.4,.77,1.75);
     const portSpeed=player?run.frame.speed:body.spec?.speed||20;
-    const response=T.MathUtils.smoothstep(speed,.045,2.1);
     const reserve=player&&body.enDepleted?.48:1;
-    const demand=clamp(speed/(portSpeed*2.65),0,1);
-    drive.power=response*(.17+.83*Math.sqrt(demand))*reserve;
-    drive.length=Math.min(18.5,(.125*speed+.125*Math.sqrt(speed))*(body.ab?1.09:quick?1.02:1))*unitScale*reserve;
+    need.set(vx*.80,vy*.80,vz*.80).addScaledVector(drive.push,.30);
+    if(!body.grounded||floating)need.y+=8.6;
+    const demand=need.length();
+    if(demand>.01)wake.copy(need).multiplyScalar(-1/demand);else wake.set(0,-1,0);
+    drive.power=!driven?0:Math.max(body.ab?1:quick?.94:0,.15*T.MathUtils.smoothstep(speed,.045,2.1)+.85*clamp(demand/(portSpeed*1.22+11),0,1)**.8)*reserve;
     const floor=player?(body.abFloor??terrainHeight(body,run.stage)):terrainHeight(body,run.stage);
-    const ports=rig.watched?.plumes??rig.exhaustPorts;
     let best=0;
     for(const port of ports){
       outlet.copy(axis).transformDirection(port.matrixWorld);
-      port.userData.driveAlignment=outlet.dot(stream);
+      port.userData.driveAlignment=outlet.dot(wake);
       best=Math.max(best,port.userData.driveAlignment);
     }
+    const burst=quick&&!drive.quick||body.ab&&!drive.ab;drive.quick=quick;drive.ab=!!body.ab;drive.warm=false;
+    // A thruster a hundred metres away would be thinner than one pixel. Widen it just enough to stay a line.
+    const range=player?0:Math.hypot(body.x-run.actor.x,body.y-run.actor.y,body.z-run.actor.z);
     for(const port of ports){
-      const alignment=port.userData.driveAlignment;
-      const heel=port.userData.role==='lift',sustain=heel&&floating;
-      if(!sustain&&(speed<=.045||alignment<Math.max(.29,best*.53)))continue;
-      if(sustain)stream.set(wake.x*.23,-1,wake.z*.23).normalize();
-      else stream.copy(wake);
-      const coupling=clamp(alignment/Math.max(.01,best),0,1);
-      const pressure=Math.max(sustain?.412:0,drive.power*(.34+.66*coupling*coupling));
-      const length=Math.max(sustain?1.67*unitScale:0,drive.length*(.37+.63*coupling)*(heel&&stream.y>-.55?.74:1));
-      const i=this.emitters.length;this.emitters.push(port);drive.count++;
-      const radius=port.userData.throatRadius;
-      socket.setFromMatrixPosition(port.matrixWorld);orientation.setFromRotationMatrix(port.matrixWorld);
+      const data=port.userData,alignment=data.driveAlignment,heel=data.role==='lift',sustain=driven&&heel&&floating;
+      const trimmer=data.role==='side'||data.role==='brake'||data.role==='dorsal';
+      // The main bells never go dark while the boosters are on: a short pilot flame stays lit under any vector.
+      const pilot=driven&&(data.role==null||data.role==='main')&&speed>2.1?.17+.20*drive.power:0;
+      const lit=driven&&(sustain||pilot>0||alignment>=Math.max(.24,best*.46));
+      const coupling=alignment<Math.max(.24,best*.46)?0:clamp(alignment/Math.max(.01,best),0,1);
+      const target=!lit?0:Math.max(sustain?.412:0,pilot*reserve,(coupling>0?1:0)*drive.power*(.26+.74*coupling*coupling)*(trimmer&&!quick&&!body.ab?.72:1)*(heel&&rig.watched?.model==='tern'?.30:1));
+      const before=data.heat??0,heat=before+(target-before)*(1-Math.exp(-dt*(target>before?25:9.5)));
+      if(lit&&(burst||before<.05&&target>.24))data.pop=1;
+      data.pop=Math.max(0,(data.pop??0)-dt*6.4);
+      data.heat=dt>0?heat:Math.max(before,target);
+      const pressure=Math.min(1.25,data.heat*(1+.40*data.pop*data.pop));
+      if(pressure<.034)continue;
+      drive.warm=true;
       outlet.copy(axis).transformDirection(port.matrixWorld);
+      // Gas leaves along the bell, then the slipstream bends it.
+      if(sustain)stream.set(-vx*.012,-1,-vz*.012).normalize();
+      else stream.copy(outlet).multiplyScalar(30+44*pressure).addScaledVector(wind.set(vx,vy,vz),-.72).normalize();
+      const radius=data.throatRadius*clamp(range*.0015/data.throatRadius,1,2.);
+      const length=Math.min(18.5,Math.max(sustain?1.67*unitScale:0,data.throatRadius*(3.2+15.5*pressure+7*data.pop)*(body.ab?1.62:quick?1.30:1)*(trimmer?.66:heel?.84:1)*Math.sqrt(radius/data.throatRadius)));
+      drive.length=Math.max(drive.length,length);
+      const i=this.emitters.length;this.emitters.push(port);drive.count++;
+      socket.setFromMatrixPosition(port.matrixWorld);orientation.setFromRotationMatrix(port.matrixWorld);
       form.position.copy(socket);form.quaternion.copy(orientation);form.scale.set(radius,radius,length);form.updateMatrix();
       const {thrust,surface}=this.flow.geometry.attributes;
       for(let k=0;k<this.shells;k++){
@@ -243,7 +282,7 @@ export class AssaultExhaust{
       const drop=socket.y-floor;
       if(drop<.015||drop>5.5)continue;
       const hit=stream.y<-.05?drop/-stream.y:Infinity;
-      const reaches=hit<length,fade=reaches?1:Math.max(0,1-drop/(1.35+pressure*2.3))*.46;
+      const reaches=hit<length*1.25,fade=reaches?1:Math.max(0,1-drop/(1.35+pressure*2.3))*.46;
       if(fade*pressure<.027)continue;
       const reach=reaches?hit:Math.min(length*.36,1.2);
       form.rotation.set(0,Math.atan2(stream.x,stream.z),0);
@@ -251,7 +290,7 @@ export class AssaultExhaust{
       const width=radius*4.0+.36+pressure*1.62+drop*.13;
       form.scale.set(width,1,width*(1.15+.35*(1-Math.abs(stream.y))));form.updateMatrix();
       const n=this.wash.count++;this.wash.setMatrixAt(n,form.matrix);
-      this.wash.geometry.attributes.irradiance.setXY(n,fade*pressure*(reduced?.5:.80),player?0:1);
+      this.wash.geometry.attributes.irradiance.setXY(n,Math.min(1,fade*pressure)*(reduced?.5:.80),player?0:1);
     }
     if(player){this.mode=drive.mode;this.length=drive.length;this.playerSockets=drive.count;}
   }

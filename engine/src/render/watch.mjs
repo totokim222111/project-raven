@@ -1,215 +1,179 @@
-// Rigid salvage fleet. Each level shares a single interleaved buffer and one
-// two-plane texture. No JS traversal of individual panels in a frame.
+// Articulated patrol fleet. A family shares one vertex buffer per level; every
+// role draws its own index range in one instanced call. All joints of a hull
+// live in one row of a float texture, so no panel is ever traversed in JS.
+// Drawings: tools/build_watch.mjs. Joint tables and paint: watch-joints.mjs.
 import * as T from 'three';
 import {pace} from './frame-budget.mjs';
+import {walker,crawler,wing,walkerRole,wingRole,walkerPaint,wingPaint,hullRole,heavyRole} from './watch-joints.mjs';
+import {poseWalker,poseWing,readMotion,makeMotion} from './watch-motion.mjs';
+
 const vertex=/*glsl*/`
 attribute vec2 hinge;
 attribute vec4 patrolState;
 uniform sampler2D skeleton;
-varying vec3 hull,localPoint,localNormal;
-varying vec3 columnX,columnY,columnZ;
+varying vec3 hull,facing;
 varying vec2 st;
-flat varying float finish;
+varying float open,low;
+flat varying float coat;
 flat varying vec4 status;
 void main(){
-  int i=int(hinge.x)*4;
-  int r=gl_InstanceID;
+  int i=int(hinge.x)*4,r=gl_InstanceID;
   mat4 joint=mat4(texelFetch(skeleton,ivec2(i,r),0),texelFetch(skeleton,ivec2(i+1,r),0),
                   texelFetch(skeleton,ivec2(i+2,r),0),texelFetch(skeleton,ivec2(i+3,r),0));
-  localPoint=position*(32767./60000.);
-  localNormal=normal;st=uv;
-  status=patrolState;finish=hinge.y;
-  float stamp=max(0.,floor(finish/32.));finish-=stamp*32.;
-  if(finish>16.&&status.x<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
-  if(finish>16.)finish-=16.;
-  finish+=stamp*32.;
-  columnX=joint[0].xyz;columnY=joint[1].xyz;columnZ=joint[2].xyz;
-  hull=(joint*vec4(localPoint,1.)).xyz;
+  vec3 local=position*(32767./60000.);
+  // The length of the stored normal carries the baked occlusion.
+  float size=length(normal);
+  open=clamp((size-.35)/.65,0.,1.);
+  facing=mat3(joint)*(normal/max(size,.001));
+  st=uv;status=patrolState;coat=hinge.y;low=local.y;
+  hull=(joint*vec4(local,1.)).xyz;
   gl_Position=projectionMatrix*viewMatrix*vec4(hull,1.);
 }`;
 const fragment=/*glsl*/`
-uniform sampler2D porcelain,abrasion;
-uniform vec3 skyLight,sunDir,waterLight,air;
+uniform sampler2D trim;
+uniform vec3 skyLight,sunDir,waterLight,air,livery[4];
 uniform float seaMist,wet,clock;
-varying vec3 hull,localPoint,localNormal,columnX,columnY,columnZ;
+varying vec3 hull,facing;
 varying vec2 st;
-flat varying float finish;
+varying float open,low;
+flat varying float coat;
 flat varying vec4 status;
 float sat(float v){return clamp(v,0.,1.);}
-float noise3(vec3 p){
-  vec3 t=fract(p*.1031);
-  t+=dot(t,t.zyx+33.33);
-  return fract((t.x+t.y)*t.z);
-}
 void main(){
-  float stencil=max(0.,floor(finish/32.)),coatID=finish-stencil*32.;
   vec3 toward=cameraPosition-hull;
   float depth=length(toward);vec3 V=toward/max(depth,.01);
-  vec2 atlasUV=vec2(st.x,.5*st.y);
-  vec3 surface=texture2D(porcelain,atlasUV).rgb;
-  vec3 face=normalize(localNormal);
-  vec3 n=texture2D(porcelain,atlasUV+vec2(0.,.5)).rgb*2.-1.;
-  n.x*=sign(finish);
-  float agreement=smoothstep(-.35,.072,dot(n,face));
-  n=normalize(mix(face,n,.93*agreement));
-  vec3 albedo=pow(surface,vec3(2.20));
-  float flare=0.;float scuff=0.;
-  if(coatID>1.){
-    n=face;
-    if(coatID<2.5)albedo=vec3(.043,.052,.059);
-    else if(coatID<3.5)albedo=vec3(.158,.17,.177);
-    else if(coatID<4.5)albedo=vec3(.387,.375,.349);
-    else if(coatID<5.5)albedo=vec3(.81,.337,.032);
-    else if(coatID<6.5){albedo=vec3(1.,.133,.012);flare=3.7;}
-    else if(coatID<7.5)albedo=vec3(.006,.009,.015);
-    else if(coatID<8.5)albedo=vec3(.024,.023,.028);
-    else if(coatID<9.5){albedo=vec3(.91,.019,.005);flare=3.2;}
-    else if(coatID<10.5)albedo=vec3(.44,.47,.52);
-    else {albedo=vec3(1.,.122,.012);flare=.55+1.37*status.z;}
-    if(flare>0.&&mod(status.w,2.)>.5)albedo=vec3(1.,.57,.027);
+  float id=floor(coat+.5),flags=floor(status.w+.5);
+  float hurt=fract(status.x),tail=floor(status.x),jolt=status.z;
+  bool chosen=mod(flags,4.)>1.5,foe=mod(flags,8.)>3.5;
+  vec3 sheet=texture2D(trim,vec2(st.x,st.y*.5)).rgb;
+  vec3 N=normalize(facing);
+  // Tangent frame from the screen, so the shared sheet needs no extra vertex data.
+  vec3 rx=dFdx(hull),ry=dFdy(hull);
+  #ifndef ECONOMY
+  {
+    vec3 relief=texture2D(trim,vec2(st.x,st.y*.5+.5)).rgb*2.-1.;
+    vec2 sx=dFdx(st),sy=dFdy(st);
+    vec3 a=cross(ry,N),b=cross(N,rx);
+    vec3 tx=a*sx.x+b*sy.x,ty=a*sx.y+b*sy.y;
+    float k=max(dot(tx,tx),dot(ty,ty));
+    if(k>0.)N=normalize(N*max(.35,relief.z)+(tx*relief.x-ty*relief.y)*inversesqrt(k)*.86);
   }
-  if(coatID>1.5&&flare==0.){
-    vec3 tangent=abs(face);
-    vec2 q=tangent.x>max(tangent.y,tangent.z)?localPoint.zy:tangent.y>tangent.z?localPoint.xz:localPoint.xy;
-    q+=dot(face,localPoint)*vec2(.65,.103);
-    vec4 leak=texture2D(abrasion,q*.693);
-    vec4 flake=texture2D(abrasion,q*3.57);
-    vec2 wall=min(st,1.-st);
-    float inside=min(wall.x,wall.y);
-    float bevel=1.-smoothstep(.005,.057,inside);
-    float soil=clamp(.87-leak.x*.72+.83*(flake.y-.5),0.,1.);
-    float chip=flake.r*.391+leak.y*.28+flake.b*.26;
-    float recess=1.-smoothstep(.002,.013,inside);
-    float scratch=smoothstep(.57,.76,chip+bevel*.127);
-    float clean=coatID==8.?.031:1.;
-    scuff=scratch*clean;
-    vec3 bare=mix(vec3(.072,.051,.028),vec3(.26,.275,.28),smoothstep(.04,.84,flake.x));
-    float wear=smoothstep(.59,.73,leak.a+flake.g*.37-.31+bevel*.15);
-    albedo=mix(albedo,vec3(.137,.06,.024),wear*.76*clean);
-    albedo=mix(albedo,bare,scuff);
-    albedo*=(.45+.89*flake.r+.31*(leak.z-.55))*(1.-soil*.38);
-    albedo*=1.-.56*recess;
-    albedo+=.112*bevel*flake.y*(1.-recess)*clean;
-    if(stencil>.5){
-      vec2 bolt=abs(wall-vec2(.114,.144))*vec2(1.,1.26);
-      float stud=length(bolt);
-      float rim=1.-smoothstep(.009,.026,abs(inside-.078));
-      float fastener=1.-smoothstep(.023,.046,stud);
-      albedo*=1.-(rim*.61+fastener*.77);
-      albedo+=vec3(.13,.115,.097)*(1.-smoothstep(.006,.024,stud));
-      if(stencil>1.5){
-        float key=smoothstep(.26,.28,st.x)*(1.-smoothstep(.64,.683,st.x));
-        float score=abs(st.y-.35+.023*step(.73,st.x));
-        albedo*=1.-.64*(1.-smoothstep(.002,.018,score))*key;
-        albedo+=vec3(.12,.10,.071)*key*(1.-smoothstep(.005,.016,abs(st.y-.38)))*flake.r;
-      }
-    }
-    n=normalize(face+(leak.gra-.5)*.079+(flake.rgb-.5)*.176);
-  }
-  vec3 N=normalize(mat3(columnX,columnY,columnZ)*n);
-  // Iron oxide and oil accumulate in the channels. Avoid tinting the
-  // exposed metal, worn primer, rubber gaskets and bare optical glass alike.
-  float luma=dot(albedo,vec3(.32,.55,.13));
-  float oxide=smoothstep(.027,.34,albedo.r-albedo.b);
-  float coat=smoothstep(.11,.44,luma)*(1.-oxide);
-  float metal=mix(.57,.14,coat);
-  float rough=mix(.47,.65,oxide)-.136*scuff-wet*(.07+.12*max(0.,N.y));
-  if(coatID>6.5&&coatID<7.5){metal=.42;rough=.18;}
-  if(coatID>7.5&&coatID<8.5){metal=.017;rough=.79;}
-  if(coatID==10.){metal=.87;rough=.28;}
+  #endif
+  float shade=sheet.r,ink=sheet.g,wear=sheet.b;
+  vec3 albedo;float metal=.06,rough=.50,flare=0.,painted=0.;
+  if(id<2.5){albedo=vec3(.040,.045,.050);metal=.55;rough=.52;}
+  else if(id<3.5){albedo=vec3(.150,.158,.166);metal=.72;rough=.40;}
+  else if(id<4.5){albedo=livery[0];painted=1.;}
+  else if(id<5.5){albedo=livery[2];painted=1.;}
+  else if(id<6.5){albedo=foe?vec3(1.,.27,.035):livery[3];flare=2.5;}
+  else if(id<7.5){albedo=vec3(.006,.009,.014);metal=.1;rough=.10;}
+  else if(id<8.5){albedo=vec3(.020,.021,.023);metal=0.;rough=.86;}
+  else if(id<9.5){albedo=foe?vec3(1.,.09,.02):mix(vec3(1.,.09,.02),livery[3],.8);flare=1.9*(.55+.45*sin(clock*6.+tail*1.7));}
+  else if(id<10.5){albedo=vec3(.46,.48,.50);metal=.90;rough=.24;}
+  else if(id<11.5){albedo=mix(vec3(.050,.034,.026),vec3(1.,.36,.075),jolt);flare=.12+3.1*jolt*jolt;metal=.4;}
+  else {albedo=livery[1];painted=1.;}
   if(flare==0.){
-    vec3 paint=mix(vec3(.66,.732,.79),vec3(.69,.644,.55),status.x);
-    if(status.x>1.5)paint=vec3(.46,.54,.56);
-    albedo*=mix(vec3(.87,.93,.99),paint,coat);
-    if(status.x>1.5)albedo=mix(albedo,vec3(.626,.097,.024),.57*oxide);
-    #ifndef ECONOMY
-      float grain=noise3(floor(localPoint*712.));
-      float fade=1.-smoothstep(9.,42.,depth);
-      float breakUp=grain-.5;
-      rough+=fade*breakUp*.095;
-      albedo*=1.+fade*breakUp*(coatID>1.?.21:.073);
-    #endif
+    // Neighbouring hulls of one squad never share an identical coat.
+    albedo*=1.+painted*(fract(tail*.61803)-.5)*.20;
+    vec3 marking=id<4.5?livery[2]:id<5.5?vec3(.055,.058,.062):vec3(.46,.44,.39);
+    albedo=mix(albedo,marking,ink*painted*.90);
+    albedo*=mix(1.,shade*shade,.95);
+    vec3 bare=mix(vec3(.20,.205,.21),vec3(.105,.050,.024),smoothstep(.55,1.,wear)*.35+.12*tail/9.);
+    float chip=wear*mix(.34,.80,painted);
+    albedo=mix(albedo,bare,chip);metal=mix(metal,.74,chip);rough=mix(rough,.36,chip*.7);
+    rough+=.16*(1.-shade);
+    // Road film climbs the shins, soot spreads with damage.
+    float splash=smoothstep(-.20,-.47,low);
+    albedo=mix(albedo,vec3(.062,.056,.049),splash*.42*(1.-.5*wear));
+    float char_=smoothstep(.15,.95,hurt+(1.-shade)*.45+wear*.32-.16);
+    albedo*=1.-.78*char_*hurt;rough=mix(rough,.82,char_*hurt);
   }
+  // Specular energy that would fall between two pixels widens the lobe instead of sparkling.
+  vec3 bend=fwidth(N);
+  rough=clamp(sqrt(rough*rough+min(.36,dot(bend,bend)*.55)),.13,1.);
+  rough=max(.12,rough-wet*(.08+.17*max(0.,N.y))*(1.-metal*.4));
   vec3 H=normalize(sunDir+V);
-  float nl=sat(dot(N,sunDir)),nv=sat(dot(N,V)),nh=sat(dot(N,H)),vh=sat(dot(V,H));
-  float up=sat(.5+.5*N.y);
-  float r0=clamp(rough,.2,.92),r2=r0*r0,a2=r2*r2;
-  float denom=1.+nh*nh*(a2-1.);
-  float dist=a2/max(.00001,3.14159*denom*denom);
-  float rp=rough+1.,k=rp*rp*.125;
-  float mask=.25/(mix(nv,1.,k)*mix(nl,1.,k));
-  vec3 F0=mix(vec3(.044),albedo,metal);
-  float vh1=1.-vh,vh2=vh1*vh1;
-  vec3 F=F0+(1.-F0)*(vh2*vh2*vh1);
-  float nv1=1.-nv,nv2=nv1*nv1;
-  vec3 reflectance=F0+(1.-F0)*(nv2*nv2);
-  float occ=mix(.36,1.,smoothstep(.012,.115,luma));
-  vec3 zenith=mix(vec3(.243,.201,.184),skyLight,up);
+  float raw=dot(N,sunDir),nl=sat(raw),nv=sat(dot(N,V))+.0001,nh=sat(dot(N,H)),vh=sat(dot(V,H));
+  float r2=rough*rough,a2=r2*r2,den=nh*nh*(a2-1.)+1.,dist=a2/max(.00001,3.14159*den*den);
+  float kk=(rough+1.)*(rough+1.)*.125,mask=.25/(mix(nv,1.,kk)*mix(nl,1.,kk));
+  vec3 F0=mix(vec3(.045),albedo,metal);
+  float g=1.-vh,g2=g*g;vec3 F=F0+(1.-F0)*g2*g2*g;
+  float e=1.-nv,e2=e*e;vec3 mirror=F0+(max(vec3(1.-rough),F0)-F0)*e2*e2*e;
+  float ao=mix(.18,1.,open),crease=mix(.42,1.,open),up=N.y*.5+.5;
   vec3 R=reflect(-V,N);
-  float skyline=smoothstep(-.09,.22,R.y);
-  vec3 env=mix(vec3(.045,.064,.081),skyLight*.46,skyline);
-  float rs=max(dot(R,sunDir),.0),rs2=rs*rs,rs4=rs2*rs2;
-  env+=waterLight*(rs4*rs4*rs4*rs)*.69;
-  vec3 diffuse=albedo*(.26+zenith*.95)*occ;
-  vec3 key=waterLight*(albedo*(1.-metal)*.87+min(vec3(4.),F*dist*mask))*nl*1.91;
-  vec3 rgb=diffuse+key+reflectance*env*(1.-.45*rough)*occ;
-  float rim=nv2*nv1;
-  rgb+=skyLight*rim*(.047+.107*up)*occ;
-  rgb+=status.y*vec3(.96,.178,.025)*(.019+.26*rim);
-  if(flare>0.)rgb+=albedo*flare*(1.+status.y*.71+.064*sin(clock*5.));
-  float fogWeight=1.-exp(-max(.0,depth-11.)*seaMist*(.58+.62*exp(-.04*max(hull.y,.0))));
-  float picked=step(1.5,status.w)*smoothstep(21.,51.,depth);
-  // Range compensation on the visible, depth-tested metal. A thin warm
-  // highlight catches wing edges, leaving the fuselage darker than the fog.
-  float glint=smoothstep(.08,.67,rim);
-  rgb=mix(rgb,air*(.93+.28*up),min(.93,fogWeight)*(1.-.64*picked));
-  rgb+=vec3(1.,.69,.27)*picked*(.035+glint*1.10+flare*.42);
+  float skyline=smoothstep(-.18,.30,R.y);
+  vec3 ground=vec3(.105,.094,.086)*waterLight+skyLight*.055;
+  vec3 dome=mix(ground*.55,skyLight*.62,skyline)+waterLight*pow(sat(dot(R,sunDir)),mix(26.,3.,rough))*.62*(1.-rough*.55);
+  vec3 ambient=mix(ground*1.7,skyLight*.86+.05,up);
+  vec3 body=albedo*(1.-metal);
+  // Key with a short terminator, a cool bounce under the deck line, then reflections.
+  vec3 rgb=body*ambient*ao*1.06+albedo*metal*ambient*ao*.46;
+  rgb+=waterLight*(body*.95+min(vec3(5.),F*dist*mask))*nl*2.05*crease;
+  rgb+=mirror*dome*crease*(1.15-.55*rough);
+  // The far side always keeps a line of sky on it. This is what separates a hull from the fog.
+  float rim=smoothstep(.46,.98,e)*(.35+.65*sat(1.-raw));
+  rgb+=(skyLight*.24+.026)*rim*crease*(1.+smoothstep(26.,90.,depth)*.9);
+  rgb+=status.y*vec3(.95,.20,.03)*(.010+.23*rim);
+  if(flare>0.)rgb=albedo*(flare*(1.+status.y*.8)*(1.-hurt*.35*step(.4,fract(sin(floor(clock*17.)+tail)*43.7)))+.05);
+  if(hurt>.42&&flare==0.){
+    // Exposed seams glow once the plating has failed.
+    float seam=smoothstep(.52,.20,shade)*smoothstep(.42,.90,hurt);
+    rgb+=vec3(1.,.21,.020)*seam*(1.1+.5*sin(clock*9.+low*31.+tail));
+  }
+  // A struck panel blooms for a few frames: white at the silhouette, amber over the armour.
+  float strike=floor(flags/8.)/63.;
+  rgb+=strike*strike*(vec3(1.,.50,.17)*(.035+.15*open*open)+vec3(1.,.84,.62)*rim*1.05);
+  float fog=1.-exp(-max(0.,depth-11.)*seaMist*(.58+.62*exp(-.04*max(hull.y,0.))));
+  float picked=chosen?smoothstep(21.,51.,depth):0.;
+  rgb=mix(rgb,air*(.93+.28*up),min(.93,fog)*(1.-.60*picked));
+  rgb+=vec3(1.,.66,.25)*picked*(.016+rim*.62);
   gl_FragColor=vec4(rgb,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
-let wearMap;
 const folder=new URL('../../assets/flight/watch/',import.meta.url);
 const matrix=()=>new T.Matrix4(),vector=()=>new T.Vector3();
 const one=new T.Vector3(1,1,1),orient=new T.Quaternion(),turn=new T.Euler();
-const frame=matrix(),matrixA=matrix(),pivot=vector(),move=vector(),size=vector();
-const span=new T.Sphere(),up=new T.Vector3(0,1,0);
+const frame=matrix(),move=vector(),size=vector(),span=new T.Sphere(),up=new T.Vector3(0,1,0);
+const rootPose=matrix(),output=matrix(),debris=matrix(),shift=matrix(),facing=new T.Vector3(0,0,1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const limit=48;
 
-export function watchHull(data){
-  const header=new DataView(data);
-  const n=header.getUint32(4,true),m=header.getUint32(8,true);
-  if(header.getUint32(0,false)!==0x52415634||n>65535||m%3||data.byteLength!==16+20*n+2*m)throw Error('patrol mesh');
-  const interleaved=new T.InterleavedBuffer(new Int16Array(data,16,n*10),10);
-  const g=new T.BufferGeometry();
+export const familyRoles={foundry:walkerRole,tern:wingRole};
+export const familyJoints={foundry:walker.length,tern:wing.length};
+const read=data=>{
+  const h=new DataView(data),magic=h.getUint32(0,false),n=h.getUint32(4,true),m=h.getUint32(8,true),roles=h.getUint32(12,true),base=16+roles*8;
+  if(magic!==0x52415635||n>65535||m%3||data.byteLength!==base+20*n+2*m)throw Error('patrol mesh');
+  const interleaved=new T.InterleavedBuffer(new Int16Array(data,base,n*10),10),index=new Uint16Array(data,base+n*20,m);
+  const ranges=Array.from({length:roles},(_,i)=>[h.getUint32(16+i*8,true),h.getUint32(20+i*8,true)]);
+  return {interleaved,index,ranges};
+};
+function geometry({interleaved,index,ranges},role){
+  const g=new T.BufferGeometry(),[start,count]=ranges[role];
   g.setAttribute('position',new T.InterleavedBufferAttribute(interleaved,3,0,true));
   g.setAttribute('normal',new T.InterleavedBufferAttribute(interleaved,3,3,true));
   g.setAttribute('uv',new T.InterleavedBufferAttribute(interleaved,2,6,true));
   g.setAttribute('hinge',new T.InterleavedBufferAttribute(interleaved,2,8,false));
-  g.setIndex(new T.BufferAttribute(new Uint16Array(data,16+n*20,m),1));
+  g.setIndex(new T.BufferAttribute(index.slice(start,start+count),1));
   g.boundingSphere=new T.Sphere(vector(),1.4);
   return g;
 }
-async function batch(parent,model,lod,hi,field){
-  const asset=model+'-'+lod;
-  const [data,paint]=await Promise.all([
-    fetch(new URL(asset+'.bin',folder)).then(response=>{if(!response.ok)throw Error(asset);return response.arrayBuffer();}),
-    new T.TextureLoader().loadAsync(new URL(asset+'.webp',folder).href)
-  ]);
-  const geo=watchHull(data),bones=model==='tern'?6:12;
-  paint.flipY=false;paint.colorSpace=T.NoColorSpace;paint.anisotropy=hi?4:1;
-  paint.minFilter=T.LinearMipmapLinearFilter;paint.needsUpdate=true;
-  const limit=48;
+export const watchHull=(data,role=0)=>geometry(read(data),role);
+
+async function level(model,lod){
+  const asset=model+'-'+lod,response=await fetch(new URL(asset+'.bin',folder));
+  if(!response.ok)throw Error(asset);
+  return read(await response.arrayBuffer());
+}
+function batch(parent,source,{model,role,lod},hi,field,sheet){
+  const geo=geometry(source,role),bones=familyJoints[model],asset=model+'-'+role+'-'+lod;
   const skeleton=new T.DataTexture(new Float32Array(16*bones*limit),4*bones,limit,T.RGBAFormat,T.FloatType);
   skeleton.needsUpdate=true;
   const stage=field?.getObjectByName('wet docks')?.material?.uniforms;
-  if(!stage?.field&&!wearMap){
-    wearMap=new T.TextureLoader().load(new URL('../tide/field.png',folder).href);
-    wearMap.wrapS=wearMap.wrapT=T.RepeatWrapping;
-  }
+  const paint=(model==='tern'?wingPaint:walkerPaint)[role];
   const params={
-    porcelain:{value:paint},abrasion:stage?.field??{value:wearMap},skeleton:{value:skeleton},clock:{value:0},
+    trim:{value:sheet},skeleton:{value:skeleton},clock:{value:0},livery:{value:paint.map(c=>new T.Vector3(...c))},
     skyLight:stage?.skyLight??{value:new T.Vector3(.72,.84,1.03)},
     sunDir:stage?.sunDir??{value:new T.Vector3(-.56,.8,-.43).normalize()},
     waterLight:stage?.waterLight??{value:new T.Vector3(1.,.826,.70)},
@@ -223,208 +187,145 @@ async function batch(parent,model,lod,hi,field){
   const mesh=new T.InstancedMesh(geo,material,limit);
   mesh.name='watch-'+asset;mesh.frustumCulled=false;mesh.visible=false;mesh.count=0;
   mesh.userData.watch=true;parent.add(mesh);
-  return {mesh,skeleton,paint,states,bones,level:lod,faces:geo.index.count/3};
+  return {mesh,skeleton,states,bones,level:lod,faces:geo.index.count/3};
 }
 function dispose(b){
   b.mesh.removeFromParent();b.mesh.geometry.dispose();b.mesh.material.dispose();
-  b.mesh.dispose();b.paint.dispose();b.skeleton.dispose();
+  b.mesh.dispose();b.skeleton.dispose();
 }
 
-
-// Each node stores the bind-to-current transform in source space. The pelvis
-// and shoulder axes can move independently; use the mesh lengths for IK.
-const foundry=[[-.009,.117,0],[-.009,.055,0],[-.135,.047,.04],[-.242,-.14,.171],
-  [-.276,-.392,.119],[.115,.047,.04],[.222,-.14,.171],[.256,-.392,.119],[-.278,.348,.004],
-  [-.367,.196,-.022],[.278,.348,-.007],[.361,.186,-.023]].map(p=>new T.Vector3(...p));
-const tern=[[0,0,.041],[.007,-.088,.38],[-.34,.02,.15],[-.34,.02,.15],[.352,.02,.15],[.352,.02,.15]].map(p=>new T.Vector3(...p));
-const A=vector(),B=vector(),K=vector(),axis=vector(),pole=vector(),to=vector(),bind=vector(),foot=vector();
-function solve(m,a,b,from,goal){
-  orient.setFromUnitVectors(bind.subVectors(b,a).normalize(),to.subVectors(goal,from).normalize());
-  m.compose(from,orient,one).multiply(matrixA.makeTranslation(-a.x,-a.y,-a.z));
-}
-function hinge(m,o,x=0,y=0,z=0,parent,dx=0,dy=0,dz=0){
-  pivot.set(o.x+dx,o.y+dy,o.z+dz);
-  orient.setFromEuler(turn.set(x,y,z,'YXZ'));
-  m.compose(pivot,orient,one).multiply(matrixA.makeTranslation(-o.x,-o.y,-o.z));
-  if(parent)m.premultiply(parent);
-}
-function planted(m,hipIndex,stride,lift,right,forward,pose,air){
-  const i=hipIndex,o=foundry,a=o[i],k=o[i+1],b=o[i+2];
-  A.copy(a).applyMatrix4(m[1]);
-  B.copy(b);B.x+=stride*right;B.z+=stride*forward-air*.136;
-  B.y+=lift+air*.121;
-  const thigh=a.distanceTo(k),shin=k.distanceTo(b);
-  axis.subVectors(B,A);
-  const d=clamp(axis.length(),.138,thigh+shin-.0005);
-  axis.normalize();
-  B.copy(A).addScaledVector(axis,d);
-  const along=(d*d+thigh*thigh-shin*shin)/(2*d);
-  pole.subVectors(k,a).addScaledVector(axis,-pole.dot(axis)).normalize();
-  K.copy(A).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,thigh*thigh-along*along)));
-  solve(m[i],a,k,A,K);solve(m[i+1],k,b,K,B);
-  foot.subVectors(B,b);
-  hinge(m[i+2],b,pose+air*.39,0,0,null,foot.x,foot.y,foot.z);
-}
-function poseFoundry(m,rig,u,t,motion){
-  const joints=foundry,body=rig.body?.rotation;
-  const speed=Math.hypot(u.vx??0,u.vz??0),motor=rig.motor;
-  const airborne=rig.airborne??(!u.grounded&&u.y>.2);
-  const fly=motor?.flying??Number(airborne);
-  const phase=rig.motor?.phase??t*5;
-  const dash=u.flight?.dash>0||u.qb>0;
-  const pace=airborne||dash||motor?.skimming?0:Math.min(1,speed/8)*(motor?.pace??1)*(1-fly);
-  const thrust=fly*Math.min(1,speed/9);
-  const speedInv=1/Math.max(.1,speed);
-  const sy=Math.sin(u.yaw||0),cy=Math.cos(u.yaw||0);
-  const forward=((u.vx??0)*sy-(u.vz??0)*cy)*speedInv;
-  const right=(-(u.vx??0)*cy-(u.vz??0)*sy)*speedInv;
-  const compression=(motor?.landing??0)*.071+(u.stagger>0?.102:dash?.068:0)+pace*(.017+.014*Math.cos(phase*2));
-  const rise=.0021*Math.sin(t*2.3+u.seed*.031||0);
-  hinge(m[1],joints[1],0,Math.sin(phase)*pace*.051,0,null,.019*Math.cos(phase)*pace,-compression+rise,0);
-  hinge(m[0],joints[0],clamp(-(body?.x??0)*.64+Number(dash)*.19+thrust*.23*forward,-.44,.63),
-    clamp(body?.y??0,-.68,.68),clamp(-(body?.z??0)*.68+thrust*.16*right,-.37,.37),m[1]);
-  for(let h=0;h<2;h++){
-    const f=phase+h*Math.PI,wave=Math.cos(f)*pace;
-    const lift=Math.max(0,Math.sin(f))*pace;
-    // Fixed lead knee under thrust. Drift trails the local velocity.
-    const trail=(h?.108:.032)*thrust;
-    planted(m,h?5:2,wave*.112-trail,lift*.072+(h?.006:.067)*fly,
-      right,forward,-lift*Math.cos(f)*.284+thrust*.16,fly);
-    const j=h?10:8,kick=rig.patrolKick??0;
-    const aimed=motion||u.pattern||u.aim?.left>0;
-    const lateral=h?-.105:.105;
-    const yaw=h?(aimed?-.34:-.069):.057;
-    const pitch=clamp(rig.carrier?.rotation.x??0,-.43,.43);
-    hinge(m[j],joints[j],-.076+.084*wave-(aimed?.245:0),yaw,lateral,m[0]);
-    hinge(m[j+1],joints[j+1],aimed?-.263+pitch*.7:-.119+.132*wave,
-      h?-.128:.074,lateral*.41,m[j],0,.015*kick,-.068*kick);
+const family=type=>type==='drone'||type==='tern'?'tern':type==='bulwark'||type==='spam'?'foundry':null;
+// [job, joint, x, y, z, throat, direction]. Positions sit on the modelled bells.
+function outlets(model,role){
+  const list=[],both=(job,joint,x,y,z,r,dx,dy,dz)=>{
+    for(const s of [-1,1])list.push([job,Array.isArray(joint)?joint[s<0?0:1]:joint,s*x,y,z,r,s*dx,dy,dz]);
+  };
+  if(model==='tern'){
+    both('main',0,.034,.002,-.276,.021,0,0,-1);
+    if(role===wingRole.cutter)both('main',9,.052,.004,-.318,.027,0,0,-1);
+    both('lift',[2,4],.214,-.030,.020,.024,0,-1,-.05);
+    both('side',[2,4],.322,.026,.020,.012,1,0,0);
+    both('brake',0,.058,.004,.120,.012,.1,-.05,1);
+  }else if(role!==walkerRole.fixture){
+    const big=heavyRole(role),j=big?crawler:walker,m=j[17],k=j[6],a=j[7],t=big?.52:.40;
+    const cx=k.x+(a.x-k.x)*t,cy=k.y+(a.y-k.y)*t,cz=k.z+(a.z-k.z)*t;
+    both('main',[16,17],m.x,m.y-(big?.010:.008),m.z-(big?.156:.126),big?.042:.031,0,-.05,-1);
+    both('lift',[3,6],cx+(big?0:.004),cy-(big?.092:.069),cz-(big?.099:.069),big?.029:.0205,0,-1,big?-.28:-.36);
+    both('side',0,big?.186:.122,.214,-.034,big?.022:.016,1,-.05,0);
+    both('brake',0,big?.118:.064,big?.150:.158,big?.172:.154,big?.018:.013,.12,-.08,1);
   }
+  return list.map(([job,joint,x,y,z,r,dx,dy,dz])=>({matrixWorld:matrix(),joint,r,userData:{role:job},
+    basis:matrix().compose(vector().set(x,y,z),new T.Quaternion().setFromUnitVectors(facing,vector().set(dx,dy,dz).normalize()),one)}));
 }
-function poseTern(m,rig,u,t){
-  const r=rig.body?.rotation;
-  hinge(m[0],tern[0],-(r?.x??0)*.64,r?.y??0,-(r?.z??0)*.69);
-  hinge(m[1],tern[1],-(rig.head?.rotation.x??0)*.49,rig.head?.rotation.y??0,0,m[0]);
-  for(let j=2;j<=4;j+=2){
-    const i=j===2?1:0;
-    const a=rig.nacelles?.[i]?.rotation;
-    hinge(m[j],tern[j],clamp((a?.x??0)*.48,-.23,.25),0,-(a?.z??0)*.47,m[0]);
-    const spin=rig.rotors?.[i]?.rotation.y??t*(i?34:-34);
-    hinge(m[j+1],tern[j+1],0,0,spin,m[j]);
-  }
+const walkerScale=[5.05,5.36,7.15,7.62,7.90,8.02,7.86,8.69,8.2];
+function shell(type,rig,u){
+  const model=family(type);
+  let c=rig.watched;
+  if(c)return c;
+  const role=hullRole(u,model,type),big=model==='foundry'&&heavyRole(role),fixture=model==='foundry'&&role===walkerRole.fixture;
+  const id=String(u.id??'');let tail=0;for(const ch of id)tail=(tail*31+ch.charCodeAt(0))>>>0;
+  c=rig.watched={model,role,heavy:big||fixture,fixture,plumes:outlets(model,role),pads:fixture?[]:[vector(),vector()],eye:vector(),
+    pose:Array.from({length:familyJoints[model]},matrix),level:-1,joints:model==='tern'?wing:big?crawler:walker,
+    motion:makeMotion(u),tail:tail%9,center:model==='tern'?1.39:0,struck:0,hurt:0,intensity:0,throttle:0,courier:0,foe:0};
+  c.scale=model==='tern'?(role===wingRole.courier?5.35:role===wingRole.cutter?5.45:4.98):walkerScale[role];
+  if(u.type==='breakwater')c.scale=11.2;
+  // A plinth is as tall as the volume that stops the player's rounds.
+  if(fixture)c.scale=clamp(2*(u.center??4.1),5.5,11);
+  return c;
 }
-
-
-const family=type=>type==='drone'?'tern':type==='bulwark'||type==='spam'?'foundry':null;
-const rootPose=matrix(),output=matrix(),debris=matrix(),facing=new T.Vector3(0,0,1);
-function outlets(isDrone){
-  const valves=isDrone?[
-    ['main',.346,.02,.05,.029,0,0,-1],
-    ['lift',.346,-.111,.15,.022,0,-1,-.11],
-    ['side',.472,.019,.14,.016,1,.01,0],
-    ['brake',.22,.005,.218,.014,0,.03,1],
-    ['dorsal',.346,.147,.15,.013,0,1,0]
-  ]:[
-    ['main',.136,.279,-.341,.049,.024,-.01,-1],
-    ['lift',.146,.166,-.143,.034,.11,-1,-.08],
-    ['dorsal',.119,.438,-.128,.021,.14,1,0],
-    ['brake',.159,.242,.179,.023,.067,-.12,1],
-    ['side',.214,.257,-.121,.023,1,.074,-.12]
-  ];
-  const result=[];
-  for(const s of [-1,1])for(const [role,x,y,z,r,dx,dy,dz] of valves){
-    const fan=isDrone?Number(s>0)*2+2:0;
-    const basis=matrix().compose(vector().set(s*x+(isDrone?.006:0),y,z),
-      new T.Quaternion().setFromUnitVectors(facing,vector().set(dx*s,dy,dz).normalize()),one);
-    result.push({matrixWorld:matrix(),basis,fan,r,userData:{role}});
-  }
-  return result;
+// Severed groups follow their own arc after the reactor fails. Everything a joint carries leaves with it.
+const pieces={
+  foundry:[[8,[8,9,15],-1,.22,1.0],[10,[10,11],1,.10,1.12],[12,[12],.3,.05,1.5],[13,[13],-.6,.15,1.25],[14,[14],.7,.31,1.2]],
+  tern:[[2,[2,3,7],-1,.16,1.0],[4,[4,5,8],1,.08,1.1],[9,[9],.2,.24,.7],[1,[1],-.2,.36,.6]]
+};
+const severed={};
+for(const [model,groups] of Object.entries(pieces)){
+  severed[model]=[];
+  for(const [pivot,joints,side,delay,force] of groups)for(const j of joints)severed[model][j]={pivot,side,delay,force};
 }
-function attach(c,index,matrix,scale){
-  // Rear outlets tilt with each duct, not with its spinning fan blades.
-  for(const socket of c.plumes)if(socket.fan===index){
-    const world=socket.matrixWorld.multiplyMatrices(matrix,socket.basis);
-    world.scale(size.setScalar(1/scale));
-    socket.userData.throatRadius=socket.r*scale;
-  }
-  if(c.model==='tern'&&index===1)c.eye.set(.007,-.108,.487).applyMatrix4(matrix);
-  if(c.model==='foundry'&&(index===4||index===7)){
-    c.pads[Number(index===7)].set(index===4?-.273:.253,-.5,.132).applyMatrix4(matrix);
-  }
-}
-function shell(type,rig){
-  const model=family(type),heavy=type==='bulwark';
-  return rig.watched??={model,heavy,plumes:outlets(model==='tern'),pads:[vector(),vector()],eye:vector(),pose:Array.from({length:model==='tern'?6:12},matrix),level:-1,
-    scale:heavy?7.56:model==='tern'?4.84:4.67,center:model==='tern'?1.39:0,mark:heavy?1:0};
-}
-function exploded(p,idx,model,age){
-  if(age<.086)return p;
-  const drone=model==='tern';
-  if((drone&&idx<2)||(!drone&&idx<8))return p;
-  const joint=drone?idx-(idx&1):idx<10?8:10;
-  const side=drone?joint===2?-1:1:joint===8?-1:1;
-  const t=Math.min(1.25,Math.max(0,age-(side>0?.106:.22)));
-  hinge(debris,(drone?tern:foundry)[joint],-1.83*t,side*t,side*t*2.4,null,
-    side*.44*t,.33*t-t*t*.92,-.25*t);
+function exploded(p,idx,c,age){
+  const cut=c.fixture?null:severed[c.model][idx];
+  if(!cut||age<cut.delay)return p;
+  const t=Math.min(1.7,age-cut.delay),o=c.joints[cut.pivot],s=cut.side,f=cut.force;
+  orient.setFromEuler(turn.set(-2.3*t*f,s*1.5*t,-s*3.1*t*f,'YXZ'));
+  move.set(o.x-s*.0+s*.42*t*f,o.y+.46*t*f-.98*t*t,o.z-.24*t*f);
+  debris.compose(move,orient,one).multiply(shift.makeTranslation(-o.x,-o.y,-o.z));
   return debris.multiply(p);
 }
+
 export class WatchFleet{
-  constructor(hi,groups){this.hi=hi;this.groups=groups;this.warm=groups.flat().map(b=>b.mesh);this.mediumCap=17200;this.claimCap=23500;this.begin();}
+  constructor(hi,groups,sheet){
+    this.hi=hi;this.groups=groups;this.sheet=sheet;this.warm=groups.flatMap(g=>g.levels.map(b=>b.mesh));
+    this.mediumCap=17200;this.claimCap=23500;this.begin();
+  }
+  // `types` holds model names, or {type,spec} entries that also decide the role.
   static async prepare(parent,types,hi,field){
-    const groups=[];
+    const wanted=new Map();
+    for(const entry of types){
+      const spec=entry?.spec??{model:entry},model=family(spec.model);
+      if(!model)continue;
+      const role=hullRole({type:entry?.type??spec.model,spec},model,spec.model);
+      wanted.set(model+role,{model,role});
+    }
+    const groups=[],tiers=hi?[0,1,2]:[1,2];let sheet=null;
     try{
-      for(const model of new Set(types.map(family).filter(Boolean))){
-        const batches=[];groups.push(batches);
-        const tiers=hi?[0,1,2]:[1,2];
-        for(const lod of tiers){
-          const b=await batch(parent,model,lod,hi,field);
-          b.model=model;
-          batches.push(b);
-          await pace();
-        }
+      if(!wanted.size)return new WatchFleet(hi,groups,sheet);
+      const models=[...new Set([...wanted.values()].map(w=>w.model))],source=new Map();
+      const pending=new T.TextureLoader().loadAsync(new URL('trim.webp',folder).href);
+      for(const model of models)for(const lod of tiers)source.set(model+lod,level(model,lod));
+      const loaded=new Map();
+      for(const [key,value] of source)loaded.set(key,await value);
+      sheet=await pending;
+      sheet.flipY=false;sheet.colorSpace=T.NoColorSpace;sheet.anisotropy=hi?8:2;
+      sheet.minFilter=T.LinearMipmapLinearFilter;sheet.needsUpdate=true;
+      for(const {model,role} of wanted.values()){
+        const group={model,role,levels:[]};groups.push(group);
+        for(const lod of tiers){group.levels.push(batch(parent,loaded.get(model+lod),{model,role,lod},hi,field,sheet));await pace();}
       }
-      return new WatchFleet(hi,groups);
+      return new WatchFleet(hi,groups,sheet);
     }catch(error){
-      for(const b of groups.flat())dispose(b);
+      for(const g of groups)for(const b of g.levels)dispose(b);
+      sheet?.dispose();
       throw error;
     }
   }
   supports(type){
     const model=family(type);
-    return !!model&&this.groups.some(g=>g[0].model===model);
+    return !!model&&this.groups.some(g=>g.model===model);
   }
   begin(){
     this.medium=0;this.visible=0;this.drawn=0;
-    for(const list of this.groups)for(const b of list)b.mesh.count=0;
+    for(const g of this.groups)for(const b of g.levels)b.mesh.count=0;
   }
   show(type,rig,u,distSq,time,frusta,eyes,compact,claim=false){
     if(!this.supports(type))return false;
-    const c=shell(type,rig);
+    const c=shell(type,rig,u);
     const alert=u.attackWarningUntil>time||u.aim?.left>0||u.pattern?.phase==='windup'||rig.aimPulse>0;
-    if(c.model==='tern'){
-      c.mark=0;c.courier=u.type==='courier'?1:0;
-      c.scale=c.courier?5.21:4.84;
-      poseTern(c.pose,rig,u,time);
-    }else{
-      if(c.heavy){
-        c.scale=u.type==='breakwater'?11.2:u.type==='amenWarden'?8.69:7.82;
-        c.mark=u.type==='amenWarden'||u.spec?.elite?2:1;
-      }
-      poseFoundry(c.pose,rig,u,time,alert);
-    }
-    c.intensity=alert?.61:0;
-    c.motion=Math.min(1,Math.hypot(u.vx||0,u.vy||0,u.vz||0)*.076);
+    readMotion(c,rig,u,time,alert);
+    if(c.model==='tern')poseWing(c.pose,c,rig,u,time);
+    else if(c.fixture)for(let j=0;j<c.pose.length;j++){
+      if(j!==12){c.pose[j].identity();continue;}
+      c.pose[j].makeRotationY(time*.62+c.tail);
+    }else poseWalker(c.pose,c,rig,u,time);
+    c.courier=c.model==='tern'&&c.role===wingRole.courier?1:0;
+    c.foe=u.faction==='ally'||u.faction==='neutral'?0:c.fixture?1:0;
+    c.intensity+=((alert?.61:0)-c.intensity)*.34;
+    c.throttle=c.motion.thrust;
+    const full=u.maxHp??u.spec?.hp;
+    c.hurt=full>0?clamp(1-u.hp/full,0,.96):0;
+    c.struck=c.motion.flash;
     return this.submit(c,rig.root,distSq,time,frusta,eyes,compact,claim);
   }
   wreck(h,time,frusta,eyes,compact){
     const c=h.rig.watched;
     if(!c)return false;
-    c.intensity=0;c.motion=0;
+    c.intensity=0;c.throttle=0;c.hurt=.96;c.struck=Math.max(0,1-h.age*4.4);
     return this.submit(c,h.rig.root,c.distance??0,time,frusta,eyes,compact,false,h.age);
   }
   submit(c,root,distSq,time,frusta,eyes,compact,claim,age=-1){
-    const list=this.groups.find(g=>g[0].model===c.model);
-    if(!list)return false;
-    const isDrone=c.model==='tern';
+    const group=this.groups.find(g=>g.model===c.model&&g.role===c.role)??this.groups.find(g=>g.model===c.model);
+    if(!group)return false;
+    const list=group.levels,isDrone=c.model==='tern';
     const scale=c.scale,y=isDrone?c.center:scale*.50;
     span.center.copy(root.position);span.center.y+=y;
     span.radius=scale*(age>=0?1.54:.87);
@@ -445,22 +346,27 @@ export class WatchFleet{
     if(small&&b.level===1)this.medium+=b.faces;
     const row=b.mesh.count++;
     this.visible++;this.drawn+=b.faces;
-    // Keep the courier lamp flag in bit 0. Bit 1 marks the selected
-    // contact without allocating another per-instance attribute.
-    b.states.setXYZW(row,c.mark,c.intensity,c.motion,(c.courier??0)+(claim?2:0));
+    // x: airframe number + damage, y: warning, z: throttle, w: flag bits and the hit flash above them.
+    b.states.setXYZW(row,c.tail+Math.min(.98,c.hurt),c.intensity,c.throttle,c.courier+(claim?2:0)+(c.foe?4:0)+8*Math.round(63*clamp(c.struck,0,1)));
     frame.compose(move.set(0,y,0),orient.setFromAxisAngle(up,Math.PI),size.setScalar(scale));
     rootPose.compose(root.position,root.quaternion,one).multiply(frame);
     const data=b.skeleton.image.data;
     for(let j=0;j<b.bones;j++){
-      const transform=age>0?exploded(c.pose[j],j,c.model,age):c.pose[j];
+      const transform=age>0?exploded(c.pose[j],j,c,age):c.pose[j];
       output.multiplyMatrices(rootPose,transform).toArray(data,(row*b.bones+j)*16);
-      if(age<0&&(j===0||j===1||j===2||j===4||j===7))attach(c,j,output,scale);
+      if(age>=0)continue;
+      for(const socket of c.plumes)if(socket.joint===j){
+        socket.matrixWorld.multiplyMatrices(output,socket.basis).scale(size.setScalar(1/scale));
+        socket.userData.throatRadius=socket.r*scale;
+      }
+      if(isDrone){if(j===1)c.eye.set(0,-.012,.352).applyMatrix4(output);}
+      else if((j===4||j===7)&&c.pads.length)c.pads[Number(j===7)].set(c.joints[j].x,-.5,.040).applyMatrix4(output);
     }
     b.mesh.material.uniforms.clock.value=time;
     return true;
   }
   end(){
-    for(const list of this.groups)for(const {mesh,skeleton,states,bones} of list){
+    for(const g of this.groups)for(const {mesh,skeleton,states,bones} of g.levels){
       mesh.visible=mesh.count>0;
       if(!mesh.visible)continue;
       states.clearUpdateRanges();states.addUpdateRange(0,mesh.count*4);states.needsUpdate=true;
@@ -469,5 +375,8 @@ export class WatchFleet{
       skeleton.needsUpdate=true;
     }
   }
-  dispose(){for(const b of this.groups.flat())dispose(b);this.groups=[];this.warm=[];}
+  dispose(){
+    for(const g of this.groups)for(const b of g.levels)dispose(b);
+    this.sheet?.dispose();this.groups=[];this.warm=[];
+  }
 }

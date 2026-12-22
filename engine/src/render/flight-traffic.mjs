@@ -130,8 +130,9 @@ export class FlightTraffic {
     if(!stage.ravenLook)return;
     if(stage.sounding||stage.trainingId){
       const current=this.flightPilots;
-      const types=Object.values(stage.enemies??{}).map(o=>o.model);
-      const key=hi+'|'+[...new Set(types)].sort().join(',');
+      // Roles decide which hulls exist. Giant parts carry their own field models and need none.
+      const types=Object.entries(stage.enemies??{}).filter(([,spec])=>['spam','drone','bulwark'].includes(spec.model)&&!spec.fieldModel).map(([type,spec])=>({type,spec}));
+      const key=hi+'|'+types.map(o=>o.type+':'+o.spec.name).sort().join(',');
       if(!this.watch||this.watchKey!==key){
         try{
           const fleet=await WatchFleet.prepare(this.scene,types,hi,field);

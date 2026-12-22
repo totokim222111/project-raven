@@ -50,23 +50,25 @@ void main(){
   }else if(t<0.){
     // A local pressure front. Its open centre leaves the hull and the next target visible.
     float age=-t,angle=atan(surface.y,surface.x),radius=length(surface);
-    float rim=.81+.017*sin(7.*angle+seed*9.)+.013*sin(13.*angle-age*3.);
-    float shell=exp(-abs(radius-rim)*63.),skirt=exp(-abs(radius-rim+.063)*23.);
-    float arc=.39+.61*pow(.5+.5*cos(angle*2.-seed*6.),2.);
-    float alpha=(shell*.85+skirt*.24)*arc*pow(1.-age,1.35)*clearance;
+    // Compressed air is thin and round. It thins further as it spreads and breaks into arcs.
+    float rim=.88+.004*sin(5.*angle+seed*9.);
+    float shell=exp(-abs(radius-rim)*mix(70.,150.,age)),skirt=smoothstep(.45,rim,radius)*step(radius,rim)*(1.-age);
+    float arc=.22+.78*pow(.5+.5*cos(angle*2.-seed*6.),2.)*(.72+.28*cos(angle*5.+seed*3.));
+    float alpha=(shell*.46*arc+skirt*skirt*skirt*.085)*pow(1.-age,2.1)*clearance;
     if(alpha<.013)discard;
     source=alpha*comfort;
-    gl_FragColor=vec4(mix(reactor*1.34,vec3(.92,1.26,1.38),shell),source*.54);
+    gl_FragColor=vec4(mix(reactor*1.10,vec3(1.08,1.02,.94),shell),source*.54);
   }else{
   vec2 p=mat2(shape.z,-shape.w,shape.w,shape.z)*surface;
   float radius=length(p);
   if(radius>1.04||clearance<.01)discard;
   vec2 q=p*2.65+vec2(seed*23.7,seed*8.4-t*.85);
   float n=noiseField(q),fine=noiseField(q*2.16+vec2(n-t*.74,n+t*.55));
-  float edge=radius+(n-.5)*.40+(fine-.5)*.155;
+  float grit=noiseField(q*5.3+vec2(fine*1.7-t*1.1,n*1.3+t*.8));
+  float edge=radius+(n-.5)*.40+(fine-.5)*.175+(grit-.5)*.075;
   float cover=1.-smoothstep(.74,.96,edge);
   if(cover<.015)discard;
-  float fold=clamp((n-.40)*1.65+fine*.45,0.,1.);
+  float fold=clamp((n-.40)*1.55+fine*.38+(grit-.5)*.34+.02,0.,1.);
   float sphere=sqrt(max(0.,1.-radius*radius));
   float light=clamp(.22+sphere*.4-surface.x*.22+surface.y*.26+fold*.29,0.,1.);
   vec3 smoke=mix(vec3(.032,.028,.026),vec3(.39,.38,.335),light*light);
@@ -75,8 +77,9 @@ void main(){
   col=mix(col,vec3(1.22,.32,.044),smoothstep(.48,.72,heat));
   col=mix(col,reactor*1.50+vec3(.13,.08,.04),smoothstep(.68,.92,heat));
   col=mix(col,vec3(1.55,1.35,.86),smoothstep(.89,1.,heat));
-  float fracture=1.-smoothstep(.013,.075,abs(fine-.42-n*.18));
-  float rimFire=fracture*smoothstep(.20,.43,t)*(1.-smoothstep(.47,.76,t))*(1.-smoothstep(.49,.87,edge));
+  // Embers live deep in the folds and go out one pocket at a time.
+  float pocket=smoothstep(.50+.38*t,.78+.30*t,fine*.62+grit*.38+(n-.5)*.35);
+  float rimFire=pocket*smoothstep(.18,.38,t)*(1.-smoothstep(.46,.82,t))*(1.-smoothstep(.40,.84,edge));
   col+=reactor*1.26*rimFire;
   float depth=cover*smoothstep(0.,.06,t+.018)*(1.-smoothstep(.60,1.,t))*clearance;
   // Only the cooler, sooty folds absorb much of the yard behind them.

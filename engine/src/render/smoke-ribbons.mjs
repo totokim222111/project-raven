@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fieldLight} from './environment-light.mjs';
 
 // TURRET-VISUAL: a soft smoke ribbon for missile and heavy-round trails. One shared vertex buffer and one draw
 // for every smoke trail in view. The cross-section is a smooth bell with a slow low-frequency billow; there is
@@ -23,7 +24,7 @@ export class SmokeRibbons{
     }
     geometry.setIndex(new T.BufferAttribute(indices,1));geometry.setDrawRange(0,0);
     const material=new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
-      uniforms:{flow:{value:0}},
+      uniforms:{flow:{value:0},fieldKey:fieldLight.fieldKey,fieldShade:fieldLight.fieldShade},
       vertexShader:`
         attribute vec4 rgba;
         varying vec4 ink;varying vec2 coords;varying float eyeDepth;
@@ -32,23 +33,24 @@ export class SmokeRibbons{
           ink=rgba;coords=uv;eyeDepth=-eye.z;gl_Position=projectionMatrix*eye;
         }`,
       fragmentShader:`
-        uniform float flow;
+        uniform float flow;uniform vec3 fieldKey,fieldShade;
         varying vec4 ink;varying vec2 coords;varying float eyeDepth;
+        float hash(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+        float cloud(vec2 p){
+          vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+        }
         void main(){
-          // The trail coordinate measures distance along the path. Small
-          // vortices roll in place while older sections swell and rise.
-          float x=coords.x,y=coords.y*2.-1.;
-          float eddy=sin(x*3.71-y*2.+flow*.93);
-          float cloud=.54*eddy+.32*sin(x*8.4+y*3.9+eddy*1.37-flow*.85)
-                            +.14*sin(x*16.5-y*6.2+flow*1.4);
-          float across=1.-abs(y+cloud*.20);
-          float shear=sin(19.8*x+3.1*eddy-flow*.65+9.*y);
-          float curl=sin(33.1*x+8.*cloud+shear+6.7*y);
-          float body=smoothstep(.04,.85,across+cloud*.23+.074*curl)*smoothstep(.0,.29,1.-abs(y));
-          float billow=.74+.21*cloud+.087*shear+.075*curl;
-          float alpha=ink.a*body*billow*smoothstep(1.35,3.8,eyeDepth);
+          // Metres along the path. Puffs about a metre long, broken by a finer curl.
+          float x=coords.x*7.7,y=coords.y*2.-1.;
+          float big=cloud(vec2(x*.62-flow*.22,y*1.25+x*.11+40.)),fine=cloud(vec2(x*1.9+flow*.16,y*3.1-flow*.31+80.));
+          float puff=big*.62+fine*.38,edge=1.-y*y;
+          float body=smoothstep(.16,.74,edge*(.40+.95*puff));
+          float alpha=ink.a*body*(.46+.62*puff)*smoothstep(1.35,3.8,eyeDepth);
           if(alpha<.004)discard;
-          gl_FragColor=vec4(ink.rgb*(.68+.28*across-.21*y+.21*cloud+.09*curl),alpha);
+          // Vapour has no light of its own. It takes the colour and the darkness of the harbour around it.
+          vec3 air=min(vec3(1.),fieldKey*.46+fieldShade*.72);
+          gl_FragColor=vec4(ink.rgb*air*(.50+.56*puff+.10*edge),alpha);
           #include <colorspace_fragment>
         }`});
     material.forceSinglePass=true;
@@ -74,6 +76,6 @@ export class SmokeRibbons{
   }
 }
 // Width (m) of a smoke ribbon at trail fraction t (0 = the round, 1 = the oldest sample): it spreads with age.
-export const smokeWidth=(t,body=1)=>body*(.62+2.3*t);
+export const smokeWidth=(t,body=1)=>body*(.27+1.30*t**.82);
 // Opacity at trail fraction t: thickest just behind the motor, fading to nothing at the tail.
-export const smokeAlpha=(t,alpha=1)=>alpha*.7*Math.min(1,t*6+.25)*(1-t)**1.2;
+export const smokeAlpha=(t,alpha=1)=>alpha*.52*Math.min(1,t*7+.22)*(1-t)**1.75;

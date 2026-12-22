@@ -6,6 +6,29 @@ import {GLTFLoader} from '../vendor/three-addons/loaders/GLTFLoader.js';
 import {borderHeight,ground,incineratorMotion,ridgeHeight,runwayStart,station} from './border-layout.mjs';
 import {combatFinishEnabled,loadFinishAtlas,finishSkinnedMaterial,prepareFinishGeometry} from '../render/semireal-finish.mjs';
 const {scale,stride,stance,lift,rotations}=incineratorMotion;
+// A hull this size is built from hundreds of plates. Seams, bolt rows, uneven repainting and rain streaks give
+// the eye a scale to measure it by. Everything fades out before it can shimmer at a distance.
+const plating=/* glsl */`
+float plateHash(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float plateNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(plateHash(i),plateHash(i+vec2(1.,0.)),f.x),mix(plateHash(i+vec2(0.,1.)),plateHash(i+1.),f.x),f.y);}
+vec4 plateField(vec3 p){
+  vec3 face=abs(normalize(cross(dFdx(p),dFdy(p))));
+  vec2 q=face.x>max(face.y,face.z)?p.zy:face.y>face.z?p.xz:p.xy;
+  float row=floor(q.y/1.72),pitch=2.1+1.9*plateHash(vec2(row,7.)),shift=q.x+pitch*plateHash(vec2(row,19.));
+  float column=floor(shift/pitch);
+  vec2 cell=vec2(fract(shift/pitch)*pitch,fract(q.y/1.72)*1.72);
+  vec2 gap=min(cell,vec2(pitch,1.72)-cell);
+  float grain=max(length(fwidth(q)),.0005),edge=min(gap.x,gap.y);
+  float seam=(1.-smoothstep(.018,.045+grain,edge))*(1.-smoothstep(.09,.34,grain));
+  float lip=(1.-smoothstep(.05,.10+grain,edge))*(1.-smoothstep(.05,.16,grain))*(1.-seam);
+  float along=gap.x<gap.y?cell.y:cell.x;
+  vec2 stud=vec2(edge-.17,fract(along/.43)*.43-.215);
+  float bolt=(1.-smoothstep(.032,.055+grain,length(stud)))*(1.-smoothstep(.03,.09,grain));
+  return vec4(seam,lip,bolt,plateHash(vec2(column,row)+3.));
+}
+float plateStreak(vec3 p){return plateNoise(vec2((p.x+p.z)*2.3,p.y*.17))*.62+plateNoise(vec2((p.x-p.z)*6.7,p.y*.31))*.38;}
+`;
 const asset=name=>new URL('../../assets/bosses/'+name,import.meta.url).href;
 const loader=new GLTFLoader();
 const ax={X:new T.Vector3(1,0,0),Y:new T.Vector3(0,1,0)};
@@ -69,26 +92,38 @@ export async function loadIncinerator(options={}){
           const m=src.clone();
           // Tin, glass and iron stay dark. Furnace grilles and lens glass supply the warm edges.
           if(m.emissiveMap||m.emissive.getHex())m.emissiveIntensity*=1.8;
+          const plated=!m.emissiveMap&&!m.emissive.getHex()&&!m.transparent;
           const heated=key==='c01-structural-steel'||key==='c01-joint-heat-emissive';
           m.onBeforeCompile=shader=>{
             shader.uniforms.c01Descent=descent;
             shader.uniforms.c01Charge=ignition;
             shader.vertexShader='varying vec3 steelRest;\n'+shader.vertexShader.replace('#include <begin_vertex>',
               '#include <begin_vertex>\nsteelRest=position;');
-            shader.fragmentShader='varying vec3 steelRest;uniform float c01Descent,c01Charge;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+            if(plated)shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+              vec4 plate=plateField(steelRest);
+              float streak=smoothstep(.42,.86,plateStreak(steelRest));
+              diffuseColor.rgb*=(.80+.30*plate.w)*(1.-.70*plate.x)*(1.-.30*streak)*(1.+.24*plate.y+.30*plate.z);
+              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11)))*vec3(.92,.86,.80),.20*streak+.35*plate.y);`)
+              .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+              roughnessFactor=clamp(roughnessFactor+.20*streak+.24*plate.x-.14*plate.y-.10*(plate.w-.5),.12,1.);`);
+            shader.fragmentShader='varying vec3 steelRest;uniform float c01Descent,c01Charge;\n'+(plated?plating:'')+shader.fragmentShader.replace('#include <opaque_fragment>',
               `float c01Edge=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
               vec3 c01Ray=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
               float sunset=max(0.,dot(c01Ray,normalize(vec3(-.52,.32,-.79))));
               float nearLens=length((steelRest-vec3(0.,22.5,21.))*vec3(.53,.96,1.));
               float furnace=length((steelRest-vec3(0.,17.,-.8))*vec3(.6,1.,.56));
               vec3 energy=vec3(1.,.146,.029)*(.74+c01Descent*1.6+c01Charge*2.6);
+              ${plated?`// Furnace light rakes across the plates instead of flooding them: seams stay dark, lips catch it.
+              vec3 plateNormal=normalize(cross(dFdx(steelRest),dFdy(steelRest)));
+              energy*=(.16+.84*max(0.,dot(plateNormal,normalize(vec3(0.,20.,14.)-steelRest))))*
+                (.62+.52*plate.w)*(1.-.82*plate.x)*(1.-.45*streak)+.42*plate.y;`:''}
               outgoingLight+=energy*(.48*exp(-nearLens*.47)+.53*exp(-furnace*.19));
               outgoingLight+=vec3(.53,.19,.08)*pow(c01Edge,3.7)*.47;
               outgoingLight+=vec3(1.,.53,.24)*(.23*pow(sunset,13.)+.76*pow(sunset,72.));
               ${heated?'outgoingLight+=vec3(.87,.26,.041)*c01Descent*pow(c01Edge,1.6);':''}
               #include <opaque_fragment>`);
           };
-          m.customProgramCacheKey=()=>heated?'c01-furnace-heat-rim':'c01-heat-rim';
+          m.customProgramCacheKey=()=>(heated?'c01-furnace-heat-rim':'c01-heat-rim')+(plated?'-plated':'');
           if(finish&&!m.emissiveMap&&!m.emissive.getHex())finishSkinnedMaterial(m,finish,'incinerator');
           if(options.widow&&!m.emissiveMap&&!m.emissive.getHex())patina(m,options.low,'quay','hull');
           for(const value of Object.values(m))if(value?.isTexture)textures.add(value);

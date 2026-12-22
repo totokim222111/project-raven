@@ -903,7 +903,7 @@ export class BattleView{
       const end=cutoff<1?at(origin,limit,cutoff):limit;
       this.streaks.line(origin,end,(m.volley.ray?.18:.095)+.12*t,col,'warning',.81+.27*t);
       if(m.volley.ray){const r=.45+.50*t;rings.add(end.x,end.y,end.z,r,1,r,col);}
-      const size=(m.volley.ray?3.2:1.2)+2*t;this.flares.add(origin.x,origin.y,origin.z,size,size,1,col,this.facing);
+      const size=(m.volley.ray?1.7:.8)+1.1*t;this.flares.add(origin.x,origin.y,origin.z,size,size,1,col,this.facing);
     }
     for(const h of run.hazards)if(h.ownerId==='ice-sighting'&&h.age<0){
       const r=3.6+(1+Math.sin(h.age*7))*.65;rings.add(h.end.x,.26,h.end.z,r,1,r,0xffa670);
@@ -1344,7 +1344,7 @@ export class BattleView{
     this.melee.update(this,dt,this.quality==='low'||xr,this.lowMotion);
     for(let i=this.fx.length-1;i>=0;i--){
       const f=this.fx[i];f.life-=dt;if(f.life<=0){this.fx.splice(i,1);continue;}
-      const t=f.life/f.max,s=f.size*(f.kind==='flash'?.5+t*.7:.35+t*.65);
+      const t=f.life/f.max,s=f.size*(f.kind==='flash'?.22+t*.58:.35+t*.65);
       if(f.v){f.p.x+=f.v.x*dt;f.p.y+=f.v.y*dt;f.p.z+=f.v.z*dt;if(f.kind!=='smoke')f.v.y-=dt*13;}
       if(f.kind==='blastFront')drawBlastFront(this,f,1-t,this.lowMotion||this.quality==='low'||xr);
       else if(f.kind==='chip'){

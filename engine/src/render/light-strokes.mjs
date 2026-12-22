@@ -61,7 +61,7 @@ void main(){
   float kind=floor(profile.x+.5);
   float taper=kind==2.?mix(1.,.36,t):kind==3.?mix(.85,1.25,t):1.;
   bool ordnance=kind>=6.;
-  if(ordnance)taper=kind==7.?(.25+.75*sqrt(max(0.,1.-t))):kind==8.?mix(.81,1.64,t):mix(1.,.18,t);
+  if(ordnance)taper=kind==7.?(.25+.75*sqrt(max(0.,1.-t))):kind==8.?mix(.92,.40,t):mix(1.,.18,t);
   float r=radius*taper;
   float pixel=-emitter.z*pixelAngle;
   float filtered=sqrt(r*r+.27*pixel*pixel);

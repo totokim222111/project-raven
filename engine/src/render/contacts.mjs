@@ -2,8 +2,6 @@ import * as T from 'three';
 import {PlasmaRibbons} from './plasma-ribbons.mjs';
 
 const capacity=14;
-const atlas=new T.TextureLoader().load(new URL('../../assets/art/contact-atlas.webp',import.meta.url).href);
-atlas.colorSpace=T.SRGBColorSpace;atlas.minFilter=T.LinearMipmapLinearFilter;
 const origin=new T.Vector3(),end=new T.Vector3();
 const up=new T.Vector3(0,1,0),oriented=new T.Quaternion(),eyePosition=new T.Vector3();
 const span=new T.Vector3(),sight=new T.Vector3(),side=new T.Vector3(),bellyA=new T.Vector3(),bellyB=new T.Vector3(),tip=new T.Vector3();
@@ -18,37 +16,56 @@ export class ContactEffects{
     const quad=new T.PlaneGeometry(1,1),geo=new T.InstancedBufferGeometry();
     geo.index=quad.index;geo.setAttribute('position',quad.attributes.position);geo.setAttribute('uv',quad.attributes.uv);
     this.centers=stream(geo,'centerSize',4);this.axes=stream(geo,'axisAngle',4);this.tiles=stream(geo,'tileOpacity',2);this.team=stream(geo,'contactTone',1);
+    // A burst is drawn, not looked up: a white pressure flash, needles thrown off the
+    // struck face and a thin front. `tileOpacity.x` is 0..8 through its life, +8 when heavy.
     const material=new T.ShaderMaterial({
-      uniforms:{atlas:{value:atlas}},transparent:true,depthTest:true,depthWrite:false,toneMapped:false,
+      transparent:true,premultipliedAlpha:true,depthTest:true,depthWrite:false,toneMapped:false,
       vertexShader:`
         attribute vec4 centerSize,axisAngle;attribute vec2 tileOpacity;attribute float contactTone;
-        varying vec2 tileUV;varying float opacity,tone;
+        varying vec2 at;varying float opacity,tone,seed,facingOff;
         void main(){
           vec4 mv=viewMatrix*vec4(centerSize.xyz,1.);
           vec2 projected=(viewMatrix*vec4(axisAngle.xyz,0.)).xy;
-          float angle=axisAngle.w;
-          if(dot(projected,projected)>.045)angle=atan(projected.y,projected.x)+.18*sin(angle);
+          float angle=axisAngle.w;facingOff=smoothstep(.10,.62,length(projected));
+          if(dot(projected,projected)>.01)angle=atan(projected.y,projected.x);
           float c=cos(angle),s=sin(angle);
           float size=min(centerSize.w,max(.01,-mv.z)*.25);
           mv.xy+=mat2(c,s,-s,c)*position.xy*size;
-          float cell=tileOpacity.x;tone=contactTone;
-          tileUV=(vec2(mod(cell,4.),3.-floor(cell*.25))+mix(vec2(.003),vec2(.997),uv))*.25;
+          at=position.xy*2.;tone=contactTone+tileOpacity.x*.01;seed=fract(axisAngle.w*.1713)*97.;
           opacity=tileOpacity.y*smoothstep(.8,3.2,-mv.z);
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader:`
-        uniform sampler2D atlas;varying vec2 tileUV;varying float opacity,tone;
+        varying vec2 at;varying float opacity,tone,seed,facingOff;
+        float pick(float n){return fract(sin(n*12.9898+seed)*43758.5453);}
+        float needles(float a,float r,float count,float reach,float salt){
+          float q=a/6.28318*count,i=mod(floor(q),count),long_=pick(i+salt);
+          // Metal leaves along the outward face. Little of it goes back through the armour.
+          float lean=mix(1.,mix(.34,1.12,.5+.5*cos((i+.5)/count*6.28318-3.14159)),facingOff);
+          float L=reach*mix(.38,1.,long_*long_)*lean,off=(pick(i*1.7+salt)-.5)*.46;
+          float k=clamp(r/L,0.,1.),width=(.30+.12*long_)*(1.-k)*min(1.,.16/r);
+          return smoothstep(width,width*.25,abs(fract(q)-.5-off))*(1.-k*k)*step(r,L);
+        }
         void main(){
-          vec4 texel=texture2D(atlas,tileUV);float alpha=texel.a*opacity;
-          if(alpha<.018)discard;
-          vec3 ink=tone>2.5?vec3(1.,.53,.15):tone>1.5?vec3(1.,.36,.09):tone>.5?vec3(1.,.23,.11):vec3(.27,.84,1.);
-          float power=max(max(texel.r,texel.g),texel.b);
-          vec3 flash=mix(ink*power,vec3(power),smoothstep(.45,1.,power)*.86);
-          gl_FragColor=vec4(mix(texel.rgb,flash,.74),alpha);
+          float r=length(at);if(r>=1.)discard;
+          float team=floor(tone+.02),frame=fract(tone+.02)*100.-2.,heavy=step(7.995,frame),t=clamp((frame-8.*heavy)*.125,0.,1.);
+          float a=atan(at.y,at.x)+3.14159,open=1.-pow(1.-t,3.4),cool=pow(1.-t,2.2);
+          float flash=exp(-t*mix(13.,8.5,heavy)),core=exp(-r*r*mix(120.,62.,heavy)*(1.+t*6.))*flash*1.9;
+          float burst=needles(a,r,mix(11.,17.,heavy),.26+.72*open,1.)+.62*needles(a,r,mix(19.,29.,heavy),.16+.56*open,41.);
+          // The roots go dark first, so the needles travel outward instead of shrinking.
+          burst*=smoothstep(open*.62-.20,open*.62+.16,r+.10*(1.-t))*cool;
+          float front=exp(-pow((r-.88*open)*17.,2.))*(1.-t)*(.10+.17*heavy);
+          float glow=exp(-r*r*11.)*flash*.30;
+          vec3 ink=team>2.5?vec3(1.,.50,.13):team>1.5?vec3(.26,.74,1.):team>.5?vec3(1.,.20,.055):vec3(1.,.42,.085);
+          vec3 color=ink*(glow+front)+mix(ink,vec3(1.,.95,.84),clamp(core+cool*.55-r*.35,0.,1.))*(core+burst*1.15);
+          float alpha=clamp(core+burst*.8+glow*.35,0.,1.)*opacity;
+          color*=opacity;if(max(alpha,color.r+color.b)<.012)discard;
+          gl_FragColor=vec4(color,1.);
           #include <colorspace_fragment>
+          gl_FragColor=vec4(gl_FragColor.rgb*clamp(max(alpha,max(color.r,color.b)),0.,1.),alpha*.62);
         }`,
     });
-    this.mesh=new T.Mesh(geo,material);this.mesh.name='Blender contact flipbook';this.mesh.frustumCulled=false;
+    this.mesh=new T.Mesh(geo,material);this.mesh.name='armour contact bursts';this.mesh.frustumCulled=false;
     this.mesh.renderOrder=6;this.mesh.visible=false;scene.add(this.mesh);
     this.sparks=new PlasmaRibbons(scene,'tapered-contact-ejecta',208,false);
     this.contacts=Array.from({length:capacity},()=>({
@@ -87,7 +104,7 @@ export class ContactEffects{
       if(count>=max)continue;
       this.centers.setXYZW(count,c.position.x,c.position.y,c.position.z,c.size);
       this.axes.setXYZW(count,c.normal.x,c.normal.y,c.normal.z,c.seed);
-      this.tiles.setXY(count,(c.heavy?8:0)+Math.min(7,Math.floor(t*8)),(reduced ? .56 : .97)*Math.min(1,(1-t)*5));
+      this.tiles.setXY(count,(c.heavy?8:0)+Math.min(7.96,t*8),(reduced ? .56 : .97)*Math.min(1,(1-t)*5));
       this.team.setX(count,c.tone);
       count++;
       if(view&&c.guard&&t<.91){
@@ -119,7 +136,7 @@ export class ContactEffects{
       }
       if(t<.025||t>.90)continue;
       const guard=c.tone===2;
-      const rays=c.close?(reduced?3:low?6:12):reduced?1:c.heavy?(low?4:c.fracture?13:8):low?2:4;
+      const rays=c.close?(reduced?3:low?6:12):reduced?1:c.heavy?(low?4:c.fracture?15:10):low?2:6;
       const reach=c.close?(c.surface==='warden'&&!guard?10.4:guard?8.4:9.3):c.heavy?3.4:2.15;
       for(let i=0;i<rays;i++){
         const angle=c.seed+i*2.39996,r=reach*(.77+.23*Math.cos(i+c.seed));
@@ -128,7 +145,7 @@ export class ContactEffects{
         const dx=c.normal.x*normal+c.side.x*Math.cos(angle)*.83+c.cross.x*Math.sin(angle)*.83;
         const dy=c.normal.y*normal+c.side.y*Math.cos(angle)*.83+c.cross.y*Math.sin(angle)*.83;
         const dz=c.normal.z*normal+c.side.z*Math.cos(angle)*.83+c.cross.z*Math.sin(angle)*.83;
-        end.set(c.position.x+dx*clock*r,c.position.y+dy*clock*r-.78*t*t,c.position.z+dz*clock*r);
+        end.set(c.position.x+dx*clock*r,c.position.y+dy*clock*r-(c.close?.78:1.75)*t*t,c.position.z+dz*clock*r);
         const trail=Math.min(clock*r,(1-t)*r*(c.close?.43:c.ricochet?.34:.20));
         origin.set(end.x-dx*trail,end.y-dy*trail+.06*t,end.z-dz*trail);
         const warm=i%3===0?0xffdf92:i%3===1?0xff8a44:0xffba68;
@@ -144,7 +161,7 @@ export class ContactEffects{
           tip.lerpVectors(origin,end,.61);
           bellyA.copy(tip).addScaledVector(side,-width*.43);bellyB.copy(tip).addScaledVector(side,width*.43);
           this.sparks.quad(bellyA,bellyB,end,end,0xffefba,.61,1,.91,.42);
-        }else streaks.line(origin,end,(c.heavy?.135:c.ricochet?.075:.092)*(1-t*.7),c.ricochet?0xdcf1ff:guard?0xffcd86:c.tone===1?0xff7950:0xaeffff);
+        }else streaks.line(origin,end,(c.heavy?.135:c.ricochet?.075:.092)*(1-t*.7),c.ricochet?0xfff0d2:guard?0x9fe2ff:c.tone===1?0xff7950:warm);
         if((c.close||c.fracture)&&view&&i%3===0){
           const size=(guard?.52:.38)*(1-t*.68);
           view.chips.add(end.x,end.y,end.z,size,size*.75,size*.49,guard?0xc8a579:0x786770,oriented);
@@ -152,7 +169,7 @@ export class ContactEffects{
         }
       }
     }
-    this.mesh.geometry.instanceCount=count;this.mesh.visible=count>0&&!!atlas.image;
+    this.mesh.geometry.instanceCount=count;this.mesh.visible=count>0;
     this.sparks.finish();
     if(count){this.centers.needsUpdate=true;this.axes.needsUpdate=true;this.tiles.needsUpdate=true;this.team.needsUpdate=true;}
   }

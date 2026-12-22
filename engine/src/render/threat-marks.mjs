@@ -102,14 +102,29 @@ function cast(view,run,b,limited){
       if(!seen&&sockets<launchSockets.length)launchSockets[sockets++].copy(lane.from);
     }
     for(let j=0;j<sockets;j++){
-      const p=launchSockets[j],size=1.9+t*2.1;
+      const p=launchSockets[j],size=1.0+t*1.2;
       view.flares.add(p.x,p.y,p.z,size,size,1,coral,view.facing);
     }
   }else{
     for(const lane of lanes)strip(view,lane.from,lane.to,lane.radius??p.radius??.7,t,p.kind==='charge',limited);
   }
   const color=p.kind==='heal'?0x9affc1:coral;
-  view.flares.add(start.x,start.y,start.z,3+t*4,3+t*4,1,color,view.facing);
+  gather(view,b,start,t,5.4,color,limited);
+}
+
+// A weapon drinking power: a tight core at the front of the hull and sparks falling into it.
+// The machine behind it stays visible. The lanes on the ground still carry the warning itself.
+const sparkDirections=Array.from({length:7},(_,i)=>{const y=1-2*(i+.5)/7,r=Math.sqrt(1-y*y),a=i*2.39996;return [Math.cos(a)*r,y,Math.sin(a)*r];});
+function gather(view,b,start,t,size,ink,limited){
+  const front=Math.max(.6,b.radius*.72),x=start.x+Math.sin(b.yaw)*front,y=start.y,z=start.z-Math.cos(b.yaw)*front;
+  const core=.5+size*(.20+.24*t);
+  view.flares.add(x,y,z,core,core,1,ink,view.facing);
+  const count=limited?4:7;
+  for(let i=0;i<count;i++){
+    const phase=(t*2.8+i*.382)%1,d=(1-phase)*size*.62+.25,[dx,dy,dz]=sparkDirections[i];
+    v1.set(x+dx*d,y+dy*d,z+dz*d);v2.set(x+dx*(d+.55+size*.08),y+dy*(d+.55+size*.08),z+dz*(d+.55+size*.08));
+    view.streaks.line(v1,v2,.13,ink,'tracer',phase*(.35+.65*t));
+  }
 }
 
 function drawDuelAttack(view,run,b,limited){
@@ -130,7 +145,7 @@ function drawDuelAttack(view,run,b,limited){
       strip(view,start,to,1.65,t,false,limited);
       view.streaks.line(start,to,.22+t*.28,coral,'warning',.85);
     }
-    view.flares.add(start.x,start.y,start.z,3.6+t*4.8,3.6+t*4.8,1,coral,view.facing);
+    gather(view,b,start,t,6.4,coral,limited);
     return;
   }
   if(kind==='sweep'){
@@ -144,14 +159,14 @@ function drawDuelAttack(view,run,b,limited){
       if(offset===0)strip(view,start,to,1.55,t,true,limited);
       else view.streaks.line(start,to,.22,coral,'warning',.82);
     }
-    view.flares.add(start.x,start.y,start.z,3.8+t*4.2,3.8+t*4.2,1,coral,view.facing);
+    gather(view,b,start,t,6.2,coral,limited);
     return;
   }
   if(kind==='barrage'||kind==='missile'){
     const sx=Math.cos(b.yaw),sz=Math.sin(b.yaw),podOffset=Math.max(2.2,b.radius*.78);
     for(const side of [-1,1]){
       const px=start.x+side*sx*podOffset,py=start.y+1.6,pz=start.z+side*sz*podOffset;
-      view.flares.add(px,py,pz,2.6+t*3.2,2.6+t*3.2,1,amber,view.facing);
+      view.flares.add(px,py,pz,1.1+t*1.5,1.1+t*1.5,1,amber,view.facing);
       const rays=limited?2:4;
       for(let k=0;k<rays;k++){
         const spread=side*(.25+k*.22),yaw=b.yaw+spread,pitch=.24+(k%2)*.22;
@@ -183,7 +198,7 @@ function drawDuelAttack(view,run,b,limited){
         view.rings.add(end.x,end.y+.15,end.z,4.8,1,4.8,coral);
       }
     }
-    view.flares.add(start.x,start.y,start.z,3.0+t*3.6,3.0+t*3.6,1,amber,view.facing);
+    gather(view,b,start,t,5.0,amber,limited);
   }
 }
 

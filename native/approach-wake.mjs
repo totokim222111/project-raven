@@ -1,6 +1,7 @@
 import * as T from 'three';
 
-// Two hot exhaust cones and a pair of fine wake ribbons, batched per harbor.
+// A pair of fine condensation trails, batched per harbor. The flames themselves
+// belong to the hull's own nozzles (assault-exhaust.mjs).
 // Only incoming craft contribute. All vertices live in the same buffer in XR.
 export function approachWake(root,compact){
   const count=compact?32:80;
@@ -27,7 +28,7 @@ export function approachWake(root,compact){
         float penumbra=pow(max(0.,1.-x*x),3.);
         float light=pow(max(0.,1.-y),1.6)*mask.z*smoothstep(0.,.045,y);
         vec3 heat=vec3(1.7,.36,.058)*penumbra+vec3(2.9,2.6,1.9)*core;
-        vec3 vapor=vec3(.52,.73,.95)*(.58*penumbra+core*.86);
+        vec3 vapor=vec3(.62,.72,.82)*(.70*penumbra+core*.30);
         gl_FragColor=vec4(mix(vapor,heat,jet),light);
       }`
   });
@@ -59,13 +60,11 @@ export function approachWake(root,compact){
       const fade=Math.min(1,t*9,(1-t)*5);
       const a=p.start,d=p.d,len=Math.max(1,Math.hypot(a.x-d.x,a.y-d.y,a.z-d.z));
       const contrail=Math.min(56,rad*12+9,len*t)*(1-t*t)/len;
-      const burn=rad*(1.7+Math.sin(t*72)*.16+1.8*t),rear=burn*(1-t)*.83;
       for(const side of [-1,1]){
         const x=u.x+(c*side*.56-s*.24)*rad,z=u.z+(s*side*.56+c*.24)*rad,y=u.y+u.center*.93;
-        ribbon(x,y,z,-s*rear,-burn,c*rear,rad*.37,fade*.95,1);
         if(!compact||u.spec.boss){
           ribbon(x,y+rad*.57,z,(a.x-d.x)*contrail,(a.y-d.y)*contrail,(a.z-d.z)*contrail,
-            rad*.18,fade*.53,0);
+            rad*.09,fade*.24,0);
         }
       }
     }

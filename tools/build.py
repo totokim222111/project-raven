@@ -553,7 +553,7 @@ def build(dev=False):
             "render/world", "ui/bay-dispatch", "ui/sight-glass", "ui/boss-hud", "ui/sortie-loading", "ui/mission-report",
             "ui/visor-layout", "ui/pressure-panel", "ui/flight-instruments", "ui/helmet", "ui/cockpit-glass", "ui/target-sight", "ui/interaction-icon", "ui/control-terms", "ui/part-board", "ui/presentation", "ui/flight-tapes", "render/optical-combiner",
             "render/cockpit-radio", "render/xr-target", "render/campaign-world", "render/airlight", "render/geometry",
-            "render/field-batches", "render/field-visibility", "render/flight-traffic", "render/watch", "render/last-flight", "render/ignition", "render/timed-strikes", "render/melee-trails", "render/cockpit-strikes", "render/boss-markers", "render/threat-marks", "render/articulated-armor", "render/model-library", "render/mission-bay", "render/loading-resources",
+            "render/field-batches", "render/field-visibility", "render/flight-traffic", "render/watch", "render/watch-joints", "render/watch-motion", "render/last-flight", "render/ignition", "render/timed-strikes", "render/melee-trails", "render/cockpit-strikes", "render/boss-markers", "render/threat-marks", "render/articulated-armor", "render/model-library", "render/mission-bay", "render/loading-resources",
             "render/assault-blur", "render/reactor-burst", "render/contacts",
             "render/desktop-film","render/yard-deck", "render/harbor-works", "render/flight-deck", "render/flight-lesson", "render/deck-relief",
             "render/login-terrain", "render/service-markers", "render/xr-front",
