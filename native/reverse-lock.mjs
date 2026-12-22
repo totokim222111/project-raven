@@ -101,7 +101,7 @@ export function secondBerth(){
       spam:{...enemies.spam,name:'배수 감시기',hp:1025,stability:433},
       drone:{...enemies.drone,name:'부유체',hp:615,stability:348},
       loader:{...enemies.bulwark,hp:3205,stability:824,name:'준설 인양기'},
-      bulwark:rivalSpec('준설대장 H–86','rival-koala',11440,1480,[3,1,1.12,2,1.28],
+      bulwark:rivalSpec('준설대장 H–86','rival-dredge',11440,1480,[3,1,1.12,2,1.28],
         {speed:28,range:38,radius:3.31,center:3.22,hullScale:1.29,cooldown:[2.45,1.95]})
     },
     pilot(r,u,dt){

@@ -2,6 +2,7 @@
 // only the lower instrument band changes. No full-field fades or camera moves.
 import {clamp} from '../engine/space.mjs';
 import {sinceBeat} from './boss-hush.mjs';
+import {bossLamp,emblemCell} from '../render/rival-catalog.mjs';
 const small='Consolas,monospace',font='"Pretendard","Malgun Gothic",sans-serif';
 const ice='#93e9ec',white='#f2f8f7',gold='#ffd494';
 const serial=n=>String(n).padStart(2,'0');
@@ -15,7 +16,6 @@ function copy(r,f){
         return ['01    /    RAVEN','외항 돌파','발권  →  계량  →  외항 수문'];
       }
       return [serial(n)+'    /    '+d.origin,r.stage.title,r.stage.winLabel];
-    case 'arrival':return ['대상 식별    /    '+serial(n),f.unit.spec.name,''];
     case 'rescue':return ['F-01    /    6.2','아스트라','기동 불가　·　엄호 요청'];
     case 'evidence':return ['SSI    /    0099','전임자의 열쇠','치흔 대조 중'];
     case 'interception':return f.age<6.48?[f.age<1.85?'K-00    /    미등록 신호':'K-00    /    신호 소실','공석','']:['F-01    /    6.3','아스트라',''];
@@ -61,16 +61,80 @@ function map(c,r,x,y,width,height,time){
   c.beginPath();c.arc(X(o.x),Y(o.z),6+time%1*3,0,2*Math.PI);c.stroke();
   c.restore();
 }
+const heavy='"Raven KR","Malgun Gothic",sans-serif',figures='RavenPartNumbers,"Barlow C",Consolas,monospace';
+let stencils=null;
+// The sheet comes with the chart at the top of a chapter, well before anyone arrives.
+function emblemSheet(){
+  if(stencils||typeof Image==='undefined')return stencils;
+  stencils=new Image();stencils.src=new URL('../../assets/flight/rivals/emblems.webp',import.meta.url).href;
+  document.fonts?.load?.('900 40px "Raven KR"','가').catch(()=>{});
+  return stencils;
+}
+const tinted=new Map();
+function stencil(model,color){
+  const cell=emblemCell(model),sheet=emblemSheet(),key=model+color;
+  if(!cell||!sheet?.complete||!sheet.naturalWidth)return null;
+  if(!tinted.has(key)){
+    const s=document.createElement('canvas'),k=s.getContext('2d');s.width=s.height=128;
+    k.drawImage(sheet,cell[0]*128,cell[1]*128,128,128,0,0,128,128);
+    k.globalCompositeOperation='source-in';k.fillStyle=color;k.fillRect(0,0,128,128);tinted.set(key,s);
+  }
+  return tinted.get(key);
+}
+// Who has just landed. The mark on the hull lights first, the way its lamps do, then the name.
+function nameCard(r,f,c,box,layer,reduced){
+  const xr=box.projected,[x,y,w,h]=xr?[180,300,440,126]:[box.x,box.y,box.width,box.height];
+  const beat=sinceBeat(r)??f.age-.2,bar=xr?0:Math.round(h*.082);
+  if(xr&&beat<0)return;
+  const spec=f.unit.spec,[lead,...rest]=spec.name.split(' · '),title=rest.join(' · '),color='#'+bossLamp(spec.model).toString(16).padStart(6,'0');
+  const out=clamp((f.duration-f.age)*4,0,1),still=reduced?1:0;
+  const lit=beat<0?0:still||beat>.24||beat<.05?1:beat<.11?.2:beat<.17?.85:.45;
+  const wipe=beat<.05?0:still||clamp((beat-.05)/.17,0,1),low=beat<.05?0:still||clamp((beat-.24)/.14,0,1);
+  layer('passage-film',[x,y,w,h],[spec.name,lit,Math.round(wipe*20),Math.round(low*8),Math.round(out*10),!!stencils?.complete],()=>{
+    c.save();
+    if(xr){c.fillStyle='rgba(3,9,13,.72)';c.fillRect(x,y,w,h);}
+    else{
+      c.fillStyle='#020405';c.fillRect(x,y,w,bar);c.fillRect(x,y+h-bar,w,bar);
+      if(wipe>0){
+        // A quarter of an ellipse out of the corner: no edge of it ever shows on a bright sky.
+        c.save();c.translate(x,y+h-bar);c.scale(w*.66,h*.62);
+        const shade=c.createRadialGradient(0,0,0,0,0,1);
+        for(const [at,dark] of [[0,.84],[.35,.66],[.65,.30],[.86,.07],[1,0]])shade.addColorStop(at,'rgba(2,5,8,'+dark*wipe*out+')');
+        c.fillStyle=shade;c.fillRect(0,-1,1,1);c.restore();
+      }
+    }
+    const size=xr?44:h*.118,mark=stencil(spec.model,color),E=size*2.02,left=x+(xr?16:w*.062),base=y+h-(xr?46:bar+h*.112),tx=left+(mark?E+size*.38:0),room=x+w*(xr?.97:.62)-tx;
+    if(mark&&lit>0){
+      const top=base+size*.62-E;
+      c.globalAlpha=lit*out*.5;c.shadowColor=color;c.shadowBlur=xr?0:size*.5;c.drawImage(mark,left,top,E,E);
+      c.shadowBlur=0;c.globalAlpha=lit*out;c.drawImage(mark,left,top,E,E);
+    }
+    c.textAlign='left';c.textBaseline='alphabetic';
+    // A long name steps down in size before it runs across the machine's legs.
+    c.font='900 '+size+'px '+heavy;
+    const lettering=size*(xr?1:clamp((x+w*.47-tx)/c.measureText(lead).width,.72,1));
+    if(wipe>0){
+      c.save();c.beginPath();c.rect(tx-size*.1,y,(room+size*.2)*wipe,h);c.clip();
+      c.globalAlpha=out;c.fillStyle=white;c.font='900 '+lettering+'px '+heavy;c.fillText(lead,tx-lettering*.05,base,room);
+      c.restore();
+      c.globalAlpha=out*.86*wipe;c.fillStyle='#c9d3d6';c.font='600 '+size*.27+'px '+heavy;
+      const tag='대상 식별';c.fillText(tag,tx,base-lettering*1.06);
+      const gap=c.measureText(tag).width+size*.18;c.fillStyle=color;c.font='700 '+size*.36+'px '+figures;c.fillText(serial(r.stage.sounding.number),tx+gap,base-lettering*1.045);
+    }
+    if(title&&low>0){c.globalAlpha=out*low;c.fillStyle='#e4e9ea';c.font='700 '+size*.46+'px '+heavy;c.fillText(title,tx,base+size*.62,room);}
+    c.restore();
+  });
+}
 export function filmGlass(r,c,box,layer,reduced){
   const f=r.route?.director?.film;
   if(!f)return;
+  emblemSheet();
+  if(f.kind==='arrival')return nameCard(r,f,c,box,layer,reduced);
   const [code,name,hint]=copy(r,f),xr=box.projected;
   const [x,y,w,h]=xr?[180,314,440,112]:[box.x,box.y,box.width,box.height];
   const t=f.age,chart=f.kind==='chart',route=chart&&!xr&&w>560;
-  const beat=sinceBeat(r);
-  const edge=beat!=null?Math.min(beat*2.2,f.duration-t):f.kind==='manifest'||f.kind==='interception'||f.kind==='crossing'?t:Math.min(t,f.duration-t);
+  const edge=f.kind==='manifest'||f.kind==='interception'||f.kind==='crossing'?t:Math.min(t,f.duration-t);
   const opacity=clamp(edge*3.7,0,1);
-  if(xr&&beat<0&&beat!=null)return;
   const pulse=route&&!reduced?Math.floor(t*8)/8:0;
   layer('passage-film',[x,y,w,h],[code,name,hint,pulse,Math.floor(opacity*10)],()=>{
     c.save();

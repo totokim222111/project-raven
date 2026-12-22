@@ -365,7 +365,7 @@ export function firstBerth(){
       drone:{...enemies.drone,hp:532,stability:303,name:'갈매기'},
       spam:{...enemies.spam,hp:925,stability:418,name:'부두 순찰기'},
       bulwark:{...enemies.bulwark,hp:3760,stability:806,name:'세관 대행기'},
-      breakwater:pilotSpec('방파제 수호자','bulwark',33500,2000,[1,1,1,2,1],{
+      breakwater:pilotSpec('방파제 수호자','rival-breakwater',33500,2000,[1,1,1,2,1],{
         customDuel:true,speed:23.5,range:94,radius:5.4,center:5.2,staggerDuration:3.0,
         impactClass:'warden',flightRole:'heavy',
         boss:{patterns:{},phases:[{at:1,rotation:[]},{at:.55,rotation:[]}]},

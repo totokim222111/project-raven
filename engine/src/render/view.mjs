@@ -37,6 +37,7 @@ import {opticalBox,BattleOptics} from './optics.mjs';
 import {LightStrokes} from './light-strokes.mjs';
 import {FlightFieldBatches} from './field-batches.mjs';
 import {notePilotEvent} from './rival-rig.mjs';
+import {hullKey} from './rival-hull.mjs';
 import {LastFlight,lastFlightSeconds} from './last-flight.mjs';
 import {FlightTraffic} from './flight-traffic.mjs';
 import {armorLights,mountArmor,poseArmor,releaseArmor,weaponFlash} from './articulated-armor.mjs';
@@ -49,6 +50,8 @@ import {renderStereoScene,warmStereoScene} from './xr-resources.mjs';
 import {AssaultExposure,FrameResponse} from './assault-blur.mjs';
 import {AssaultExhaust} from './assault-exhaust.mjs';
 import {Instances,uploadActive} from './instances.mjs';
+import {OrbitBits} from './bit-drones.mjs';
+import {bossLamp} from './rival-catalog.mjs';
 import {Ordnance,hostileColor,alliedColor,drawBlastFront} from './ordnance.mjs';
 import {MeleeTrails} from './melee-trails.mjs';
 import {Wreckage} from './wreckage.mjs';
@@ -219,8 +222,9 @@ export class BattleView{
     this.flares=new Instances(this.scene,new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,toneMapped:false}),370);
     this.chips=new Instances(this.scene,new T.IcosahedronGeometry(.5,0),basic(),240);
     this.vapor=new Instances(this.scene,new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:soft,transparent:true,opacity:.30,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}),155);
+    this.bits=new OrbitBits(this.scene,24);
     this.bossMarkers=bossMarkers(this.scene,this.eyeCenter);
-    this.flightEffects=[this.waves,this.rings,this.pillars,this.flares,this.chips,this.vapor,this.bossMarkers];
+    this.flightEffects=[this.waves,this.rings,this.pillars,this.flares,this.chips,this.bits,this.vapor,this.bossMarkers];
     this.effectBuckets=[this.streaks,this.beams,...this.flightEffects];
     this.dustAt=0;
     this.resetCamera=true;this.quality=quality;this.scale=1;this.samples=[];this.lastAdjust=0;
@@ -584,7 +588,7 @@ export class BattleView{
       if(e.type==='beam'||e.type==='enemyRay'){
         const hostile=e.type==='enemyRay',life=hostile?.16:.21;
         const diameter=e.diameter??(hostile?1.24:.86);
-        const color=hostile?0xff824a:e.action==='wave'?0x879cff:e.action==='rail'?0x89dfff:0x4cf1cc;
+        const color=hostile?0xff6a2c:e.action==='wave'?0x8d7cff:e.action==='rail'?0xa9cdff:0x6fa6ff;
         this.fx.push({kind:'beam',p:e.pos,end:e.end,life,max:life,size:diameter,color:e.color??color});
         this.optics.lightBeam(e.pos,e.end,diameter,color,life);
         if(e.contact)this.optics.emit(e.heavy?'rail':'beam',e.end,e.heavy?1:.7);
@@ -604,7 +608,7 @@ export class BattleView{
         if(rig&&!melee&&e.slot<2)rig.arms[e.slot===0?1:0].userData.kick=1;
         const optical=['rail','beam','laser','wave','pulse'].includes(e.action);
         if(!melee)this.optics.emit(optical?(e.action==='rail'?'rail':'beam'):'muzzle',e.pos,optical?.82:.67);
-        if(!melee)this.fx.push({kind:'flash',p:e.pos,life:.085,max:.085,color:optical?0xa8ffef:0xffdc8d,size:optical?3.8:2.65});
+        if(!melee)this.fx.push({kind:'flash',p:e.pos,life:.085,max:.085,color:optical?0xc4d8ff:0xffb866,size:optical?3.0:2.4});
         if(e.salvoCount>1&&e.pos){
           // DISPLAY-SCALE: a pod salvo ignites cell by cell. Each round adds a hot ignition point at its own
           // cell and one short smoke puff blown back off the pod, so the sequence reads "ta-da-da-dang".
@@ -655,6 +659,7 @@ export class BattleView{
     mesh.position.set(b.x,b.h-height*fraction/2,b.z);
   }
   follow(run,dt,chassis=null){
+    hullKey.value.w=0;
     const a=run.actor,v=run.view,xr=this.renderer.xr.isPresenting;this.xrHud.mesh.visible=xr;this.cabin.visible=xr;
     if(!xr)this.frameImpact=null;
     if(xr){
@@ -722,11 +727,12 @@ export class BattleView{
     }
     this.closePass.clear();this.seated=false;this.xrSeatRun=this.xrSeatRelease=null;this.xrSeatCut=false;
     this.rig.position.set(0,0,0);this.rig.rotation.set(0,0,0);
-    const cut=!this.lowMotion&&!run.cinematic?.viewOnly&&run.stage.mission?.filmCamera?.(run);
+    const cut=!this.lowMotion&&!run.cinematic?.viewOnly&&run.stage.mission?.filmCamera?.(run,this.fieldBatches?.field?.userData?.daylight?.sunDir?.value);
     if(cut){
       this.camera.position.set(cut.x,cut.y,cut.z);
       this.camera.lookAt(cut.aim.x,cut.aim.y,cut.aim.z);
       this.camera.fov=cut.fov;this.camera.updateProjectionMatrix();
+      if(cut.key)hullKey.value.set(cut.key.x,cut.key.y,cut.key.z,cut.key.w);
       this.resetCamera=true;return;
     }
     if(run.arrival&&!this.lowMotion){
@@ -818,19 +824,18 @@ export class BattleView{
         this.streaks.line(h.pos,h.end,h.age<0?.17:h.radius,h.age<0?0xf25e4a:h.color,h.age<0?'warning':'beam',.82);
       }
     }
-    for(const f of run.stellarBits??[])this.chips.add(f.x,f.y,f.z,1.5,.56,1.8,0xe0f2fe);
+    this.bits.setClock(this.lowMotion?0:run.time);
+    for(const f of run.stellarBits??[])this.bits.bit(f,run.actor,0,bossLamp('rival-gem-neon'),1.15);
     for(const f of run.soupFields??[])if(run.time>=f.start)
       rings.add(f.pos.x,f.pos.y+.16,f.pos.z,8,1,8,0xfb923c);
-    const pink=0xf878c4;
     const bits=this.actors.get('player')?.baoFlight?.mesh;
     if(bits)bits.visible=false;
     run.frame.drawBaoBits?.(this,run);
-    for(const f of run.playerFamiliars??[])if(f.baoSlot==null)this.chips.add(f.x,f.y,f.z,1,.48,1.6,pink);
-    for(const f of run.museFamiliars??[])this.chips.add(f.x,f.y,f.z,1.3,.56,1.8,pink);
+    for(const f of run.playerFamiliars??[])if(f.baoSlot==null)this.bits.bit(f,run.target?.hp>0?run.target:null,run.actor.yaw,0xffc98a,.9);
+    for(const f of run.museFamiliars??[])this.bits.bit(f,run.actor,0,bossLamp('rival-muse'),1.1);
     if(run.flashUntil>run.time)for(const f of run.echoes){
-      const s=.8+(run.flashUntil-run.time)*4;
-      rings.add(f.x,f.y,f.z,s,1,s,pink);
-      buf.add(f.x,f.y,f.z,.28,s*1.8,.28,pink);
+      const s=1.1+(run.flashUntil-run.time)*5;
+      this.flares.add(f.x,f.y,f.z,s,s,1,0xffc48a,this.facing);
     }
     for(const p of run.stage.catapults??[]){
       const ready=p.id!=='lift-spire'||run.units.some(u=>u.id==='muse'&&u.hp===0)||run.priorDefeats.has('muse');
@@ -1408,7 +1413,7 @@ export class BattleView{
         if(flags.has('noscreen'))hide(this.slipstream.mesh);
         if(flags.has('nofx')){
           for(const mesh of [this.slipstream.mesh,this.driveJets.flow,this.driveJets.igniters,this.driveJets.wash,
-            this.ordnance.wakes.mesh,this.melee.surface.mesh,...this.effectBuckets.filter(b=>b!==this.chips).map(b=>b.mesh)])hide(mesh);
+            this.ordnance.wakes.mesh,this.melee.surface.mesh,...this.effectBuckets.filter(b=>b!==this.chips&&b!==this.bits).map(b=>b.mesh)])hide(mesh);
           for(const sector of this.cockpitDamage.sectors)hide(sector.mesh);
         }
         if(flags.has('nohud')){

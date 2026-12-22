@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {pace} from '../render/frame-budget.mjs';
+import {aimBit,bitGeometry,bitMaterial} from '../render/bit-drones.mjs';
+import {bossLamp} from '../render/rival-catalog.mjs';
 import {mergeGeometries} from '../vendor/three-addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from '../vendor/three-addons/loaders/GLTFLoader.js';
 import {prepareArchiveWorldEffects} from './archive-field.mjs';
@@ -389,33 +391,9 @@ function lightPools(){
   return pools;
 }
 function bitMesh(){
-  const g=new T.OctahedronGeometry(1);
-  const edges=new Float32Array(g.attributes.position.count*3);
-  for(let i=0;i<g.attributes.position.count;i++)edges[i*3+i%3]=1;
-  g.setAttribute('edges',new T.BufferAttribute(edges,3));
-  const material=new T.ShaderMaterial({
-    transparent:true,depthWrite:false,toneMapped:false,
-    vertexShader:`
-      attribute vec3 edges;
-      varying vec3 edge;
-      varying vec3 world;
-      void main(){
-        vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);
-        edge=edges;world=p.xyz;
-        gl_Position=projectionMatrix*viewMatrix*p;
-      }
-    `,fragmentShader:`
-      varying vec3 edge;
-      varying vec3 world;
-      void main(){
-        float d=distance(world,cameraPosition);
-        float line=1.-smoothstep(.016,.098,min(edge.x,min(edge.y,edge.z)));
-        float alpha=d>=8.?1.:.30*smoothstep(1.,6.,d);
-        gl_FragColor=vec4(mix(vec3(.46,.062,.014),vec3(1.,.73,.32),line),alpha);
-      }
-    `,
-  });
-  const bits=new T.InstancedMesh(g,material,6);bits.frustumCulled=false;bits.count=0;
+  const bits=new T.InstancedMesh(bitGeometry(),bitMaterial(),6),lamp=new T.Color(bossLamp('rival-qwen'));bits.frustumCulled=false;
+  for(let i=0;i<6;i++)bits.setColorAt(i,lamp);
+  bits.count=0;
   bits.name='abyss-bao-bits';return bits;
 }
 function prepareKit(scene,group,water){
@@ -716,11 +694,11 @@ export function attachAbyss(root,stage){
       if(q&&!run.combatComplete&&(attack?.bits||q.hp>0&&q.bossPhase===2)){
         const poses=attack?.bits??(r.bitLayout?.until>t?r.bitLayout.poses:bitPositions(q,t,14));
         for(const [i,p] of poses.entries()){
-          identity.position.set(p.x,p.y,p.z);identity.rotation.set(.28,t*.86+i*.51,.12);
-          identity.scale.set(1.07,.78,1.44);identity.updateMatrix();
+          identity.position.set(p.x,p.y,p.z);aimBit(p,attack?.cross?.[i]??a,0,identity.quaternion);
+          identity.scale.setScalar(1.25);identity.updateMatrix();
           bits.setMatrixAt(i,identity.matrix);
         }
-        bits.count=poses.length;bits.instanceMatrix.needsUpdate=true;
+        bits.material.uniforms.clock.value=t%600;bits.count=poses.length;bits.instanceMatrix.needsUpdate=true;
       }
       activity.count=count;activity.instanceMatrix.needsUpdate=true;activity.instanceColor.needsUpdate=true;
       flash.count=traces.count=0;

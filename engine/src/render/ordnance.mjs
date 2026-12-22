@@ -2,10 +2,14 @@ import * as T from 'three';
 import {Instances} from './instances.mjs';
 import {PlasmaRibbons} from './plasma-ribbons.mjs';
 import {SmokeRibbons,smokeAlpha,smokeWidth} from './smoke-ribbons.mjs';
+import {PlasmaShots} from './plasma-shot.mjs';
 import {projectileDisplayHints} from '../engine/emplacement-control.mjs';
 
-export const alliedColor=0x62e9ff,hostileColor=0xff6748;
-const barrageColor=0xffe0a3,fuseColor=0xbfafff;
+// Burning powder, not neon. The pilot's shot is pale straw, the enemy's is deep orange, so a lane of fire
+// still tells whose it is. Only plasma and lasers carry a cold colour.
+export const alliedColor=0xffdca6,hostileColor=0xff8038;
+const plasmaInk={ally:0x6d9dff,hostile:0x9a63ff},bitInk={ally:0x9fc0ff,hostile:0xffa070};
+const barrageColor=0xffc67c,fuseColor=0xbfafff;
 const axis=new T.Vector3(0,1,0),velocity=new T.Vector3(),attitude=new T.Quaternion();
 const tail=new T.Vector3(),point=new T.Vector3(),previous=new T.Vector3(),tint=new T.Color();
 const verticalX=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI/2);
@@ -13,7 +17,7 @@ const verticalZ=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI
 const samples=24,lastSide=new T.Vector3(),wakeSide=new T.Vector3(),crossSide=new T.Vector3(),segment=new T.Vector3(),eye=new T.Vector3(),eyeRay=new T.Vector3();
 const shoreA=new T.Vector3(),shoreB=new T.Vector3(),shoreC=new T.Vector3(),shoreD=new T.Vector3();
 // TURRET-VISUAL: smoke trails sample less often and linger, so they read as one ribbon across a longer path.
-const smokeSpacing=.034,smokeLinger=1.03,smokeInk=0xc9d2db,smokeInkHostile=0xaca29a;
+const smokeSpacing=.034,smokeLinger=1.03,smokeInk=0xdedbd4,smokeInkHostile=0xa79d92;
 // The visible size floor for a distant slow round: its apparent width stays at least `degrees` wide.
 export function apparentScale(width,distance,degrees){
   if(!(degrees>0)||!(distance>0))return 1;
@@ -27,8 +31,8 @@ export function trailStyle(p,hints=projectileDisplayHints(p)){
   return !hostile&&rocket&&p.style!=='funnel'&&!unguided?'smoke':'plasma';
 }
 
-// Project Raven's pod casts a ceramic dart around an emissive spine.
-// Keep the seam bands in one vertex-coloured instance, including the core.
+// A painted steel round: olive body, bare metal nose and nozzle, one stencil band. Only the burning base is bright.
+// Keep the bands in one vertex-coloured instance, including the core.
 function casing(missile){
   const points=[],colors=[],paint=new T.Color();
   const around=(n,r,y)=>[Math.cos(n*Math.PI*.25)*r,y,Math.sin(n*Math.PI*.25)*r];
@@ -39,21 +43,21 @@ function casing(missile){
   const quad=(a,b,c,d,hex,gain=1)=>{
     tri(a,b,c,hex,gain);tri(a,c,d,hex,gain);
   };
-  const bone=0xe2e2d9,steel=0x596368,black=0x232936,light=0xffecd0,band=0xff9450;
+  const bone=0x6b6f5c,steel=0x7d7f7c,black=0x1f2022,light=0xffc98a,band=0xc9b98c,nose=0x34373a;
   const shell=missile?[
-    [0,.54,light],[.112,.47,bone],[.17,.405,black],[.178,.359,band],
+    [0,.54,nose],[.112,.47,nose],[.17,.405,steel],[.178,.359,band],
     [.192,.337,bone],[.204,.298,bone],[.204,.16,black],[.196,.139,steel],
     [.192,-.265,bone],[.212,-.292,black],[.198,-.377,steel],[.165,-.457,light],
     [.144,-.489,black],[.108,-.457,light],[0,-.443,light]
   ]:[
-    [0,.55,light],[.127,.34,light],[.177,.13,steel],[.166,-.16,band],
-    [.177,-.29,black],[.14,-.43,light],[0,-.46,light]
+    [0,.55,steel],[.127,.34,steel],[.177,.13,nose],[.166,-.16,steel],
+    [.177,-.29,light],[.14,-.43,light],[0,-.46,light]
   ];
   for(let n=0;n<8;n++){
     const shade=[.46,.95,1,.82,.36,.47,.74,.46][n];
     for(let j=0;j<shell.length-1;j++){
       const [r,y,hex]=shell[j],[r2,y2]=shell[j+1];
-      const base=hex===light?1.76:hex===band?1.28:shade;
+      const base=hex===light?1.76:hex===band?shade*1.12:shade;
       const a=around(n,r,y),b=around(n+1,r,y),c=around(n+1,r2,y2),d=around(n,r2,y2);
       if(r>0)tri(a,b,c,hex,base);
       if(r2>0)tri(a,c,d,hex,base);
@@ -65,18 +69,18 @@ function casing(missile){
       e=around(n-.07,.352,-.234),f=around(n+.07,.352,-.234),
       g=around(n+.06,.407,-.397),h=around(n-.06,.407,-.397);
     quad(a,e,h,d,steel);quad(b,c,g,f,bone,.78);
-    quad(a,b,f,e,bone);quad(e,f,g,h,band);quad(c,d,h,g,black);
-    quad(around(n-.13,.211,.015),around(n+.13,.211,.015),around(n+.13,.211,-.202),around(n-.13,.211,-.202),light,1.32);
+    quad(a,b,f,e,bone);quad(e,f,g,h,steel,.8);quad(c,d,h,g,black);
+    quad(around(n-.10,.209,.015),around(n+.10,.209,.015),around(n+.10,.209,-.202),around(n-.10,.209,-.202),band,.62);
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(points,3));
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeBoundingSphere();return g;
 }
 
-function plumeBand(batch,a,b,side,start,end,t0,t1,ink,opacity){
+function plumeBand(batch,a,b,side,start,end,t0,t1,ink,opacity,opacity1=opacity){
   shoreA.copy(a).addScaledVector(side,-start);shoreB.copy(a).addScaledVector(side,start);
   shoreC.copy(b).addScaledVector(side,-end);shoreD.copy(b).addScaledVector(side,end);
-  batch.quad(shoreA,shoreB,shoreC,shoreD,ink,t0,t1,opacity*(1-t0)**1.28,opacity*(1-t1)**1.28);
+  batch.quad(shoreA,shoreB,shoreC,shoreD,ink,t0,t1,opacity*(1-t0)**1.28,opacity1*(1-t1)**1.28);
 }
 
 export class Ordnance{
@@ -88,13 +92,14 @@ export class Ordnance{
     const solid=new T.MeshBasicMaterial({toneMapped:false});
     this.collars=new Instances(scene,new T.TorusGeometry(.46,.065,4,16).rotateX(Math.PI/2),solid,160);
     this.wakes=new PlasmaRibbons(scene,'volumetric-missile-wakes',1600,false);
+    this.plasma=new PlasmaShots(scene,96);
     this.smoke=new SmokeRibbons(scene,'missile-smoke-ribbons',1600);
     this.friendly.mesh.name='friendly-penetrators';this.hostile.mesh.name='hostile-barbs';
     this.jackets.mesh.name='porcelain-salvo';this.collars.mesh.name='afterglow';
     this.history=new Map();this.free=[];this.flashes=[];this.clear();
   }
   clear(){
-    for(const group of [this.friendly,this.hostile,this.jackets,this.collars]){group.n=0;group.end();}
+    for(const group of [this.friendly,this.hostile,this.jackets,this.collars,this.plasma]){group.n=0;group.end();}
     for(const record of this.history.values())this.free.push(record);
     this.history.clear();this.flashes.length=0;this.frame=0;this.discharge=0;this.wakes.finish();this.smoke.finish();
   }
@@ -103,13 +108,13 @@ export class Ordnance{
     const heavy=['rail','wave','beam','nova'].includes(e.action);
     const missile=e.propulsion==='rocket'||['funnel','seeker','barrage','missile'].includes(e.action);
     const optical=['pulse','laser','beam','wave','rail'].includes(e.action);
-    const hue=hostile?0xff935e:missile?0xffb76d:optical?0x70e8ff:0xffbd68;
+    const hue=optical?(hostile?0xffa06a:0xa9c6ff):missile?0xff9a4c:hostile?0xff8a3e:0xffb25e;
     this.flashes.push({origin:e.pos,dir:e.dir,at:now,life:heavy?.145:missile?.13:.085,
       reach:heavy?4.9:missile?2.75:2.9,hue,heavy,missile,optical,angle:++this.discharge*2.39996});
     if(this.flashes.length>48)this.flashes.shift();
   }
   contact(e,view){
-    const p=e.pos,d=e.normal,k=e.force??.5,hue=e.owner==='enemy'?0xff9764:0xffcf8c;
+    const p=e.pos,d=e.normal,k=e.force??.5,hue=e.owner==='enemy'?0xff8c4a:0xffc27a;
     view.puff(p,hue,3+k*3,.15+.2*k,3.7+k*5.0);
     view.fx.push({kind:'beam',p:{x:p.x+d.x*.04,y:p.y+d.y*.04,z:p.z+d.z*.04},
       end:{x:p.x+d.x*(1.3+k),y:p.y+d.y*(1.3+k),z:p.z+d.z*(1.3+k)},size:.22+.18*k,life:.10,max:.10,color:hue});
@@ -122,13 +127,18 @@ export class Ordnance{
       point.copy(f.origin).addScaledVector(velocity,length);
       view.beams.line(f.origin,point,width,f.hue,'muzzle',progress*(reduced?.65:1),f.angle);
       if(f.optical)continue;
+      if(!reduced&&t>.35){
+        // Powder smoke is pushed out ahead of the barrel and stays a moment after the flame.
+        tail.copy(f.origin).addScaledVector(velocity,length*(.34+.30*t));const w=width*(1.2+1.9*t);
+        view.vapor.add(tail.x,tail.y,tail.z,w,w*.84,1,f.missile?0x9d9992:0x807a73,view.facing);
+      }
       wakeSide.crossVectors(velocity,axis);if(wakeSide.lengthSq()<.001)wakeSide.set(1,0,0);wakeSide.normalize();
       crossSide.crossVectors(wakeSide,velocity);const spokes=reduced?2:limited||f.missile?3:5;
       for(let n=0;n<spokes;n++){
         const theta=n*Math.PI*2/spokes+f.angle,spread=width*(1.1+.28*(n%2));
         tail.copy(f.origin).addScaledVector(velocity,length*.14);
-        previous.copy(tail).addScaledVector(velocity,length*(.35+.19*(n%2))).addScaledVector(wakeSide,Math.cos(theta)*spread).addScaledVector(crossSide,Math.sin(theta)*spread);
-        view.streaks.line(tail,previous,width*.25,f.hue,'muzzle',progress*.59,theta);
+        previous.copy(tail).addScaledVector(velocity,length*(.24+.13*(n%2))).addScaledVector(wakeSide,Math.cos(theta)*spread).addScaledVector(crossSide,Math.sin(theta)*spread);
+        view.streaks.line(tail,previous,width*.46,f.hue,'muzzle',progress*.72,theta);
       }
     }
   }
@@ -138,7 +148,7 @@ export class Ordnance{
     previous.copy(rec.tip);
     const count=Math.min(rec.count,limit),ink=rec.hostile?smokeInkHostile:smokeInk;
     const drift=reduced?0:Math.max(0,now-rec.activeAt);
-    let u=rec.path*.13,a0=alpha*.24;
+    let u=rec.path*.13,a0=alpha*.34;
     previous.y+=drift*.58;
     let joined=false;
     for(let j=0;j<count;j++){
@@ -163,17 +173,25 @@ export class Ordnance{
         shoreA.copy(previous).addScaledVector(wakeSide,-width);shoreB.copy(previous).addScaledVector(wakeSide,width);
       }
       const t=Math.min(1,(j+1)/limit),billow=reduced?1:1+.14*Math.sin(u1*2.3+rec.seed+life*1.6);
-      const spread=smokeWidth(t,rec.body)*.61*billow+.30*life;
-      const a1=smokeAlpha(t,alpha)*Math.min(1,(count-j-1)*.88)*(reduced?.68:1);
+      const spread=smokeWidth(t,rec.body)*.74*billow+.34*life;
+      const a1=1.75*smokeAlpha(t,alpha)*Math.min(1,(count-j-1)*.88)*(reduced?.68:1);
       shoreC.copy(point).addScaledVector(wakeSide,-spread);shoreD.copy(point).addScaledVector(wakeSide,spread);
       this.smoke.quad(shoreA,shoreB,shoreC,shoreD,ink,u,u1,a0,a1);
-      if(!reduced&&j<2&&alpha>.51)view.streaks.line(previous,point,j===0?.18:.12,rec.hue,'tracer',alpha*(j?.28:.57),rec.seed);
+      if(!reduced&&j<2&&alpha>.51)view.streaks.line(previous,point,j===0?.18:.12,0xff9a4a,'tracer',alpha*(j?.22:.50),rec.seed);
       if(!limited&&!reduced&&alpha>.6&&j>=3&&j%4===3){
         const w=spread*1.05;
         view.vapor.add(point.x,point.y,point.z,w,w*.84,1,ink,view.facing);
       }
       lastSide.copy(wakeSide);previous.copy(point);u=u1;a0=a1;joined=true;
     }
+  }
+  // The grey body of an unguided or enemy rocket's trail, from the same sheet as the pilot's missile smoke.
+  gas(view,rec,t0,t1,alpha,j,limited,reduced){
+    const ink=rec.hostile?smokeInkHostile:smokeInk,w0=smokeWidth(t0,rec.body)*.86,w1=smokeWidth(t1,rec.body)*.86;
+    shoreA.copy(previous).addScaledVector(wakeSide,-w0);shoreB.copy(previous).addScaledVector(wakeSide,w0);
+    shoreC.copy(point).addScaledVector(wakeSide,-w1);shoreD.copy(point).addScaledVector(wakeSide,w1);
+    const k=1.65*(reduced?.68:1);this.smoke.quad(shoreA,shoreB,shoreC,shoreD,ink,rec.path*.13-j*.31,rec.path*.13-(j+1)*.31,smokeAlpha(t0,alpha)*k*Math.min(1,(rec.count-j)*.5),smokeAlpha(t1,alpha)*k*Math.min(1,(rec.count-j-1)*.5));
+    if(!limited&&!reduced&&j>=3&&j%4===3)view.vapor.add(point.x,point.y,point.z,w1*1.5,w1*1.3,1,ink,view.facing);
   }
   trail(view,rec,alpha,limit,limited,reduced,now){
     if(rec.smoke){this.smokeTrail(view,rec,alpha,limit,now,limited,reduced);return;}
@@ -188,14 +206,17 @@ export class Ordnance{
       wakeSide.normalize();
       const t0=j/limit,t1=(j+1)/limit,body=(rec.unguided?1.65:rec.blast?1.52:rec.funnel?.85:1.12)*(hostile?.82:.92);
       const start=body*(.46+1.15*t0),end=body*(.46+1.15*t1);
-      const energy=alpha*(rec.motor?1:hostile?.62:.29)*(reduced?.66:1);
-      plumeBand(this.wakes,previous,point,wakeSide,start,end,t0,t1,ink,energy);
-      if(!limited&&!reduced){
+      // The flame of a rocket dies within a third of its trail; the oldest metres of any trail thin out to nothing.
+      const heat=(t,i)=>alpha*(rec.motor&&!rec.funnel?.85*Math.max(0,1-3.1*t):rec.motor?.8:hostile?.50:.26)*(reduced?.66:1)*Math.min(1,Math.max(0,count-1-i)*.34);
+      const energy=heat(t0,j),energy1=heat(t1,j+1);
+      if(rec.motor&&!rec.funnel)this.gas(view,rec,t0,t1,alpha,j,limited,reduced);
+      if(energy>.01)plumeBand(this.wakes,previous,point,wakeSide,start,end,t0,t1,ink,energy,energy1);
+      if(!limited&&!reduced&&energy>.01){
         crossSide.crossVectors(segment,wakeSide).normalize();
-        plumeBand(this.wakes,previous,point,crossSide,start*.74,end*.74,t0,t1,ink,energy*.38);
+        plumeBand(this.wakes,previous,point,crossSide,start*.74,end*.74,t0,t1,ink,energy*.38,energy1*.38);
       }
-      if(energy>.34&&j<(limited?4:6))view.streaks.line(previous,point,(hostile?.38:.20)*(1-.85*t0),ink,'tracer',energy*(1-t0)*.82,rec.seed);
-      if(!reduced&&j>1&&j%(rec.unguided?2:hostile?3:limited?5:4)===1){
+      if(energy1>.05&&j<(limited?4:6))view.streaks.line(previous,point,(hostile?.38:.20)*(1-.85*t0),ink,'tracer',energy*(1-t0)*.82,rec.seed);
+      if(!reduced&&j>1&&!(rec.motor&&!rec.funnel)&&j%(rec.unguided?2:hostile?3:limited?5:4)===1){
         const haze=(rec.unguided?.95+j*.13:hostile?.62+j*.085:.60+j*.08)*alpha;view.vapor.add(point.x,point.y,point.z,haze,haze*.88,1,rec.unguided?0xa5a09a:hostile?0x9a857c:0x9fb4bd,view.facing);
       }
       previous.copy(point);
@@ -203,9 +224,9 @@ export class Ordnance{
   }
   update(view,run,limited,reduced){
     ++this.frame;
-    this.wakes.setFlow(run.time,reduced);this.smoke.setFlow(run.time,reduced);
+    this.wakes.setFlow(run.time,reduced);this.smoke.setFlow(run.time,reduced);this.plasma.setClock(reduced?0:run.time);
     if(view.eyeCenter)eye.copy(view.eyeCenter);else view.camera.getWorldPosition(eye);
-    for(const group of [this.friendly,this.hostile,this.jackets,this.collars])group.visibleTo(view.renderer?.xr?.isPresenting?view.hullFrusta:null,2);
+    for(const group of [this.friendly,this.hostile,this.jackets,this.collars,this.plasma])group.visibleTo(view.renderer?.xr?.isPresenting?view.hullFrusta:null,2);
     this.drawMuzzles(view,run.time,limited,reduced);
     for(const p of run.projectiles){
       const hostile=p.owner==='enemy',unguided=p.weapon?.propulsion==='rocket';
@@ -220,8 +241,8 @@ export class Ordnance{
       const density=run.projectiles.length>28?.78:1;
       const width=isBomb?1.58:rocket?(funnel?.75:unguided?1.22:hostile?1.24:1.02):explosive?1.48:hostile?.98:.76;
       const length=isBomb?2.25:rocket?(p.style==='missile'?2.55:funnel?1.75:2.45):explosive?1.72:hostile?1.55:1.12;
-      const hue=hostile?(isBomb?0xffa34a:plasma?0xff416c:rocket?0xff6741:0xff9841):
-        unguided?0xffa158:funnel?0xa4c6ff:plasma?0x66fce4:alliedColor;
+      const side=hostile?'hostile':'ally';
+      const hue=plasma?plasmaInk[side]:funnel?bitInk[side]:rocket||isBomb?0xff9142:hostile?hostileColor:alliedColor;
       velocity.set(p.vx,p.vy,p.vz);const speed=velocity.length();if(speed<.01)continue;
       attitude.setFromUnitVectors(axis,velocity.multiplyScalar(1/speed));
       // TURRET-VISUAL + HOSTILE READABILITY: ensure incoming enemy rounds stay clearly visible at long range so pilots can read fire lanes and dodge.
@@ -234,24 +255,26 @@ export class Ordnance{
       // flyby. Distant salvos share the cheaper tracer geometry.
       if(!plasma&&(!limited||distSq>1.26**2)){
         if(rocket&&!funnel&&near&&this.jackets.n<(limited?14:96))
-          this.jackets.add(p.x,p.y,p.z,width*grow*.78,length*grow*.89,width*grow*.78,hostile?0xf2d6b7:0xd8e8f2,attitude);
+          this.jackets.add(p.x,p.y,p.z,width*grow*.78,length*grow*.89,width*grow*.78,hostile?0xe9c9ac:0xf4f4ee,attitude);
         else{
           const gauge=width*grow*(solidSlug?.345:rocket?.67:.86);
           (hostile?this.hostile:this.friendly).add(p.x,p.y,p.z,gauge,length*grow*(solidSlug?.55:.89),gauge,
-            hostile?(isBomb?0xffb85e:solidSlug?0xffdf89:0xffad79):funnel?0x95adff:0xc6e9ff,attitude);
+            hostile?(isBomb?0xe8b98a:solidSlug?0xffcf9a:0xe0b296):funnel?0xc2cbdc:0xfff0d8,attitude);
         }
       }
-      if((funnel||explosive&&!rocket||isBomb)&&(near||!limited)){
-        const r=width*grow*(funnel?1.27:.78);this.collars.add(p.x,p.y,p.z,r,r,r,isBomb?fuseColor:hue,attitude);
+      // A fused shell carries one lit band close around its body.
+      if((explosive&&!rocket||isBomb)&&(near||!limited)){
+        const r=width*grow*.36;this.collars.add(p.x,p.y,p.z,r,r,r,isBomb?fuseColor:hue,attitude);
       }
       tail.copy(p).addScaledVector(velocity,-Math.min(speed*p.age,length*grow*(solidSlug?.15:plasma?.04:.383)));
       const lit=!rocket||p.age>=Math.min(.19,p.vls?.ignition??p.weapon?.ignition??0);
       const ignition=lit&&rocket?Math.min(1,p.age/.085):0;
       // Solid shot carries no lamp of its own: the tracer line does the talking. Only plasma and fused heads glow.
-      const plume=(isBomb?1.70:rocket?(lit?(hostile?.66:.54):.22):plasma?1.55:hostile?.74:.52)*(reduced?.68:1)*density;
+      const plume=(isBomb?1.10:rocket?(lit?(hostile?.62:.50):.18):plasma?0:solidSlug?(hostile?.50:.34):.52)*(reduced?.68:1)*density;
       const glow=Math.min(plume,Math.max(.08,tail.distanceTo(eye))*(limited||reduced?.26:.42));
       const floor=grow>1?width*grow*(hostile?1.65:1.4):0;
-      view.flares.add(tail.x,tail.y,tail.z,Math.max(glow,floor),Math.max(glow,floor),1,isBomb?0xffaa4f:rocket&&hostile?0xff9348:hue,view.facing);
+      if(plasma){const r=(pulse?.46:.78)*grow*(reduced?.86:1);this.plasma.put(p.x,p.y,p.z,r,hue,view.facing,p.id*.618);}
+      else view.flares.add(tail.x,tail.y,tail.z,Math.max(glow,floor),Math.max(glow,floor),1,hue,view.facing);
       if(isBossRound&&!rocket)this.drawBossRound(view,p,reduced);
       if((hints?.tracer||hostile&&isBomb)&&curved){
         // A bright head and a short streak keep a slow heavy round visible against the sky.
@@ -262,11 +285,11 @@ export class Ordnance{
         const length=(funnel?2.60:unguided?5.1:hostile?4.8:4.2)*(.55+.53*ignition)*(reduced?.87:.90+.09*Math.sin(p.age*32+p.id));
         if(near&&!reduced){
           point.copy(tail).addScaledVector(velocity,-Math.min(length*.46,p.age*speed));
-          view.streaks.line(tail,point,funnel?.15:hostile?.26:.21,hostile||unguided?0xffecc0:0xf1ffff,'tracer',.98,p.id*.29);
+          view.streaks.line(tail,point,funnel?.15:hostile?.26:.21,funnel?0xe8eeff:0xffe2b4,'tracer',.98,p.id*.29);
         }
         point.copy(tail).addScaledVector(velocity,-Math.min(length,p.age*speed));
         view.beams.line(tail,point,(funnel?.44:unguided?.74:hostile?.62:.50)*(reduced?.76:1),
-          hostile||unguided?0xff8a34:funnel?0x97bfff:0x58bdf9,'motor',(reduced?.73:1.2)*density,p.id*.73);
+          funnel?hue:0xff8a34,'motor',(reduced?.73:1.2)*density,p.id*.73);
         if(!funnel&&!limited&&!reduced&&dist<102&&density===1){
           previous.copy(tail).addScaledVector(velocity,-Math.min(length*.315,p.age*speed));
           view.streaks.line(tail,previous,.19,0xfff2cd,'needle',1.24,p.id);
@@ -275,11 +298,11 @@ export class Ordnance{
       if(!curved){
         const span=Math.min(speed*p.age,plasma?5.9:hostile?8.8:6.6,speed*(plasma?.074:hostile?.107:.055));
         point.copy(p).addScaledVector(velocity,-span);
-        const width=(plasma?.63:hostile?.375:.22)*grow*density;
+        const width=(plasma?(pulse?.52:.86):hostile?.36:.22)*grow*density;
         view.streaks.line(p,point,width,hue,plasma?'corona':'needle',reduced?.87:1.31,p.id*.73);
         if(!limited&&!reduced&&near){
           previous.copy(p).addScaledVector(velocity,-span*(plasma?.29:.36));
-          view.beams.line(p,previous,width*(plasma?.46:.41),hostile?0xffdfad:0xe6ffff,'needle',1.32,p.id*.45);
+          view.beams.line(p,previous,width*(plasma?.46:.41),plasma?hue:hostile?0xffd59c:0xfff3dc,'needle',plasma?.55:1.32,p.id*.45);
         }
         // A straight heavy round with a smoke hint (ER heavy) also keeps a smoke history.
         if(hints?.trail!=='smoke'&&!p.smokeTrail)continue;
@@ -312,7 +335,7 @@ export class Ordnance{
       if(fade>0&&age>=0)this.trail(view,rec,fade,spans,limited,reduced,run.time);
       else{this.history.delete(key);this.free.push(rec);}
     }
-    this.friendly.end();this.hostile.end();this.jackets.end();this.collars.end();this.wakes.finish();this.smoke.finish();
+    this.friendly.end();this.hostile.end();this.jackets.end();this.collars.end();this.plasma.end();this.wakes.finish();this.smoke.finish();
   }
   drawBossRound(view,p,reduced){
     velocity.set(p.vx,p.vy,p.vz).normalize();
@@ -325,7 +348,7 @@ export class Ordnance{
       const rotary=p.bossRound==='vulcan',rifle=p.bossRound==='rifle';
       const reach=Math.min(p.age*Math.hypot(p.vx,p.vy,p.vz),rotary?2.7:rifle?8.6:5.2);
       point.copy(p).addScaledVector(velocity,-reach);
-      view.streaks.line(p,point,rotary?.34:rifle?.30:.36,rotary&&p.id%3===0?0xff7a3c:rotary?0xffb24e:rifle?0xffc46a:barrageColor,'needle',reduced?.85:1.35,p.id*.73);
+      view.streaks.line(p,point,rotary?.34:rifle?.30:.36,rotary&&p.id%3===0?0xff6a2c:rotary?0xffa043:rifle?0xffb765:barrageColor,'needle',reduced?.85:1.35,p.id*.73);
       return;
     }
     point.copy(p).addScaledVector(velocity,-3.8);

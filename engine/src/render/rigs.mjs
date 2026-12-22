@@ -357,7 +357,8 @@ export function pose(rig,body,time,dt,active=false,aimYaw=body.yaw){
   if(rig.turret){poseTurret(rig,body,time,dt);return;}
   const {root}=rig;
   if(rig.pilot){
-    root.scale.setScalar(rig.unitScale*(body.spec?.hullScale??1));
+    // A named hull stands exactly as tall as the volume that can be hit.
+    root.scale.setScalar(rig.hull?2*(body.center??4.2)/rig.span:rig.unitScale*(body.spec?.hullScale??1));
     readPilot(rig,body,time,dt);
   }else if(body.spec?.hullScale)root.scale.setScalar(body.spec.hullScale);
   rig.aimPulse=Math.max(0,(rig.aimPulse||0)-dt);

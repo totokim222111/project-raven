@@ -214,9 +214,9 @@ export function bossWarnings(view,run){
       const y=b.y+b.center*1.04,w=b.radius*.92,h=b.radius*.48;
       for(const sign of [-1,1]){
         v1.set(x-w*sx,y+h*sign,z-w*sz);v2.set(x+w*sx,y+h*sign,z+w*sz);
-        view.streaks.line(v1,v2,.20,0x8bf9ad,'warning',.86);
+        view.streaks.line(v1,v2,.20,0xffc98a,'warning',.86);
         v1.set(x+w*sx*sign,y-h,z+w*sz*sign);v2.set(x+w*sx*sign,y+h,z+w*sz*sign);
-        view.streaks.line(v1,v2,.20,0x8bf9ad,'warning',.86);
+        view.streaks.line(v1,v2,.20,0xffc98a,'warning',.86);
       }
     }
     if(b.bossPhase>1){
@@ -238,7 +238,7 @@ export function bossWarnings(view,run){
     }
     if(b.flight?.exposed>0){
       const size=2.7+Math.min(b.flight.exposed,1.2)*2.4;
-      view.flares.add(b.x,b.y+b.center,b.z,size,size,1,0x83ffec,view.facing);
+      view.flares.add(b.x,b.y+b.center,b.z,size,size,1,0xffe0b4,view.facing);
     }
   }
   for(const h of run.hazards){

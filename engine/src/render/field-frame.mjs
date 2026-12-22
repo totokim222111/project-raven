@@ -185,26 +185,32 @@ function buildModule(rig,slot,id,tier){
 
 // The rest transforms are also used by the dismounted parts viewer.
 export function makeFieldRig(f,tracks,root=new T.Group()){
-  const spark=f.family==='spark',short=!!(tracks||f.legModel),bindY=spark?2.95:short?1.86:2.28;
-  const body=node(root,0,bindY,0),head=node(body,0,spark?.898:1.309,spark?.062:-.106);
-  const bones={pelvis:node(body,0,0,0),core:node(body,0,spark?.278:.224,0),head};
+  const spark=f.family==='spark',short=!!(tracks||f.legModel),own=f.stance,bindY=own?own.waist:spark?2.95:short?1.86:2.28;
+  // A named boss hull brings its own skeleton. Offsets are written for the pilot's right side.
+  const put=(name,side,x,y,z)=>{
+    if(!own)return [x,y,z];
+    const at=own[side>0?'R':'L']?.[name]??own[name];
+    return [at[0]*side,at[1],at[2]];
+  };
+  const body=node(root,0,bindY,0),head=node(body,...put('head',1,0,spark?.898:1.309,spark?.062:-.106));
+  const bones={pelvis:node(body,0,0,0),core:node(body,...put('chest',1,0,spark?.278:.224,0)),head};
   head.name='sensor-hinge';body.name='waist';
-  const rig={root,body,head,bones,bindY,short,family:spark?'spark':'legacy',footHeight:spark?.493:.516,ravenFrame:true,tracks,grips:[],
+  const rig={root,body,head,bones,bindY,short,family:spark?'spark':'legacy',footHeight:own?own.sole:spark?.493:.516,ravenFrame:true,tracks,grips:[],
     arms:[],forearms:[],hands:[],legs:[],rearLegs:[],nozzles:[],liftNozzles:[],carriages:[]};
   for(const side of [-1,1]){
     const end=side>0?'.R':'.L',slot=side>0?0:1;
-    const arm=bones['upper'+end]=node(body,side*.899,spark?.645:1.017,spark?.10:.019);
-    const lower=bones['lower'+end]=node(arm,side*.132,spark?-.483:-.631,.024);
-    const hand=bones['hand'+end]=node(lower,side*.079,-.651,-.294);
+    const arm=bones['upper'+end]=node(body,...put('shoulder',side,side*.899,spark?.645:1.017,spark?.10:.019));
+    const lower=bones['lower'+end]=node(arm,...put('elbow',side,side*.132,spark?-.483:-.631,.024));
+    const hand=bones['hand'+end]=node(lower,...put('wrist',side,side*.079,-.651,-.294));
     arm.name='shoulder'+end;lower.name='elbow'+end;hand.name='wrist'+end;
     arm.userData.melee=f.weapons[slot]?.family==='melee';
     rig.arms.push(arm);rig.forearms.push(lower);rig.hands.push(hand);
-    const grip=node(hand,side*.035,-.166,-.144);
+    const grip=node(hand,...put('grip',side,side*.035,-.166,-.144));
     grip.name='socket.arm'+end;
     rig.grips[slot]=grip;
     f.attachWeapon?.(grip,slot);
     const back=f.weapons[slot+2];
-    const collar=node(body,side*.829,spark?1.122:1.605,spark?.391:.139);
+    const collar=node(body,...put('rack',side,side*.829,spark?1.122:1.605,spark?.391:.139));
     collar.userData.seatZ=collar.position.z;
     collar.name='socket.back'+end;
     if(back&&cannonStance(back)){
@@ -217,13 +223,13 @@ export function makeFieldRig(f,tracks,root=new T.Group()){
     jet.position.set(side*outlet.x,outlet.y,outlet.z);
     jet.quaternion.identity();jet.userData.throatRadius=outlet.r;
     rig.nozzles.push(jet);
-    const rack=addBatch(body,b=>ravenRack(b,f,side,!!back?.part),'armor',!!f.motif);
+    const rack=own?null:addBatch(body,b=>ravenRack(b,f,side,!!back?.part),'armor',!!f.motif);
     if(spark&&rack)rack.position.y-=.408;
     for(const rear of [false,true]){
       const prefix=rear?'rear.':'';
-      const hip=bones[prefix+'thigh'+end]=node(root,side*(rear?.514:spark?.342:short?.56:.426),short?1.89:bindY+.004,rear?.61:.023);
-      const shin=bones[prefix+'shin'+end]=node(hip,side*(short?0:spark?.122:rear?.43:.073),short?-.84:spark?-.978:-.844,rear?.354:-.067);
-      const ankle=bones[prefix+'foot'+end]=node(shin,side*(rear?.21:spark?.211:.085),spark?-1.483:-.924,rear?.183:.086);
+      const hip=bones[prefix+'thigh'+end]=node(root,...(own?put(rear?'rearHip':'hip',side).map((v,k)=>k===1?v+bindY:v):[side*(rear?.514:spark?.342:short?.56:.426),short?1.89:bindY+.004,rear?.61:.023]));
+      const shin=bones[prefix+'shin'+end]=node(hip,...put(rear?'rearKnee':'knee',side,side*(short?0:spark?.122:rear?.43:.073),short?-.84:spark?-.978:-.844,rear?.354:-.067));
+      const ankle=bones[prefix+'foot'+end]=node(shin,...put(rear?'rearAnkle':'ankle',side,side*(rear?.21:spark?.211:.085),spark?-1.483:-.924,rear?.183:.086));
       hip.name=prefix+'hip'+end;shin.name=prefix+'knee'+end;ankle.name=prefix+'ankle'+end;
       if(!tracks&&!(rear&&short)){
         const leg={hip,shin,ankle,side,rear,bindY:hip.position.y,
@@ -263,7 +269,7 @@ export function makeFieldRig(f,tracks,root=new T.Group()){
     if(requested===tier&&last===outfit)return;
     tier=requested;last=outfit;
     const assembly=outfit.build?.assembly??{};
-    rig.legKind=spark?'biped':short?(tracks?'tracks':'model'):plateDesign('legs',assembly.legs).family;
+    rig.legKind=own?own.legs:spark?'biped':short?(tracks?'tracks':'model'):plateDesign('legs',assembly.legs).family;
     if(rig.rearLegs.length){
       const lift=rig.liftNozzles,hadRear=lift.length>2,quad=rig.legKind==='quad';
       if(hadRear!==quad){
@@ -274,7 +280,7 @@ export function makeFieldRig(f,tracks,root=new T.Group()){
       }
     }
     for(const slot of slots){
-      if(short&&slot==='legs')continue;
+      if(own||short&&slot==='legs')continue;
       const id=assembly[slot]??null;
       const geometry=buildModule(rig,slot,id,tier);
       const key=tier+'/'+slot;

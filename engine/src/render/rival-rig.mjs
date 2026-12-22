@@ -5,16 +5,23 @@ import {fitJetPorts} from './jet-ports.mjs';
 import {installActuators} from './rival-mounts.mjs';
 import {hullDesigns} from '../content/campaign/hulls.mjs';
 import {armorBevels} from './semireal-finish.mjs';
+import {hullOf} from './rival-catalog.mjs';
+import {prepareHulls,hullReady,hullHead,hullStance,wearHull,setHullPlace} from './rival-hull.mjs';
+import {bossSockets,poseHull} from './rival-sockets.mjs';
 
 let pilots=new Map();
 export function registerPilots(items){pilots=items;}
 export const isPilot=model=>pilots.has(model);
-export const canFitPilot=model=>isPilot(model)&&frameReady(pilots.get(model).family);
-export async function preparePilots(stage,hi){
+export const canFitPilot=model=>isPilot(model)&&(hullReady(model)||frameReady(pilots.get(model).family));
+export async function preparePilots(stage,hi,field){
   if(!pilots.size)return;
-  const roster=Object.values(stage.enemies??{}).filter(e=>isPilot(e.model));
+  let roster=Object.values(stage.enemies??{}).filter(e=>isPilot(e.model));
   if(!roster.length)return;
-  await prepareOpposition(hi,roster.some(e=>e.model==='rival-muse'));
+  setHullPlace(field);
+  try{await prepareHulls(roster.map(e=>e.model),hi);}
+  catch(error){console.warn('보스 전용 외장 대신 기본 외장 사용',error);}
+  roster=roster.filter(e=>!hullReady(e.model));
+  if(roster.length)await prepareOpposition(hi,roster.some(e=>e.model==='rival-muse'));
 }
 
 const V=()=>new T.Vector3(),M=()=>new T.Matrix4();
@@ -159,9 +166,29 @@ function bindTools(rig,fit,color){
   air.levels=styles;
 }
 
+// A boss with its own hull keeps the common hinges, but every joint, bell and muzzle sits where its drawing has it.
+function wearOwnHull(model,row,quality,rim){
+  const stance=hullStance(model),head=hullHead(model);
+  const rig=makeFieldRig({...row,family:'legacy',frameLevel:quality,stance,attachWeapon:null},null);
+  rig.pilot=model;rig.flag=row.motif;rig.hull=hullOf(model);rig.span=head.tall;
+  rig.root.name='unit-'+model;
+  rig.waistClass='frame';rig.waistDrive={};rig.body.rotation.order='YXZ';
+  bossSockets(rig,{...head,stance});
+  rig.finPlay=head.finPlay??1;rig.rackPlay=head.rackPlay??1;
+  const {bones,grips,fins}=rig,limb=(prefix,names)=>['.R','.L'].flatMap(end=>names.map(k=>bones[prefix+k+end]));
+  rig.hullBones=[rig.head,bones.core,bones.pelvis,...limb('',['upper','lower','hand']),...limb('',['thigh','shin','foot']),
+    ...limb('rear.',['thigh','shin','foot']),grips[0],grips[1],grips[2],grips[3],fins[1],fins[0]];
+  wearHull(rig,model,rim??0xee6448);
+  rig.airframe.setLevel(quality);
+  rig.unitScale=(hullDesigns[model]?.radius??2.42)/2.42;
+  rig.root.scale.setScalar(rig.unitScale);
+  rig.airframe.bindUpdate();
+  return rig;
+}
 export function makePilot(model,quality='flight',paint,rim){
   if(!canFitPilot(model))return null;
   const row=pilots.get(model);
+  if(hullReady(model))return wearOwnHull(model,row,quality,rim);
   const frameLevel=frameLevelReady(row.family,quality)?quality:'flight';
   const fit={...row,frameLevel,armorColor:paint??row.armorColor};
   const rig=makeFieldRig(fit,null);
@@ -180,7 +207,7 @@ export function warmPilot(rig,renderer){
   const air=rig.airframe,level=air.level;
   const roots=[];
   for(const target of ['patrol','flight','hangar']){
-    if(!frameLevelReady(rig.family,target)||target==='hangar'&&level!=='hangar')continue;
+    if(!(rig.hull?hullReady(rig.pilot,target):frameLevelReady(rig.family,target))||target==='hangar'&&level!=='hangar')continue;
     air.setLevel(target);
     const mesh=air.combined;
     const sample=new T.Mesh(mesh.geometry,mesh.material);
@@ -231,6 +258,11 @@ export function readPilot(rig,u,time,dt){
   s.cover=lerp(s.cover||0,shield?1:0,1-Math.exp(-dt*15));
   s.fracture=lerp(s.fracture||0,u.stagger>0?1:0,1-Math.exp(-dt*10));
   s.lamp=clamp(s.brace*.83+s.recoil*4+flash,0,1);
+  // A hull chars and its seams open as it is worn down. Kit frames show this through their own surface.
+  if(rig.hull){
+    const left=Number.isFinite(u.hp)&&(u.maxHp??u.spec?.hp)>0?u.hp/(u.maxHp??u.spec.hp):1;
+    s.damage=lerp(s.damage??0,clamp((.62-left)*1.75,0,1),1-Math.exp(-3*dt));
+  }
   const target=u.aim?.point??cast?.point;
   const burden=['breaker','bastion','ledger'].includes(rig.flag)?1:rig.flag==='racer'?.39:.67;
   s.load=burden;
@@ -246,6 +278,7 @@ export function readPilot(rig,u,time,dt){
   s.pitch=lerp(s.pitch??0,clamp(pitch,-.7,.64),1-Math.exp(-11*dt));
 }
 export function posePilot(rig,u,time){
+  if(rig.hull){poseHull(rig,u,time);return;}
   const s=rig.signal,m=rig.motor;
   const fold=clamp(m.dash*.737+m.rush*.752+m.glide*.246+m.brake*.156,0,1);
   const cast=s.brace,rebound=s.recoil*4.65,cover=s.cover;

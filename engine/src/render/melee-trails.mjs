@@ -1,3 +1,4 @@
+import {fireInk} from './light-strokes.mjs';
 import * as T from 'three';
 import {discharge} from './ignition.mjs';
 import {drawTimedStrikes,strikeLine} from './timed-strikes.mjs';
@@ -41,7 +42,7 @@ function drawContactCut(view,s,surface,steps,reduced){
         perp.copy(s.tangent).multiplyScalar(Math.cos(theta)).addScaledVector(s.cutUp,Math.sin(theta)*.88);
         c.copy(center).addScaledVector(perp,radius-width);d.copy(center).addScaledVector(perp,radius);
         if(i){
-          surface.quad(a,b,c,d,s.guarded?0xff9d49:s.style.ink,(i-1)/halfSteps,fraction,fade*.86);
+          surface.quad(a,b,c,d,s.guarded?0xff9d49:fireInk(s.style.ink),(i-1)/halfSteps,fraction,fade*.86);
           strikeLine(view.streaks,b,d,(reduced?.10:.17)*(1-.4*t),s.guarded?0xffedba:s.style.edge);
         }
         a.copy(c);b.copy(d);

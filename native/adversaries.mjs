@@ -3,6 +3,13 @@
 import {catalog,isFieldCasing} from './parts.mjs';
 import {mountFieldCasing} from './field-casings.mjs';
 import {registerPilots} from '../render/rival-rig.mjs';
+import {hullDesigns} from '../content/campaign/hulls.mjs';
+
+// Machines of their own for the dredge foreman, who used to borrow the chess player's, and the harbour guardian, who used a line unit's.
+if(hullDesigns['rival-koala']){
+  hullDesigns['rival-dredge']??={...hullDesigns['rival-koala'],id:'dredge',paint:0xb98a2c,trim:0x3f4144,light:0xffa51f};
+  hullDesigns['rival-breakwater']??={...hullDesigns['rival-koala'],id:'breakwater',paint:0x8a8474,trim:0x34363a,light:0xffa21e};
+}
 
 const body=['head','core','arms','legs','booster'],hands=['ra','la','rs','ls'];
 // Unit, silhouette, panel set, four sockets, and base / inset / aperture colors.
@@ -21,6 +28,10 @@ const roster=[
   ['rival-vicuna','watch','hd-05 cr-04 ar-02 lg-03 tps-02','pl-01 jb-02 lr-01 -',0x77829a,0x344261,0x44faff],
   ['rival-alpaca','watch','hd-06 cr-10 ar-05 lg-05 tps-06','sg-03 jb-05 msl-10 gr-01',0xc1a890,0x384d58,0xffb456],
   ['rival-koala','breaker','hd-04 cr-14 ar-08 qd-02 tps-14','bz-05 tr-03 grn-04 sh-05',0x858987,0x494651,0xfcad83],
+  ['rival-dredge','breaker','hd-04 cr-14 ar-08 qd-02 tps-14','bz-05 tr-03 grn-04 sh-08',0xb98a2c,0x3f4144,0xffa51f],
+  ['rival-breakwater','bastion','hd-04 cr-18 ar-06 qd-02 tps-22','gt-01 gs-01 grn-04 sh-08',0x8a8474,0x34363a,0xffa21e],
+  ['rival-exaone-elysion','sail','hd-06 cr-07 ar-10 lg-08 tps-10','lz-02 jb-08 api-12 sh-02',0xb8ad96,0x5a3440,0xff4fd8],
+  ['rival-minimax-queen','scope','hd-05 cr-16 ar-08 lg-12 tps-16','hyb-01 jb-12 grn-04 sh-07',0x8f7d5c,0x4a5a58,0xff8ad8],
   ['rival-midjourney','sail','ecm-01 cr-16 ar-09 qd-01 tps-16','pl-01 cot-01 api-8 lr-01',0x86417a,0x533d50,0xffe6b3],
   ['rival-sd','scope','hd-07 cr-09 ar-04 lg-05 tps-12','ln-01 jb-04 lr-01 agt-01',0x8d7794,0x443837,0xeb84ef],
   ['rival-mistral','duel','hd-05 cr-09 ar-07 lg-07 tps-14','mg-04 jb-06 plm-03 sh-04',0xaa5437,0x573031,0xffde95],
@@ -36,6 +47,7 @@ const roster=[
   ['rival-claude-mythos','ledger','hd-04 cr-18 ar-10 kv-01 tps-06','sn-04 jb-05 nd-01 sh-05',0x7c2334,0x281e24,0xffc45e],
   ['rival-gpt-astra62','sail','hd-05 cr-12 ar-09 lg-11 tps-24','pl-05 jb-11 lr-05 fm-03',0xcbd5d6,0x304258,0x58ddff],
   ['rival-doseon-prime','crown','hd-07 cr-16 ar-10 qd-02 tps-24','pl-05 jb-11 lr-05 fm-03',0xf2e8cb,0x34272b,0xff5531],
+  ['rival-deepseek','fins','hd-06 cr-15 ar-09 lg-09 tps-18','lz-02 pl-07 msl-14 sh-04',0x2f4552,0x23303a,0x3fd8ff],
   ['rival-jepa','crown','ecm-01 cr-16 ar-09 lg-11 tps-24','pl-05 jb-11 lr-05 fm-03',0xdbe7f5,0x343852,0x62ffda],
   ['rival-gpt-astra63','sail','ecm-01 cr-16 ar-10 lg-11 tps-24','pl-05 jb-11 lr-05 fm-03',0xf4f9ff,0x466384,0x90fff8]
 ];

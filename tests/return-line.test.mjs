@@ -239,7 +239,7 @@ test('Reverse Lock | stock mounts can clear the five patrols and recover the bra
   tick(44,{interactHeld:true});tick(137);
   reach(two,-4,7);tick(48,{interactHeld:true});tick(214);
   assert.equal(r.route.step.kind,'flight');
-  assert.equal(r.units.find(u=>u.id==='foreman').spec.model,'rival-koala');
+  assert.equal(r.units.find(u=>u.id==='foreman').spec.model,'rival-dredge');
   flyTo(r,tick,()=>r.route.step?.site===one);
   tick(72);reach(brass,4,5);tick(43,{interactHeld:true});tick(14);
   assert.equal(r.route.log.receipt,true);

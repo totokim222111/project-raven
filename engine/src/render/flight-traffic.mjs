@@ -150,7 +150,7 @@ export class FlightTraffic {
       }
     }
     this.pilotTier=hi?'hangar':'flight';
-    try{await preparePilots(stage,hi);}
+    try{await preparePilots(stage,hi,field);}
     catch(error){console.warn('전용 기체 로드 실패',error);return;}
     for(const spec of Object.values(stage.enemies??{})){
       if(!canFitPilot(spec.model)||this.flightPilots.has(spec.model))continue;

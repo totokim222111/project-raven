@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {arenaFaces,arenaRoster} from './season.mjs';
 import {originalPortrait} from './portraits.mjs';
+import {bitGeometry,bitMaterial} from '../render/bit-drones.mjs';
 
 const [{Batch},{civilWorks},{cargoMesh}]=typeof document==='undefined'?[{},{},{}]:await Promise.all([
   import('../render/geometry.mjs'),import('../render/login-terrain.mjs'),import('./field-details.mjs')
@@ -669,11 +670,10 @@ export function buildArena(stage){
     return {drone,height};
   });
   if(!arena.training)arenaBoard(root,arena);
-  const baoBits=arena.format==='A-05'?Array.from({length:6},(_,i)=>assembly(root,'arena-bao-bit-'+i,b=>{
-    point(b,0,0,0,2.3,.68,1.8,0x69462e);
-    point(b,0,0,.57,2.1,.32,.8,palette.accent,0,.96);
-    for(const side of [-1,1])point(b,side*1.14,0,0,.35,.4,2.4,palette.secondary,0,.8);
-  })):[];
+  const baoBits=arena.format==='A-05'?Array.from({length:6},(_,i)=>{
+    // lookAt turns +Z to the aim, so the drone is built nose to +Z here.
+    const bit=new T.Mesh(bitGeometry().rotateY(Math.PI),bitMaterial());bit.name='arena-bao-bit-'+i;bit.scale.setScalar(1.25);bit.visible=false;root.add(bit);return bit;
+  }):[];
   root.userData.updateFieldObjects=run=>{
     const t=run.time;
     if(water)water(t);

@@ -56,7 +56,7 @@ export class ContactEffects{
           burst*=smoothstep(open*.62-.20,open*.62+.16,r+.10*(1.-t))*cool;
           float front=exp(-pow((r-.88*open)*17.,2.))*(1.-t)*(.10+.17*heavy);
           float glow=exp(-r*r*11.)*flash*.30;
-          vec3 ink=team>2.5?vec3(1.,.50,.13):team>1.5?vec3(.26,.74,1.):team>.5?vec3(1.,.20,.055):vec3(1.,.42,.085);
+          vec3 ink=team>2.5?vec3(1.,.50,.13):team>1.5?vec3(1.,.66,.34):team>.5?vec3(1.,.20,.055):vec3(1.,.42,.085);
           vec3 color=ink*(glow+front)+mix(ink,vec3(1.,.95,.84),clamp(core+cool*.55-r*.35,0.,1.))*(core+burst*1.15);
           float alpha=clamp(core+burst*.8+glow*.35,0.,1.)*opacity;
           color*=opacity;if(max(alpha,color.r+color.b)<.012)discard;

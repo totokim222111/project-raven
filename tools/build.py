@@ -561,7 +561,9 @@ def build(dev=False):
             "content/emplacements", "engine/emplacement-control", "engine/emplacement-budget", "engine/enemy-projectiles",
             "engine/announced-shots", "engine/incoming-threats",
             # TURRET-VISUAL: turret part rigs, world telegraphs, smoke ribbons and the projectile display hints.
-            "render/turret-models", "render/turret-warnings", "render/smoke-ribbons", "render/ordnance",
+            "render/turret-models", "render/turret-warnings", "render/smoke-ribbons", "render/ordnance", "render/plasma-shot", "render/bit-drones", "render/optics",
+            # RIVAL-HULL: the named machines, their hinges, sockets and lamps.
+            "render/rival-catalog", "render/rival-stance", "render/rival-sockets", "render/rival-hull",
             # DISPLAY-SCALE: cockpit units (x3 m, km/h) in the frame sheet and the generated objective/feature text.
             "ui/frame-specs", "content/campaign/mission-rhythm", "content/campaign/support-plans",
             # MISSILE-2: launch mode table of the guided weapons (vertical / front).

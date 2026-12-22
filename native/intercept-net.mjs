@@ -205,7 +205,9 @@ export function approach(r,u,dt){
   p.age+=dt;
   const t=clamp(p.age/p.span,0,1);
   pose(u,p,t,dt);
-  const turn=clamp((t-.42)/.58,0,1),angle=bearing(u,r.actor)-p.yaw;
+  // Its own entrance picture needs a face: from that cut on it slides in looking at the pilot.
+  if(r.route?.director?.film?.unit===u)p.faced=true;
+  const turn=p.faced?1:clamp((t-.42)/.58,0,1),angle=bearing(u,r.actor)-p.yaw;
   u.yaw=p.yaw+Math.atan2(Math.sin(angle),Math.cos(angle))*turn*turn*(3-2*turn);
   if(!before||before<p.span*.67&&t>=.67){
     const flat=Math.max(1,Math.hypot(u.vx,u.vz));

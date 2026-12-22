@@ -3,7 +3,7 @@
 import {approach,monitor,transmission,receiveFlight} from './intercept-net.mjs';
 import {berthZ,ferryMotion} from './vessel-support.mjs';
 import {center,clamp,wallEntry} from '../engine/space.mjs';
-import {beginHush,headline,skipHush,tickHush} from './boss-hush.mjs';
+import {beginHush,entranceCamera,headline,skipHush,tickHush} from './boss-hush.mjs';
 
 const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -212,7 +212,7 @@ function departure(r,f,t){
   if(!c)return shot(a,b,ease(t/f.duration));
   return t<splice?shot(a,b,ease(t/splice)):shot(c,d,ease((t-splice)/(f.duration-splice)));
 }
-export function filmCamera(r){
+export function filmCamera(r,sun){
   const s=r.route,f=s?.director?.film;
   if(!f)return null;
   const t=f.age,p=ease(t/f.duration),n=r.stage.episode;
@@ -239,10 +239,10 @@ export function filmCamera(r){
     return camera(o.x+5.6-p*2,o.y+3.1,o.z+6.1-p*1.5,o.x,o.y,o.z,36);
   }
   if(f.kind==='arrival'){
-    // A headline hull fills the frame from the first moment, seen from below against the sky.
-    const u=f.unit,o=center(u),near=r.route.hush?.cast.includes(u),distance=near?lerp(5.4,3.9,p)*Math.max(4.3,u.radius):lerp(75,22,p);
+    if(r.route.hush?.cast.includes(f.unit))return entranceCamera(r,f,sun);
+    const u=f.unit,o=center(u),distance=lerp(75,22,p);
     const dx=r.actor.x-u.x,dz=r.actor.z-u.z,flat=Math.hypot(dx,dz)||1;
-    const side=near?lerp(-.3,.2,p)*distance:lerp(-19,9,p),drop=near?lerp(.38,.13,p)*distance:lerp(24,5,p);
+    const side=lerp(-19,9,p),drop=lerp(24,5,p);
     return camera(o.x+(dx*distance-dz*side)/flat,Math.max(2,o.y-drop),o.z+(dz*distance+dx*side)/flat,
       o.x,o.y+.25,o.z,lerp(41,34,p));
   }
