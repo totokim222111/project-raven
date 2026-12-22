@@ -1440,7 +1440,7 @@ export class BattleView{
       const fw=Math.round(r.domElement.width*b.scale),fh=Math.round(r.domElement.height*b.scale);
       const bloom=b.filmMode==='lite'?0:.19+response.heat*.042;
       if(!projectFilm(r,this.scene,this.camera,{width:fw,height:fh,samples:b.filmSamples,dockSun,exposure:1.03,rush:amount,kickX:lateral,kickY:response.height,
-        hit:this.lowMotion?0:response.red,streak:.4+response.heat*.16,vignette:.31,bloom}))r.render(this.scene,this.camera);
+        hit:this.lowMotion?0:response.red,streak:.4+response.heat*.16,vignette:.31,bloom,silhouette:this.entranceOutline()}))r.render(this.scene,this.camera);
     }else if(this.stage.sounding){
       this.fieldBatches.field.userData.preWater?.(r,this.scene,this.camera,this.run?.actor,false,b);
       if(b.scale<.98&&this.film.target.width<r.domElement.width)this.film.drawScaled(r,this.scene,this.camera,amount);
@@ -1453,6 +1453,13 @@ export class BattleView{
     else if(this.quality!=='low'||amount>0)this.film.draw(r,this.scene,this.camera,this.optics,amount,this.quality==='low');
     else r.render(this.scene,this.camera);
     this.combiner.drawFlat(r);
+  }
+  // A boss cut opens on an outline: the hull stays dark until its theme lands. Flat view only.
+  entranceOutline(){
+    const run=this.run,shade=this.lowMotion?null:run?.stage.mission?.entranceShade?.(run);
+    if(!shade)return null;
+    const c=this.camera,m=c.matrixWorldInverse.elements,{x,y,z}=shade.at;
+    return {amount:shade.amount,range:Math.max(1,-(m[2]*x+m[6]*y+m[10]*z+m[14]))+shade.depth};
   }
   recordHeadsetFrame(seconds,boost){
     if(!(seconds>0&&seconds<1))return;

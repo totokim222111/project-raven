@@ -1,6 +1,7 @@
 // Navigation overlay for the existing 800 x 500 virtual glass. On a headset
 // only the lower instrument band changes. No full-field fades or camera moves.
 import {clamp} from '../engine/space.mjs';
+import {sinceBeat} from './boss-hush.mjs';
 const small='Consolas,monospace',font='"Pretendard","Malgun Gothic",sans-serif';
 const ice='#93e9ec',white='#f2f8f7',gold='#ffd494';
 const serial=n=>String(n).padStart(2,'0');
@@ -66,8 +67,10 @@ export function filmGlass(r,c,box,layer,reduced){
   const [code,name,hint]=copy(r,f),xr=box.projected;
   const [x,y,w,h]=xr?[180,314,440,112]:[box.x,box.y,box.width,box.height];
   const t=f.age,chart=f.kind==='chart',route=chart&&!xr&&w>560;
-  const edge=f.kind==='manifest'||f.kind==='interception'||f.kind==='crossing'?t:Math.min(t,f.duration-t);
+  const beat=sinceBeat(r);
+  const edge=beat!=null?Math.min(beat*2.2,f.duration-t):f.kind==='manifest'||f.kind==='interception'||f.kind==='crossing'?t:Math.min(t,f.duration-t);
   const opacity=clamp(edge*3.7,0,1);
+  if(xr&&beat<0&&beat!=null)return;
   const pulse=route&&!reduced?Math.floor(t*8)/8:0;
   layer('passage-film',[x,y,w,h],[code,name,hint,pulse,Math.floor(opacity*10)],()=>{
     c.save();

@@ -344,7 +344,7 @@ export class ContractSortie extends Sortie{
     const live=this.units.filter(u=>u.hp>0&&!u.departed&&u.intro?.started&&this.stage.intro?.[u.id]);
     const u=live.find(u=>!u.intro.ended)??live[0];
     const cue=u&&this.stage.intro[u.id];
-    if(!cue)return 'boss-ace-a';
+    if(!cue)return this.stage.mission?.bossTrack?.(this)??'boss-ace-a';
     if(cue.musicTrack&&scoreTracks[cue.musicTrack])return cue.musicTrack;
     if(cue.type==='B3')return 'boss-giant';
     const name=cue.card?.name??'';

@@ -96,6 +96,7 @@ uniform float shutter;
 uniform sampler2D corners;
 uniform vec3 hazeTint;
 uniform float obscurance;
+uniform vec2 silhouette;
 vec3 horizon(vec2 uv,float z){
   vec3 p=texture2D(corners,uv).xyz;
   // Only use neighbours on this surface. This keeps antenna edges
@@ -122,6 +123,13 @@ void main(){
   float edge=dot(d,d);
   vec3 col=texture2D(image,pt).rgb;
   if(obscurance>.0)col=recesses(col);
+  if(silhouette.x>.0){
+    // Lamps, eyes and drive flames keep their level.
+    float z=texture2D(rangeMap,pt).x;
+    float dist=lens.x*lens.y/max(.0001,lens.y-z*(lens.y-lens.x));
+    float lit=smoothstep(1.05,1.9,max(col.r,max(col.g,col.b)));
+    col*=1.-silhouette.x*.93*(1.-lit)*(1.-smoothstep(silhouette.y,silhouette.y*1.3,dist));
+  }
   if(lens.w>.0){
     float z=texture2D(rangeMap,pt).x;
     float dist=lens.x*lens.y/max(.0001,lens.y-z*(lens.y-lens.x));
@@ -200,7 +208,7 @@ function pool(r){
   const screen=new T.BufferGeometry();
   screen.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
   const filter=pass(bloom,{image:null,pixel:new T.Vector2(),pass:0});
-  const resolve=pass(finish,{corners:trough.texture,hazeTint:new T.Vector3(),obscurance:0,rangeMap:target.depthTexture,lens:new T.Vector4(),image:target.texture,halo:soft.texture,impulse:new T.Vector3(),pixel:new T.Vector2(),grade:new T.Vector4(),toneMappingExposure:1,shutter:1});
+  const resolve=pass(finish,{corners:trough.texture,hazeTint:new T.Vector3(),obscurance:0,silhouette:new T.Vector2(),rangeMap:target.depthTexture,lens:new T.Vector4(),image:target.texture,halo:soft.texture,impulse:new T.Vector3(),pixel:new T.Vector2(),grade:new T.Vector4(),toneMappingExposure:1,shutter:1});
   const mesh=new T.Mesh(screen,resolve);mesh.frustumCulled=false;
   const value={supported,samples,target,soft,smear,under,trough,mesh,filter,resolve,eye:new T.Camera()};
   const dispose=()=>{
@@ -211,7 +219,7 @@ function pool(r){
   r.xr.addEventListener('sessionstart',dispose);r.domElement.addEventListener('webglcontextlost',dispose);
   pools.set(r,value);return value;
 }
-export function projectFilm(r,scene,camera,{exposure=.97,bloom=.17,vignette=.32,streak=.2,rush=0,kickX=0,kickY=0,hit=0,shutter=1,width,height,focus=0,aperture=0,dockSun=null,samples=4}={}){
+export function projectFilm(r,scene,camera,{exposure=.97,bloom=.17,vignette=.32,streak=.2,rush=0,kickX=0,kickY=0,hit=0,shutter=1,width,height,focus=0,aperture=0,dockSun=null,samples=4,silhouette=null}={}){
   if(r.xr.isPresenting||r.getRenderTarget())return false;
   const p=pool(r);if(!p)return false;
   const wantSamples=pickSamples(p.supported,samples);
@@ -225,7 +233,7 @@ export function projectFilm(r,scene,camera,{exposure=.97,bloom=.17,vignette=.32,
   }
   const {target,soft,smear,under,trough,mesh,filter,resolve,eye}=p;
   const w=Math.max(2,Math.round(width||r.domElement.width)),h=Math.max(2,Math.round(height||r.domElement.height));
-  const needsDepth=Boolean(dockSun||aperture>0);
+  const needsDepth=Boolean(dockSun||silhouette||aperture>0);
   target.resolveDepthBuffer=needsDepth;
   target.setSize(w,h);
   const doBloom=bloom>.001;
@@ -265,6 +273,7 @@ export function projectFilm(r,scene,camera,{exposure=.97,bloom=.17,vignette=.32,
     mesh.material=resolve;
     const u=resolve.uniforms;
     u.impulse.value.set(kickX,kickY,hit);
+    u.silhouette.value.set(silhouette?.amount??0,silhouette?.range??0);
     u.shutter.value=shutter;u.pixel.value.set(1/w,1/h);u.grade.value.set(doBloom?bloom:0,rush,streak,vignette);
     u.toneMappingExposure.value=exposure;
     u.lens.value.set(camera.near,camera.far,focus,aperture*h/900);

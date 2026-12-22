@@ -164,7 +164,11 @@ export class ScorePlayer{
       for(const other of this.tracks.values())if(other!==t){
         this.stopTrack(other,other.key===previous?.82:0,true);
       }
-      if(t.gain)fade(t.gain.gain,t.level*(this.shadeLevel??1),this.ctx.currentTime,previous&&previous!==t.key?.94:this.shadeFade??.42);
+      const level=t.level*(this.shadeLevel??1),now=this.ctx?.currentTime??0,struck=!previous&&this.attack;
+      if(t.gain)fade(t.gain.gain,struck?level*1.35:level,now,previous&&previous!==t.key?.94:struck||(this.shadeFade??.42));
+      // Struck out of silence: the first bar leans in, then settles to the mixed level.
+      if(t.gain&&struck)t.gain.gain.linearRampToValueAtTime(level,now+1.6);
+      this.attack=null;
       this.audible=t.key;
     }).catch(()=>{
       if(t.token!==token)return;

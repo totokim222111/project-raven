@@ -3,6 +3,7 @@
 import {approach,monitor,transmission,receiveFlight} from './intercept-net.mjs';
 import {berthZ,ferryMotion} from './vessel-support.mjs';
 import {center,clamp,wallEntry} from '../engine/space.mjs';
+import {beginHush,headline,skipHush,tickHush} from './boss-hush.mjs';
 
 const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -32,9 +33,13 @@ export function board(r,record,retry=false){
 }
 export function arrivalShot(r,units){
   const s=r.route,d=s?.director,n=r.stage.episode;
-  if(!d||d.fast||d.film||!shots.has(n))return;
-  const rival=units.find(u=>u.inbound&&u.spec.boss&&u.faction==='enemy');
-  if(!rival||d.seen.has(rival.id)||r.units.some(u=>u.faction==='enemy'&&alive(u)&&!units.includes(u)&&!u.spec.fieldModel))return;
+  if(!d||d.fast||d.film)return;
+  beginHush(r,units);
+  // Every headline boss gets a cut on a flat screen. Armoured line units keep theirs only in the
+  // listed ports, and so does the headset: a cut there would hold the seat, so it gets the sound alone.
+  const rival=(shots.has(n)||!d.seated?units.find(headline):null)??(shots.has(n)?units.find(u=>u.inbound&&u.spec.boss&&u.faction==='enemy'):null);
+  // The Leviathan's heart sits inside the hull. No camera out here can see it.
+  if(!rival||rival.type==='heart'||d.seen.has(rival.id)||r.units.some(u=>u.faction==='enemy'&&alive(u)&&!units.includes(u)&&!u.spec.fieldModel))return;
   d.seen.add(rival.id);
   play(r,'arrival',rival.type==='astral'?1.94:3.02,rival);
 }
@@ -54,6 +59,8 @@ export function directStep(r,s){
 export function tickDirection(r,input,dt){
   const s=r.route,d=s?.director;
   if(!d)return false;
+  d.seated=!!input.xrInput;
+  tickHush(r,dt);
   const film=d.film;
   if(!film){monitor(r);return false;}
   const first=r.stage.episode===1;
@@ -92,6 +99,7 @@ export function tickDirection(r,input,dt){
   if(skip||film.age>=film.duration){
     if(skip){
       r.cinematicSkipped=true;
+      if(kind==='arrival')skipHush(r);
       if(kind==='chart'&&d.opening){
         r.comms.skip(d.opening);r.comms.skip('net-order');s.started=true;
       }
@@ -231,10 +239,11 @@ export function filmCamera(r){
     return camera(o.x+5.6-p*2,o.y+3.1,o.z+6.1-p*1.5,o.x,o.y,o.z,36);
   }
   if(f.kind==='arrival'){
-    const u=f.unit,o=center(u),distance=lerp(75,22,p);
+    // A headline hull fills the frame from the first moment, seen from below against the sky.
+    const u=f.unit,o=center(u),near=r.route.hush?.cast.includes(u),distance=near?lerp(5.4,3.9,p)*Math.max(4.3,u.radius):lerp(75,22,p);
     const dx=r.actor.x-u.x,dz=r.actor.z-u.z,flat=Math.hypot(dx,dz)||1;
-    const side=lerp(-19,9,p);
-    return camera(o.x+(dx*distance-dz*side)/flat,Math.max(2,o.y-lerp(24,5,p)),o.z+(dz*distance+dx*side)/flat,
+    const side=near?lerp(-.3,.2,p)*distance:lerp(-19,9,p),drop=near?lerp(.38,.13,p)*distance:lerp(24,5,p);
+    return camera(o.x+(dx*distance-dz*side)/flat,Math.max(2,o.y-drop),o.z+(dz*distance+dx*side)/flat,
       o.x,o.y+.25,o.z,lerp(41,34,p));
   }
   if(n===1){

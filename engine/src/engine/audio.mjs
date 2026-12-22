@@ -446,9 +446,28 @@ export class Sound{
       this.introScoreRun=run;
       this.score.prepare(resolve('boss'));
     }
+    if(run.stage.mission?.bossTracks&&this.bossScoreRun!==run){
+      this.bossScoreRun=run;
+      for(const track of run.stage.mission.bossTracks(run))this.score.prepare(track);
+    }
+    this.duckDeck(run.stage.mission?.deckLevel?.(run)??1);
     const key=resolve(missionScore(run));
-    if(key==='silent'){if(this.key)this.score.stop(.12);return;}
+    if(key==='silent'){
+      if(this.key)this.score.stop(.12);
+      if(!this.scoreHeld){this.scoreHeld=true;this.score.prepare(resolve('boss'));}
+      return;
+    }
+    if(this.scoreHeld){
+      // A theme that follows silence starts on its first beat instead of fading in.
+      this.scoreHeld=false;
+      if(key.startsWith('boss'))this.score.attack=.03;
+    }
     if(key!==this.key)this.music(key);else this.score.ensure();
+  }
+  duckDeck(level){
+    if(!this.ctx||level===(this.deckLevel??1))return;
+    ramp(this.combat.gain,.78*level,this.ctx.currentTime,level<1?.14:.05);
+    this.deckLevel=level;
   }
   voice(id,channel='ally',onStart,speaker){
     if(!this.muted)return this.radio?.play(id,channel,onStart,null,channel,speaker);
@@ -461,7 +480,7 @@ export class Sound{
   }
   resumeStory(){this.radio?.resume('story');}
   stopVoice(channel){this.radio?.stop(channel);}
-  recover(){this.mech?.silence(true);this.score.stop();}
+  recover(){this.mech?.silence(true);this.score.stop();this.scoreHeld=false;this.duckDeck(1);}
   stop(){this.stopVoice();this.recover();}
   pause(preserveStory=false){
     this.radio?.stop(undefined,preserveStory);

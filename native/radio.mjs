@@ -173,6 +173,8 @@ export class ContractRadio {
       return;
     }
     if(this.previous?.busy)return;
+    // A boss entrance owns the air until its theme has landed.
+    if(this.run.stage.mission.holdsRadio?.(this.run))return;
     this.previous=null;
     if(this.time<this.nextAt-1e-8&&this.queue.length)return;
     const current=this.run.stage.mission.keepQueuedRadio;

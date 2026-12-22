@@ -6,6 +6,7 @@ import {pressureAlert} from '../engine/enemy-projectiles.mjs';
 import {isWalkway,pressureDeck,contactTrack} from './footfall.mjs';
 import {board,directStep,finishDirection,filmCamera,tickDirection,arrivalShot} from './crossing-film.mjs';
 import {filmGlass} from './chart-glass.mjs';
+import {bossTrack,bossTracks,deckLevel,entranceShade,holdsRadio,scoreCue} from './boss-hush.mjs';
 import {approach,receiveFlight,listen} from './intercept-net.mjs';
 import {enemies} from '../content/stages.mjs';
 import {serial,contracts,intercom,pilotSignals} from './season.mjs';
@@ -310,6 +311,7 @@ function rules(d,plan){
     beginReel:board,stepCinematic:tickDirection,filmCamera,filmGlass,approach,
     cinematic:r=>r.route?.director?.film,
     receiveFlight(r,units){receiveFlight(r,units);arrivalShot(r,units);},
+    musicCue:scoreCue,bossTrack,bossTracks,deckLevel,entranceShade,holdsRadio,
     ...(plan.damage&&{damage:plan.damage}),hudAlert(r){
       const main=plan.hudAlert?.(r);
       return main?.danger?main:pressureAlert(r)??main;
