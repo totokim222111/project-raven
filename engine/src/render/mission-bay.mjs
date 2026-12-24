@@ -10,8 +10,10 @@ import {MissionBoard} from './mission-board.mjs';
 import {HangarPointers,boardSurface,handTracking} from './hangar-pointer.mjs';
 import {deckPlates} from './yard-deck.mjs';
 import {frontEpoch,frontYaw,headPose,seatEye} from './xr-front.mjs';
+import {RavenHangarFinish,loadRavenHangarFinish} from './raven-hangar-finish.mjs';
 
-const dockX=2.92,dockZ=-6.65,dockY=-2.05;
+// The cradle stands to the right of the lectern, near enough that the machine shows past the edge of the report.
+const dockX=4.3,dockZ=-4.3,dockY=-2.05,dockTurn=-.52,rail=3.2;
 const steel=0x516674,iron=0x344550,shadow=0x202d37,brushed=0x93a7aa;
 const oxide=0x955235,ochre=0xd49c53,lamp=0xc3fbff,amber=0xffb664;
 const box=(b,x,y,z,w,h,d,c,em=0)=>b.part('box',x,y,z,w,h,d,c,0,0,0,em);
@@ -24,66 +26,129 @@ function cladding(b,finish,draw){
   (b.cladding??=[]).push([first,b.glow.length,finish]);
 }
 
-// Environment light is defined in the hangar's coordinate system and costs a single textured pass.
-// The narrow reflections follow the physical luminaires, including when the pilot walks around the hull.
-function workshopSteel(){
-  const material=new T.ShaderMaterial({
-    uniforms:{roomFromWorld:{value:new T.Matrix4()},paint:{value:null},equipment:{value:null},deckPlate:{value:deckPlates},release:{value:0}},
+// The room is lit by the lamps that hang in it, like the hangar next door (native/hall-headset.mjs), folded into closed
+// forms: four trusses of roof fittings count as four long strips, the lamps on the ribs as the nearest one, and the
+// screen on the lectern lights what stands in front of it. The polish looks at the room itself, wall band by wall band.
+let dust;
+function grainSheet(){
+  if(typeof document==='undefined')return null;
+  dust??=new T.TextureLoader().load(new URL('../../assets/flight/tide/field.png',import.meta.url).href);
+  dust.wrapS=dust.wrapT=T.RepeatWrapping;dust.anisotropy=2;return dust;
+}
+export function workshopSteel(){
+  const material=new T.ShaderMaterial({name:'result-bay-steel',
+    uniforms:{roomFromWorld:{value:new T.Matrix4()},paint:{value:null},equipment:{value:null},deckPlate:{value:deckPlates},grain:{value:grainSheet()},
+      release:{value:0},lectern:{value:new T.Vector3(0,.045,-2.2)}},
     vertexShader:`
       uniform mat4 roomFromWorld;
       attribute vec3 tint,edgeDistance;attribute float glow,finish;
-      varying vec3 P,N,ink,border;varying float lit,surface;varying vec2 panel;
+      varying vec3 P,N,V,ink,border;varying float lit,surface;varying vec2 panel;
       void main(){
         mat4 local=roomFromWorld*modelMatrix;
-        P=(local*vec4(position,1.)).xyz;N=normalize(mat3(local)*normal);ink=tint;lit=glow;panel=uv;border=edgeDistance;surface=finish;
+        P=(local*vec4(position,1.)).xyz;N=normalize(mat3(local)*normal);V=(roomFromWorld*vec4(cameraPosition,1.)).xyz-P;
+        ink=tint;lit=glow;panel=uv;border=edgeDistance;surface=finish;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      uniform mat4 roomFromWorld;uniform sampler2D paint,equipment,deckPlate;uniform float release;
-      varying vec3 P,N,ink,border;varying float lit,surface;varying vec2 panel;
+      uniform sampler2D paint,equipment,deckPlate,grain;uniform float release;uniform vec3 lectern;
+      varying vec3 P,N,V,ink,border;varying float lit,surface;varying vec2 panel;
+      float sat(float x){return clamp(x,0.,1.);}
+      // What a polished face sees along r: the washed walls, the band of windows, the dark roof and its fittings.
+      vec3 roomLook(vec3 r,float rough,vec3 hue){
+        vec2 s=vec2(r.x<0.?-1.:1.,r.z<0.?-1.:1.);
+        float tx=(8.18*s.x-P.x)/(r.x+s.x*.0001),tz=((s.y<0.?-13.5:7.76)-P.z)/(r.z+s.y*.0001),t=max(0.,min(tx,tz));
+        float y=P.y+r.y*t,soft=.10+rough*1.5;
+        vec3 c=mix(vec3(.013,.015,.018),vec3(.082,.094,.106),smoothstep(-2.9,1.,y)*smoothstep(6.4,3.4,y));
+        c+=vec3(.075,.105,.130)*smoothstep(2.04-soft,2.04+soft,y)*smoothstep(3.26+soft,3.26-soft,y)*step(tx,tz);
+        float roof=(4.62-P.y)/max(.0001,r.y);
+        if(r.y>.03&&roof>0.){
+          vec3 k=P+r*roof;
+          float dz=k.z+10.5-5.5*clamp(floor((k.z+10.5)/5.5+.5),0.,3.),dx=min(abs(k.x+4.65),min(abs(k.x-1.35),abs(k.x-5.15)))-.75;
+          float w=.13+(.035+rough*rough)*roof*1.15;
+          c=mix(c,vec3(.017,.019,.022),smoothstep(t,t*.8,roof));
+          c+=hue*6.4*(.13/w)*exp(-dz*dz/(w*w))*smoothstep(w,-w,dx)*smoothstep(t*1.06,t*.96,roof);
+        }
+        return c;
+      }
       void main(){
-        vec3 n=normalize(N),v=normalize((roomFromWorld*vec4(cameraPosition,1.)).xyz-P);
-        vec3 key=normalize(vec3(-3.,5.5,-2.5)-P);
-        vec3 work=normalize(vec3(6.8,1.65,-3.9)-P);
-        float k=max(0.,dot(n,key)),w=max(0.,dot(n,work)),up=clamp(n.y*.5+.5,0.,1.);
-        vec3 lighting=vec3(.085,.14,.19)+vec3(.08,.14,.20)*up+vec3(.65,.88,1.03)*k+vec3(.78,.39,.15)*w;
-        vec3 albedo=ink;
-        if(surface>1.5&&surface<2.5&&n.y>.7){
-          vec3 patina=texture2D(deckPlate,P.xz*.225+vec2(.17,.34)).rgb;
-          float wear=smoothstep(.17,.62,patina.g);
-          albedo=mix(ink,patina*patina,.38)*(.39+wear*1.10);
-        }else if(surface>.5&&surface<1.5){
-          vec2 fac=abs(n.x)>.78?P.zy:P.xy;
-          vec3 panelColor=texture2D(equipment,fac*vec2(.245,.30)+vec2(.22,.34)).rgb;
-          albedo=mix(ink,panelColor*panelColor,.44)*(.38+.87*smoothstep(.14,.65,panelColor.g));
+        vec3 g=normalize(N),n=g,view=V;float range=length(view);view/=range;
+        vec3 an=abs(g);vec2 plane=an.y>max(an.x,an.z)?P.xz:an.x>an.z?vec2(P.z,P.y):P.xy;
+        float tone=dot(ink,vec3(.25,.60,.15)),warm=smoothstep(.02,.10,ink.r-ink.b);
+        float ground=step(1.5,surface)*step(surface,2.5)*step(.7,g.y),rack=step(.5,surface)*step(surface,1.5),hull=step(2.5,surface)*step(surface,3.5);
+        vec4 big=texture2D(grain,plane*.053+.17),fine=texture2D(grain,plane*.57);
+        vec3 base,swell=g;float metal=0.,rough=.5,open=1.;
+        if(ground>.5){
+          // Coated plates, polished where boots and carts run and scraped down to the primer between.
+          vec3 plate=texture2D(deckPlate,P.xz*.225+vec2(.17,.34)).rgb;
+          float wear=smoothstep(.17,.62,plate.g);
+          base=mix(plate*plate,vec3(plate.g*plate.g),.45)*mix(.20,.50,big.r)*vec3(.95,1.,1.05);
+          rough=clamp(mix(.10,.42,smoothstep(.34,.70,plate.g+.8*(big.g-.5)))+.12*(fine.r-.5),.09,.8);
+          open=mix(.45,1.,wear);
+          swell=normalize(g+vec3(big.g-.5,0.,big.b-.5)*.016);
+          n=normalize(g+vec3(fine.g-.5,0.,fine.b-.5)*.05*(1.-smoothstep(4.,14.,range)));metal=.06;
+        }else if(rack>.5){
+          vec3 box=texture2D(equipment,(an.x>.78?P.zy:P.xy)*vec2(.245,.30)+vec2(.22,.34)).rgb;
+          base=mix(box*box,vec3(dot(box*box,vec3(.3,.5,.2))),.35)*mix(.42,.66,big.r)*vec3(.97,1.,1.02);
+          open=mix(.35,1.,smoothstep(.10,.42,box.g));metal=.25;rough=.46+.2*(fine.r-.5);
         }else{
-          vec3 patina=texture2D(paint,panel*(surface>2.5 && surface<3.5 ? .81 : .58)).rgb;
-          albedo*=.55+.59*smoothstep(.34,.83,patina.g);
+          float bare=smoothstep(.24,.38,tone)*(1.-warm)*(1.-hull);
+          vec3 drawn=texture2D(paint,mix(plane*.235+vec2(.07,.21),panel*.81,hull)).rgb;
+          float line=dot(drawn,vec3(.3,.5,.2)),broad=(1.-smoothstep(.22,.36,tone))*(1.-hull),gap=(1.-smoothstep(.40,.72,line))*mix(broad*.8,.5,hull);
+          base=mix(mix(ink,vec3(tone),.72)*vec3(.94,1.,1.05),ink*vec3(.80,.70,.58),warm)*mix(.60,.74,bare)*mix(.74,1.16,big.r);
+          base=mix(base,ink*mix(.62,.88,big.r),hull);
+          base=mix(base,vec3(.010,.010,.011),gap*.8);
+          base=mix(base,vec3(.30,.16,.045),smoothstep(.10,.26,drawn.r-drawn.b)*broad*.5);
+          // Drips below every ledge and grime that climbs from the floor.
+          float streak=smoothstep(.54,.86,big.b*.6+fine.a*.45)*(1.-smoothstep(.55,.85,an.y))*(1.-hull);
+          base=mix(base,base*vec3(.46,.40,.35)+vec3(.006,.004,.002),streak*.5);
+          base*=mix(.60,1.,smoothstep(-2.6,-1.1,P.y+(1.-step(.5,an.y))*.3));
+          metal=mix(mix(.12,.85,bare),.18,hull);rough=clamp(mix(.50,.36,bare)-.08*hull+.15*(big.g-.5)+.14*(fine.r-.5)+.12*gap,.2,.9);
+          open=1.-.4*gap;
         }
-        vec3 col=albedo*lighting;
-        vec3 r=reflect(-v,n);float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
-        float ribbon=pow(max(0.,dot(r,normalize(vec3(-.55,.72,-.44)))),21.);
-        float warm=pow(max(0.,dot(r,work)),44.);
-        col+=vec3(.17,.29,.35)*ribbon*(.32+rim)+vec3(.47,.24,.08)*warm;
-        col+=vec3(.029,.055,.074)*rim;
-        if(surface>2.5&&surface<3.5){
+        base=max(base,vec3(.006));
+        n=normalize(n-view*min(0.,dot(n,view)-.05)*1.01);
+        float nv=sat(dot(n,view)),e=1.-nv,e2=e*e,lean=mix(smoothstep(.02,.16,dot(g,view)),1.,ground);
+        vec3 F0=mix(vec3(.045),base,metal),coat=base*(1.-metal),sheen=F0+(max(vec3(1.-rough),F0)-F0)*e2*e2*e*lean;
+        // Corners, the space below the bridge, the feet of the lectern and of the machine.
+        vec4 near=exp(-vec4(1.6*max(0.,8.18-abs(P.x)),1.05*max(0.,5.82-P.y),1.4*max(0.,P.y+2.67),1.5*max(0.,min(P.z+13.5,7.76-P.z))))*(1.-an.xyyz);
+        open*=(1.-.52*near.x)*(1.-.62*near.y)*(1.-.5*near.z)*(1.-.5*near.w);
+        vec2 below=max(abs(P.xz-vec2(-1.02,1.86))-vec2(3.84,5.11),vec2(0.));
+        open*=1.-.82*exp(-2.6*dot(below,below))*step(P.y,-1.45);
+        vec2 stand=(P.xz-lectern.xz-vec2(0.,-.22))/vec2(1.15,.46),foot=(P.xz-vec2(${dockX.toFixed(2)},${dockZ.toFixed(2)}))*vec2(.76,.76);
+        open*=1.-.60*exp(-dot(stand,stand))*ground*step(-1.5,P.y);
+        open*=1.-.58*exp2(-1.5*dot(foot,foot))*step(P.y,-1.92)*sat(g.y);
+
+        vec3 hue=mix(vec3(.82,.95,1.),vec3(1.,.80,.56),smoothstep(-.5,5.,P.x));
+        vec4 dz=vec4(-10.5,-5.,.5,6.)-P.z;float up=4.62-P.y;vec4 dd=dz*dz+up*up+.3;
+        vec3 fall=hue*dot(max(n.z*dz+n.y*up,0.)*max(up,0.)/(dd*sqrt(dd)),vec4(3.3));
+        vec3 q=vec3(P.x<0.?-6.46:6.46,5.06,clamp(floor((P.z+2.9)/5.05+.5),-2.,2.)*5.05-2.9)-P;float qq=dot(q,q)+.02,qi=inversesqrt(qq);
+        fall+=vec3(.84,.95,1.)*15.*sat(dot(n,q)*qi)*sat(q.y*qi*1.1)/(.7+qq);
+        q=vec3(clamp(P.x,lectern.x-1.1,lectern.x+1.1),clamp(P.y,lectern.y-.5,lectern.y+.6),lectern.z)-P;qq=dot(q,q)+.02;qi=inversesqrt(qq);
+        fall+=vec3(.13,.30,.34)*sat(dot(n,q)*qi)*sat(-q.z*qi)/(.5+qq);
+        vec3 rgb=(coat+base*metal*.4)*(mix(vec3(.050,.053,.058),vec3(.135,.152,.170),n.y*.5+.5)*open+fall*mix(.42,1.,open)*mix(1.,.6,metal));
+        // Two work floods over the cradle.
+        float reach=1.-smoothstep(2.4,6.0,length(P.xz-vec2(${dockX.toFixed(2)},${dockZ.toFixed(2)})));
+        if(reach>.001&&P.y<4.){
+          const vec3 key=vec3(-.3580,.8054,.4720);
+          float nh=sat(dot(n,normalize(key+view))),r2=rough*rough*rough*rough,den=nh*nh*(r2-1.)+1.;
+          rgb+=vec3(1.05,.96,.84)*1.7*sat(dot(n,key))*reach*open*(coat+min(vec3(4.),F0*r2/max(.00001,3.14159*den*den)*.25));
+        }
+        rgb+=roomLook(reflect(-view,ground>.5?swell:n),rough,hue)*sheen*open*(1.15-.45*rough);
+        if(hull>.5){
           vec3 pixels=border/max(fwidth(border),vec3(.0001));
-          float lip=(1.-smoothstep(.12,1.28,min(min(pixels.x,pixels.y),pixels.z)))*(1.-lit);
-          float strip=smoothstep(.18,.28,r.y)*(1.-smoothstep(.45,.68,r.y));
-          col+=vec3(.16,.29,.36)*strip*(.13+.62*rim);
-          col=mix(col,col*.48+mix(vec3(.029,.061,.096),vec3(.52,.32,.16),w*w),lip*.67);
+          rgb+=base*.55*(1.-smoothstep(.2,1.4,min(min(pixels.x,pixels.y),pixels.z)))*open;
         }
-        float foot=exp2(-1.5*dot((P.xz-vec2(3.42,-6.65))*vec2(.82,.67),(P.xz-vec2(3.42,-6.65))*vec2(.82,.67)));
-        if(P.y < -1.92)col*=1.-.46*foot*up;
-        float launchLane=smoothstep(-12.,-2.,-P.z-15.*(1.-release));
-        col=mix(col,ink*(1.1+.45*release*launchLane),clamp(lit,0.,1.));
+        rgb=mix(rgb,vec3(.026,.033,.041),1.-exp(-max(0.,range-4.)*.013));
+        // Panes to the harbour at dusk, then whatever shines by itself.
+        float pane=step(.1,lit)*step(lit,.5);
+        rgb=mix(rgb,mix(vec3(.155,.115,.088),vec3(.042,.072,.104),sat((P.y-2.15)/.8))+sheen*roomLook(reflect(-view,n),.12,hue)*.8,pane);
+        float lane=smoothstep(-12.,-2.,-P.z-15.*(1.-release));
+        rgb=mix(rgb,mix(ink,vec3(1.),.42*smoothstep(.2,.42,ink.b))*(1.24+.45*release*lane)*mix(.35,1.,smoothstep(.02,.22,dot(g,view))),step(.5,lit));
         if(surface>3.5){
-          float distanceAlong=clamp((-P.z-3.)/10.,0.,1.);
-          float cleared=smoothstep(distanceAlong,distanceAlong+.12,release*1.15);
-          col=mix(ink*.69,vec3(.39,.99,.89),cleared);
+          float along=clamp((-P.z-3.)/10.,0.,1.);
+          rgb=mix(ink*.69,vec3(.39,.99,.89),smoothstep(along,along+.12,release*1.15));
         }
-        col=mix(col,vec3(.113,.175,.208),smoothstep(10.,31.,length(P))*.32);
-        gl_FragColor=vec4(col,1.);
+        gl_FragColor=vec4(max(rgb,vec3(0.)),1.);
         #include <colorspace_fragment>
       }`
   });
@@ -179,11 +244,11 @@ function serviceDeck(b){
     b.part('box',x,-2.031,z,.31,.034,.095,i%5?ochre:lamp,0,a,0,i%5?0:1);
   }
   for(const side of [-1,1]){
-    box(b,dockX+side*3.46,-2.49,-7.72,.43,.28,9.45,steel);
+    box(b,dockX+side*rail,-2.49,-8.25,.43,.28,10.3,steel);
     for(let i=0;i<8;i++){
-      const z=-11.8+i*1.20;
-      box(b,dockX+side*3.46,-2.31,z,.48,.12,.46,shadow);
-      cladding(b,4,()=>light(b,dockX+side*3.46,-2.24,z,.16,.018,.35,0xffc58a));
+      const z=-12.8+i*1.12;
+      box(b,dockX+side*rail,-2.31,z,.48,.12,.46,shadow);
+      cladding(b,4,()=>light(b,dockX+side*rail,-2.24,z,.16,.018,.35,0xffc58a));
     }
     const x=dockX+side*2.70;
     box(b,x,-.65,dockZ-1.35,.28,3.10,.31,oxide);
@@ -193,21 +258,22 @@ function serviceDeck(b){
   }
 }
 
+// Drawn about its own middle: it hangs over the cradle and turns with the machine.
 function hoist(b){
   for(const sign of [-1,1]){
-    const x=dockX+sign*1.31;
-    box(b,x,3.15,dockZ,.043,2.45,.045,brushed);
-    box(b,x+sign*.10,3.21,dockZ-.06,.031,2.33,.038,iron);
-    box(b,x,1.91,dockZ,.25,.31,.27,ochre);
-    b.link([x,1.85,dockZ],[x-sign*.23,1.52,dockZ],.11,brushed,.13);
-    b.part('round',x,1.91,dockZ+.139,.19,.06,.19,iron,pi/2);
-    b.part('round',x,4.08,dockZ,.45,.56,.45,brushed,0,0,pi/2);
-    light(b,x,2.02,dockZ+.15,.11,.038,.025,amber);
+    const x=sign*1.31;
+    box(b,x,3.15,0,.043,2.45,.045,brushed);
+    box(b,x+sign*.10,3.21,-.06,.031,2.33,.038,iron);
+    box(b,x,1.91,0,.25,.31,.27,ochre);
+    b.link([x,1.85,0],[x-sign*.23,1.52,0],.11,brushed,.13);
+    b.part('round',x,1.91,.139,.19,.06,.19,iron,pi/2);
+    b.part('round',x,4.08,0,.45,.56,.45,brushed,0,0,pi/2);
+    light(b,x,2.02,.15,.11,.038,.025,amber);
   }
-  box(b,dockX,4.36,dockZ,3.17,.40,.85,oxide);
-  box(b,dockX,4.13,dockZ,2.78,.13,.64,steel);
-  for(let j=0;j<6;j++)b.part('box',dockX-.77+j*.31,4.37,dockZ+.432,.105,.28,.035,ochre,0,0,-.46);
-  for(const x of [-.75,.75])light(b,dockX+x,4.055,dockZ,.52,.025,.28,0xffdda6);
+  box(b,0,4.36,0,3.17,.40,.85,oxide);
+  box(b,0,4.13,0,2.78,.13,.64,steel);
+  for(let j=0;j<6;j++)b.part('box',-.77+j*.31,4.37,.432,.105,.28,.035,ochre,0,0,-.46);
+  for(const x of [-.75,.75])light(b,x,4.055,0,.52,.025,.28,0xffdda6);
 }
 
 function door(b,side){
@@ -230,8 +296,8 @@ function door(b,side){
 function pedestal(b){
   for(const side of [-1,1]){
     box(b,side*1.247,0,0,.081,1.55,.13,iron);
-    b.link([side*.92,-.72,-.06],[side*.69,-1.49,-.34],.114,brushed,.145);
-    b.link([side*.69,-1.49,-.34],[side*.96,-1.49,.02],.102,iron,.13);
+    b.link([side*.92,-.72,-.06],[side*.69,-1.40,-.34],.114,brushed,.145);
+    b.link([side*.62,-1.37,-.42],[side*.94,-1.37,-.02],.13,iron,.12);
     for(const y of [-.66,.67])box(b,side*1.25,y,.074,.10,.18,.035,ochre);
   }
   box(b,0,0,-.036,2.51,1.50,.14,shadow);
@@ -276,7 +342,7 @@ export function displayFrame(id,material,outfit=null,inspect=null){
   root.name='mission-bay-docked-frame';
   root.position.set(dockX,dockY,dockZ);
   // Model forward is -Z. Present the chest and the weapon shoulders to the bridge.
-  root.rotation.y=3.34;
+  root.rotation.y=pi+dockTurn;
   const display={root,mesh,inspection,airframe:rig.airframe};
   if(id==='luna')mountArmor(display,id,true);
   return display;
@@ -290,6 +356,14 @@ export class MissionBay{
     this.material=workshopSteel();
     steelMesh(this.anchor,'mission-bay-structure',this.material,b=>{shell(b);serviceDeck(b);},true);
     this.hoist=steelMesh(this.anchor,'mission-bay-service-hoist',this.material,hoist);
+    this.hoist.position.set(dockX,0,dockZ);this.hoist.rotation.y=dockTurn;
+    // The machine wears the armour it wears in the hangar. Its maps were read there, so this answers at once.
+    this.stageFrom={value:new T.Matrix4()};
+    this.dressed=loadRavenHangarFinish().then(asset=>{
+      if(!asset||this.closed)return;
+      const still={neck:{value:new T.Vector3()},yaw:{value:0},swapPoint:{value:new T.Vector3(0,-99,0)},swapPulse:{value:0}};
+      this.finish=new RavenHangarFinish(asset,{uniforms:still},this.stageFrom);this.frameId=null;
+    }).catch(()=>{});
     this.doors=[-1,1].map(side=>{
       const m=steelMesh(this.anchor,'mission-bay-door-'+(side<0?'left':'right'),this.material,b=>door(b,side));
       m.position.set(1.6,0,-13.6);return m;
@@ -360,10 +434,20 @@ export class MissionBay{
     const id=Object.hasOwn(frames,frameId)?frameId:'commander';
     if(id!==this.frameId||outfit!==this.outfit){
       this.outfit=outfit;
-      this.clearFrame();this.frameId=id;this.display=displayFrame(id,this.material,outfit);this.anchor.add(this.display.root);
+      this.clearFrame();this.frameId=id;
+      const finish=id==='commander'&&outfit?this.finish:null;
+      this.display=displayFrame(id,this.material,finish?finish.palette(outfit):outfit);
+      try{finish?.mount(this.display,outfit);}
+      catch(error){
+        // Better the plain paint than no report.
+        console.warn('Result bay armour',error);this.finish=null;
+        this.clearFrame();this.display=displayFrame(id,this.material,outfit);
+      }
+      this.anchor.add(this.display.root);
     }
   }
   async warm(renderer,frameId,outfit){
+    await this.dressed;if(this.closed)return;
     this.mountFrame(frameId,outfit);
     // Compile the small button program and allocate its backing buffers under
     // the cover. The real report replaces this card on the next room entry.
@@ -387,6 +471,9 @@ export class MissionBay{
       this.stand.position.x=0;this.stand.rotation.y=0;
       this.panelTargets[0].sync();
     }
+    this.material.uniforms.lectern.value.copy(this.stand.position).z+=.097*this.stand.scale.z;
+    // Heights on the armour count from the cradle.
+    this.stageFrom.value.makeTranslation(-dockX,-dockY,-dockZ).multiply(this.material.uniforms.roomFromWorld.value);
     this.mountFrame(p.frameId,p.outfit);
     if(p.screen!==this.screen){
       this.screen=p.screen;
@@ -398,7 +485,7 @@ export class MissionBay{
     const settling=reduced?0:Math.pow(1-this.arrived,2);
     this.display.root.position.y=dockY+.09*settling;
     this.hoist.position.y=.30*settling+release*.90;
-    this.hoist.position.z=-release*.40;
+    this.hoist.position.z=dockZ-release*.40;
     for(let i=0;i<2;i++)this.doors[i].position.x=1.6+(i?1:-1)*release*3.86;
     this.material.uniforms.release.value=release;
     const {left,right}=this.pointers.hands;
@@ -412,7 +499,7 @@ export class MissionBay{
   }
   dispose(){
     this.closed=true;this.reference?.removeEventListener?.('reset',this.recenter);
-    this.clearFrame();this.pointers.dispose();this.dispatch.dispose();this.board.removeFromParent();
+    this.clearFrame();this.finish?.dispose();this.pointers.dispose();this.dispatch.dispose();this.board.removeFromParent();
     this.exterior.dispose();this.outlook.material.dispose();
     this.anchor.traverse(m=>{if(m.isMesh)m.geometry.dispose();});
     this.material.dispose();this.scene.clear();

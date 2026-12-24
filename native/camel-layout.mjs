@@ -67,20 +67,29 @@ function footTarget(f,id){
   const splay=(f.crouch??0)/F.crouch*3;
   return {along:hip.along+along+(f.crouch??0)*.35,across:hip.across+Math.sign(hip.across)*splay,up:lift};
 }
-// Two-bone leg in its vertical plane: hip (body) -> knee (bends forward) -> ankle over the foot.
+// Two-bone leg: hip (body) -> knee -> ankle over the foot. The plane of the leg holds the hip, the ankle and the way
+// forward, so a foot planted off to one side still sits at the end of the shin. A foot the body has outrun comes along
+// on the end of the leg instead of being left standing on its own.
 export function legPose(f,id){
-  const hip=hipOf(id),foot=footTarget(f,id),hy=bodyBottom(f)+2;
-  const ax=foot.along-hip.along,ay=(foot.up+F.foot.h)-hy;
-  let d=Math.hypot(ax,ay);const L1=F.thigh,L2=F.shin;
-  d=Math.min(d,L1+L2-.01);
-  const a=Math.atan2(ay,ax),cosK=(L1*L1+d*d-L2*L2)/(2*L1*d),off=Math.acos(Math.max(-1,Math.min(1,cosK)));
-  // Knee forward of the hip-ankle line (along +).
-  const ka=a+(ay<0?off:-off)*(1);
-  const knee={along:hip.along+Math.cos(ka)*L1,up:hy+Math.sin(ka)*L1};
-  return {id,hip:{along:hip.along,across:hip.across,up:hy},knee:{along:knee.along,across:(hip.across+foot.across)/2,up:knee.up},
-    ankle:{along:foot.along,across:foot.across,up:foot.up+F.foot.h},foot:{along:foot.along,across:foot.across,up:foot.up}};
+  const hip=hipOf(id),foot=footTarget(f,id),hy=bodyBottom(f)+2,L1=F.thigh,L2=F.shin,reach=L1+L2-.35;
+  let ax=foot.along-hip.along,az=foot.across-hip.across;
+  const ay=(foot.up+F.foot.h)-hy,flat=Math.hypot(ax,az),room=Math.sqrt(Math.max(0,reach*reach-ay*ay));
+  if(flat>room){ax*=room/flat;az*=room/flat;}
+  const d=Math.max(1,Math.hypot(ax,ay,az)),x=ax/d,y=ay/d,z=az/d;
+  const cosK=Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))),sinK=Math.sqrt(1-cosK*cosK),side=Math.sqrt(Math.max(1e-6,1-x*x));
+  // The knee leaves the hip-ankle line towards the front (along +), square to that line.
+  const knee={along:hip.along+L1*(x*cosK+side*sinK),up:hy+L1*(y*cosK-x*y/side*sinK),across:hip.across+L1*(z*cosK-x*z/side*sinK)};
+  const along=hip.along+ax,across=hip.across+az;
+  return {id,hip:{along:hip.along,across:hip.across,up:hy},knee,
+    ankle:{along,across,up:foot.up+F.foot.h},foot:{along,across,up:foot.up}};
 }
 export function legsOf(f){return legIds.map(id=>legPose(f,id));}
+// The way a camel lies down: the feet stay under the hips and the knees go to the ground in front of them. k: how far.
+export const kneeling=26;
+export const kneelPads=(pads,k)=>Object.fromEntries(legIds.map(id=>{
+  const hip=hipOf(id),to={along:hip.along-2.5,across:hip.across*1.12,up:0},from=pads?.[id]??to;
+  return [id,{along:from.along+(to.along-from.along)*k,across:from.across+(to.across-from.across)*k,up:from.up*(1-k)}];
+}));
 
 // --- the fortress hull: oriented boxes (box.yaw = -fortress yaw: local x = across, local z = -along), cylinders and
 // leg capsules, rebuilt from the pose every tick. The same boxes are the chase camera's walls (stage.cameraWalls). ---------

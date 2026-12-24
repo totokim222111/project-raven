@@ -58,18 +58,45 @@ void main(){
   gl_FragColor=vec4(outputColor,1.);
   #include <colorspace_fragment>
 }`;
+// The beam is a solid of lit dust, not four panes: each ray counts how much of the frustum it crosses. Its edge is soft
+// because there is nearly nothing to cross there. The near and the far wall carry half of the light each, so whatever
+// stands inside the beam keeps the half in front of it.
 const cone=/*glsl*/`
 varying vec2 xy;
 varying vec3 w;
 uniform float timer,lamp,jump;
 uniform sampler2D field;
+const float zNear=41.9,zFar=-76.021;
+float along(float z){return (zNear-z)/(zNear-zFar);}
+vec4 walls(vec3 p){
+  float s=along(p.z);vec2 h=mix(vec2(.836,.68),vec2(44.8,23.333),s);float y=p.y-mix(15.5,29.22,s);
+  return vec4(h.x-p.x,h.x+p.x,h.y-y,h.y+y);
+}
 void main(){
-  float t=xy.y,side=xy.x;
-  float beam=texture2D(field,vec2(side*.52,t*.033+timer*.009)).g;
-  float dust=texture2D(field,vec2(side*.321+.02,t*.534-timer*.027)).b;
-  float a=lamp*min(.23,.0074/(.032+t*t))*(.52+beam*.46+dust*.93);
-  a*=smoothstep(0.,.032,t)*(1.-.25*jump)*smoothstep(.0,1.,min(side,1.-side)*19.);
-  gl_FragColor=vec4(1.,.776,.527,a);
+  vec3 ray=normalize(w-cameraPosition);
+  vec4 a=walls(cameraPosition),b=walls(cameraPosition+ray)-a;
+  float enter=0.,leave=1e4;
+  for(int i=0;i<4;i++){
+    float t=-a[i]/(abs(b[i])<1e-5?1e-5:b[i]);
+    if(b[i]>0.)enter=max(enter,t);else leave=min(leave,t);
+  }
+  float t0=(zNear-cameraPosition.z)/ray.z,t1=(zFar-cameraPosition.z)/ray.z;
+  enter=max(enter,min(t0,t1));leave=min(leave,max(t0,t1));
+  if(leave<=enter)discard;
+  float inside=step(0.,min(min(a.x,a.y),min(min(a.z,a.w),min(zNear-cameraPosition.z,cameraPosition.z-zFar))));
+  if(inside>.5&&gl_FrontFacing)discard;
+  float sum=0.,chord=leave-enter;
+  for(int i=0;i<3;i++){
+    vec3 p=cameraPosition+ray*mix(enter,leave,(float(i)+.5)/3.);
+    float s=clamp(along(p.z),0.,1.);
+    vec2 h=mix(vec2(.836,.68),vec2(44.8,23.333),s),q=vec2(p.x,p.y-mix(15.5,29.22,s))/h;
+    // The picture on the film throws its bright and dark parts all the way along the beam; dust drifts through it.
+    float streak=texture2D(field,q*.21+vec2(.5,timer*.006)).g,dust=texture2D(field,vec2(p.x*.021+q.y*.05,p.z*.017-timer*.027)).b;
+    float rim=smoothstep(0.,.10,1.-max(abs(q.x),abs(q.y)));
+    sum+=(.30+1.05*streak+.55*dust)*rim/(.045+s*s);
+  }
+  float alpha=lamp*(1.-.25*jump)*min(.42,sum*chord*.000245)*mix(.5,1.,inside);
+  gl_FragColor=vec4(1.,.776,.527,alpha);
   #include <colorspace_fragment>
 }`;
 let stock;
@@ -97,6 +124,8 @@ export function screenLight(parent,env){
       uv.push(j,f);
     }
   }
+  // The far end closes on the screen, or a ray that leaves there would find no second wall.
+  for(const k of [0,1,2,0,2,3]){points.push(44.8*edges[k][0],29.22+23.333*edges[k][1],-75.96);uv.push(0,1);}
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   const light=new T.Mesh(geo,new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:cone,transparent:true,
     depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true}));

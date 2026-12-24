@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Instances,uploadActive} from './instances.mjs';
 import {xrDiagnostics} from './xr-budget.mjs';
+import {fires} from './fire-light.mjs';
 
 const profiles={beam:0,tracer:1,muzzle:2,exhaust:3,edge:4,warning:5,needle:6,corona:7,motor:8};
 const viewport=new T.Vector4();
@@ -132,7 +133,7 @@ void main(){
       color=mix(ink,ember,smoothstep(.1,.8,u));absorb=.5;
     }
   }
-  energy*=r/filtered*smoothstep(.20,max(1.2,radius*2.3),-emitter.z);
+  energy*=r/filtered*smoothstep(.20,max(1.2,radius*(kind==0.?5.5:2.3)),-emitter.z);
   if(energy<.0025)discard;
   gl_FragDepth=clamp(.5+.5*(depthFactors.x*emitter.z+depthFactors.y)/-emitter.z,0.,1.);
   float emission=.81*(1.-exp(-1.68*energy));
@@ -165,6 +166,7 @@ export class LightStrokes extends Instances{
   line(a,b,diameter,color,mode=this.defaultMode,strength=1,phase=0){
     if(this.destination){this.destination.line(a,b,diameter,color,mode,strength,phase);return;}
     if(diameter<=0||strength<=0||this.n>=this.capacity)return;
+    if(mode==='beam'&&diameter>.2)fires.line(a,b,fireInk(color),Math.min(5,1.4+diameter*1.5)*Math.min(1.2,strength),13+Math.min(14,diameter*6));
     const i=this.n;
     super.line(a,b,diameter*(this.radiusScale??1),mode==='edge'||mode==='warning'?color:fireInk(color));
     if(this.n!==i)this.settings.setXYZ(i,profiles[mode]??profiles.beam,strength,phase);

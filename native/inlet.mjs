@@ -1,9 +1,15 @@
 // The first and last sailing. Never move a tracked eye to match a film cut.
 import * as T from 'three';
-import {dockAir,Lenses} from './tide-surface.mjs';
+import {dockAir,fieldMap,Lenses} from './tide-surface.mjs';
+import {skyChart,skyMood} from './cloudscape.mjs';
+import {probeView} from './probe-sheet.mjs';
 import {terminal,returnBoat,pier,bow,curb} from './tide-terminal.mjs';
 import {KitPlacer} from './harbor-kit.mjs';
 import {projectFilm} from '../render/desktop-film.mjs';
+import {borrowPlace} from '../render/place-light.mjs';
+import {drawPlain} from '../render/plain-tone.mjs';
+import {lampChart} from '../render/lamp-chart.mjs';
+import {cutUniforms} from '../render/cutaway.mjs';
 import {renderStereoScene} from '../render/xr-resources.mjs';
 import {makeRig} from '../render/rigs.mjs';
 import {prepareFieldFrame} from '../render/field-frame.mjs';
@@ -18,6 +24,10 @@ export function pulse(t){
   return level;
 }
 const target=new T.Vector3();
+// The machine stands enlarged beside the ferry.
+const grown=2.41;
+// What keeps lamplight off the water: the wharf itself and the two long quays (see tide-terminal.mjs).
+const wharf=[{x:0,z:12,w:32.24,d:25,h:curb},{x:62,z:-32,w:41.7,d:143,h:3.26},{x:-62,z:-32,w:41.7,d:143,h:3.26}];
 function look(c,x,y,z,tx,ty,tz,fov){
   c.position.set(x,y,z);c.lookAt(tx,ty,tz);c.fov=fov;c.updateProjectionMatrix();
 }
@@ -27,21 +37,42 @@ export class Crossing {
     this.space=new T.Scene();this.space.name='return line';
     this.space.background=new T.Color(0x28313c);
     this.camera=new T.PerspectiveCamera(36,1,.06,899);
+    // The first picture of the game has the chapters' whole finish: marched clouds, wet steel, lamp pools, place light.
+    const mood=skyMood(0);
     const env=this.air=dockAir(this.space,compact,{
-      skyLight:new T.Vector3(.346,.465,.568),waterLight:new T.Vector3(.329,.26,.193),
-      air:new T.Vector3(.069,.101,.137),sunDir:new T.Vector3(-.45,.219,-1.).normalize(),fog:.0067
+      clouds:fieldMap(),cloudsReady:0,skyMood:new T.Vector4(...mood),sunSize:mood[4],
+      harborView:fieldMap(),viewReady:0,lampChart:fieldMap(),lampGain:0,berthSpan:new T.Vector2(0,320),
+      ...(compact?{}:{berthLight:fieldMap(),berthBlend:0}),
+      skyLight:new T.Vector3(.203,.265,.362),waterLight:new T.Vector3(.66,.285,.118),
+      air:new T.Vector3(.030,.035,.047),sunDir:new T.Vector3(-.105,.150,-.983).normalize(),fog:.0044,wet:.8,
+      // The left floodlight of the wharf is the key light on the machine.
+      spot:new T.Vector3(-9.5,16,10),spotGain:3.8
     });
+    this.clouds=skyChart(0,compact);
+    this.clouds.loaded.then(t=>{if(t&&!this.closed){env.uniforms.clouds.value=t;env.uniforms.cloudsReady.value=1;}});
+    // Before sunrise: a dark sky over a burning horizon, the baked surroundings of chapter 29.
+    this.probe=probeView(29,t=>{
+      if(this.closed)return;
+      env.uniforms.harborView.value=t;env.uniforms.viewReady.value=1;
+    },new T.LoadingManager());
     this.kit=new KitPlacer(this.space,env,compact);
+    env.fixedLights=[];
     terminal(this.space,env,compact,this.kit);pier(this.space,env,compact,this.kit);
+    const lamps=new Lenses();lamps.collect(this.space,env);lamps.mesh(this.space,env);this.lamps=lamps.field();
     this.ship=returnBoat(this.space,env,compact,this.kit);
     this.space.add(new T.HemisphereLight(0x94b8da,0x58382d,.873));
     const key=new T.DirectionalLight(0xffd4ad,1.75);key.position.set(-4,8,-4);this.space.add(key);
     const lens=new Lenses();lens.add(0,0,0,0xff912a,1.7,.43);
     this.eye=lens.mesh(this.space,env);this.eye.visible=false;
   }
-  async suit(frame){
-    const [atlas]=await Promise.all([loadFinishAtlas(),prepareFieldFrame(!this.compact),equipment.prepareWeapons(),this.kit.apply()]);
-    if(this.closed)return;
+  async suit(frame,renderer=null){
+    const wait=ms=>new Promise(done=>setTimeout(done,ms));
+    const [atlas,,,,pools]=await Promise.all([loadFinishAtlas(),prepareFieldFrame(!this.compact),equipment.prepareWeapons(),this.kit.apply(),
+      lampChart({lamps:this.lamps,solids:wharf,length:320,low:this.compact}),Promise.race([this.clouds.loaded,wait(4000)])]);
+    if(this.closed){pools.dispose();return;}
+    this.pools=pools;this.air.uniforms.lampChart.value=pools;this.air.uniforms.lampGain.value=1;
+    // The deck sheets are large and the first chapter needs them anyway. They arrive behind the menu.
+    if(renderer)this.space.userData.prepareEquipment?.(this.compact,renderer);
     const build={...frame,frameLevel:this.compact?'flight':'hangar'};
     build.attachWeapon=(socket,i)=>equipment.attachWeapon(build,socket,i);
     if(build.legModel)build.attachLegs=(hip,shin,s)=>equipment.attachLegs(build,hip,shin,s);
@@ -50,17 +81,11 @@ export class Crossing {
     const rig=makeRig('commander',false,build);this.gear=new Map();
     finishPlayerRig(rig,build,paint,this.gear,atlas);
     this.rig=rig;
-    for(const {material} of rig.airframe?.members.values()??[]){
-      material.fragmentShader=material.fragmentShader.replace('gl_FragColor=vec4(max(vec3(.0),color),1.);',
-        'vec3 sky=vec3(.39,.539,.701); float wet=pow(1.-min(1.,nv),3.);'+
-        'color*=mix(vec3(.086,.142,.193),sky,.29+.71*max(0.,dot(n,normalize(vec3(-.43,.63,-.81)))));'+
-        'color+=vec3(.099,.142,.196)*wet*(.26+up)+vec3(.87,.386,.126)*(.213+wet)*pow(max(.0,dot(n,normalize(vec3(-.87,-.27,-.14)))),3.)*.48;'+
-        'color+=mix(sensor,coat,kit?1.:.0)*emit*2.46;gl_FragColor=vec4(max(vec3(.0),color),1.);');
-    }
-    rig.root.scale.setScalar(2.41);this.space.add(rig.root);
+    rig.root.scale.setScalar(grown);this.space.add(rig.root);
   }
   close(){
     this.closed=true;this.kit?.dispose();this.air.clearMirror();
+    this.clouds.release();this.probe.dispose();this.pools?.dispose();this.air.shadows?.dispose?.();
     if(this.rig){
       const r=this.rig;r.root.removeFromParent();r.airframe?.dispose();
       this.paint?.dispose();for(const m of this.gear?.values()??[])m.dispose();
@@ -107,6 +132,7 @@ export class Crossing {
     ship.root.position.set(-1.74*(1-approach),.079*sin(clock*1.28),shipZ);
     ship.pose(clock,open);
     const env=this.air;
+    cutUniforms.cutOn.value=0;
     env.uniforms.lantern.value.set(0,6.34,shipZ+11.36);
     env.rain.userData.enabled=!steady;
     env.rain.visible=!steady;
@@ -165,10 +191,16 @@ export class Crossing {
       }
       env.setRainDensity(steady?0:(b?.rainScale??1));
       env.tick(clock,signal,cam.position);
+      const shut=borrowPlace(env.uniforms,cam,.35);
+      try{
+      if(rig)env.shadows?.update(renderer,this.space,{x:rig.root.position.x,y:rig.root.position.y,z:rig.root.position.z,center:5.1,reach:grown},
+        (b?.shadowMode??1)>0,b?.shadowMode||1);
       if(this.compact||b?.filmMode==='direct'){
         env.clearMirror();
-        if(b&&b.scale<.98&&view.film?.target?.width<renderer.domElement.width)view.film.drawScaled(renderer,this.space,cam,0);
-        else renderer.render(this.space,cam);
+        drawPlain(renderer,env.uniforms.air.value,()=>{
+          if(b&&b.scale<.98&&view.film?.target?.width<renderer.domElement.width)view.film.drawScaled(renderer,this.space,cam,0);
+          else renderer.render(this.space,cam);
+        });
       }else{
         const portrait=!reel||t>=10.46;
         const reflectMode=b?.reflectMode??1,reflectScale=b?.reflectScale??.45;
@@ -179,9 +211,12 @@ export class Crossing {
         const aperture=b?.bokeh===false?0:(portrait?6.3:3.92);
         const bloom=b?.filmMode==='lite'?0:.221;
         if(!projectFilm(renderer,this.space,cam,{width:fw,height:fh,samples:b?.filmSamples??4,
-          exposure:.899,bloom,streak:1.14,vignette:.746,shutter:light,
-          focus:!reel?8.85:t<3.42?51:t<6.43?14:t<10.46?12:5.11,aperture}))renderer.render(this.space,cam);
+          dockSun:b?.hbao===false||!env.shadows?null:env.uniforms,lamps:this.lamps,rich:(b?.filmMode??'full')==='full',
+          exposure:1.03,bloom,streak:1.14,vignette:.62,shutter:light,
+          focus:!reel?8.85:t<3.42?51:t<6.43?14:t<10.46?12:5.11,aperture}))
+          drawPlain(renderer,env.uniforms.air.value,()=>renderer.render(this.space,cam));
       }
+      }finally{shut();}
     }
     title.root.dataset.background='true';title.root.dataset.inlet='true';
   }

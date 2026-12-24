@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {cockpitLightUV} from './cockpit-lightmap.mjs';
+import {placeUniforms} from './place-light.mjs';
+import {fireShaderLite,fireUniforms} from './fire-light.mjs';
 
 const v=(x,y,z)=>new T.Vector3(x,y,z);
 const paint={
@@ -18,8 +20,10 @@ let finish,texturePending;
 
 function interiorFinish(){
   if(finish)return finish;
+  const {placeOn,placeFlash,placeSky,placeKey,placeSun}=placeUniforms;
   finish=new T.ShaderMaterial({
-    uniforms:{transient:{value:new T.Vector3()},livery:{value:null},illumination:{value:null},albedoReady:{value:0},lightReady:{value:0}},
+    uniforms:{transient:{value:new T.Vector3()},livery:{value:null},illumination:{value:null},albedoReady:{value:0},lightReady:{value:0},
+      placeOn,placeFlash,placeSky,placeKey,placeSun,...fireUniforms},
     vertexShader:`
       attribute vec3 pigment;attribute vec2 surface;attribute vec2 shadeUV;
       varying vec2 artUV,finishType,lightingUV;varying vec3 ink,localN,eyeN,look,localP;
@@ -28,30 +32,65 @@ function interiorFinish(){
         artUV=uv;lightingUV=shadeUV;finishType=surface;ink=pigment;localN=normal;localP=position;
         eyeN=normalMatrix*normal;look=-eye.xyz;gl_Position=projectionMatrix*eye;
       }`,
-    fragmentShader:`
+    fragmentShader:fireShaderLite+`
       uniform vec3 transient;
       uniform sampler2D livery,illumination;uniform float albedoReady,lightReady;
+      uniform float placeOn,placeFlash;uniform vec3 placeSky,placeKey,placeSun;
       varying vec2 artUV,finishType,lightingUV;varying vec3 ink,localN,eyeN,look,localP;
+      float speck(vec3 p){p=fract(p*.3183099+.1)*17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      float scuff(vec3 x){
+        vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);const vec2 e=vec2(0.,1.);
+        return mix(mix(mix(speck(i),speck(i+e.yxx),f.x),mix(speck(i+e.xyx),speck(i+e.yyx),f.x),f.y),
+          mix(mix(speck(i+e.xxy),speck(i+e.yxy),f.x),mix(speck(i+e.xyy),speck(i+e.yyy),f.x),f.y),f.z);
+      }
       void main(){
         vec3 n=normalize(localN),nv=normalize(eyeN),viewDir=normalize(look);
+        float art=clamp(finishType.x,0.,1.),lip=clamp(-finishType.x,0.,1.),metal=clamp(finishType.y,0.,1.);
         vec3 sampleColor=texture2D(livery,artUV).rgb;
         float grain=dot(sampleColor,vec3(.26,.54,.20));
         vec3 coated=ink*clamp(.45+grain*3.2,.46,1.85);
-        vec3 pigment=mix(coated,sampleColor,finishType.x);
-        vec3 base=mix(mix(ink,vec3(.12,.15,.17),finishType.x),pigment,albedoReady);
+        vec3 pigment=mix(coated,sampleColor,art);
+        vec3 base=mix(mix(ink,vec3(.12,.15,.17),art),pigment,albedoReady);
+        // Navy enamel reads as toy plastic. Whatever is mostly blue turns to gunmetal; amber, brass and lamps keep their hue.
+        float navy=clamp((base.b-max(base.r,base.g)*.84)/max(base.b,.0005)*2.6,0.,1.);
+        base=mix(base,dot(base,vec3(.22,.62,.16))*vec3(.93,.98,1.),navy*.86);
+        // Years of gloves and boots: dull patches everywhere, bare steel where the paint is thin and along every machined lip.
+        float big=scuff(localP*13.),fine=scuff(localP*vec3(171.,133.,149.)+big*3.1);
+        float bare=smoothstep(.67,.83,fine*.60+big*.27+lip*.25)*smoothstep(.16,.34,metal)*(1.-.75*art)*step(finishType.y,1.);
+        base*=.70+.56*big;
+        base=mix(base,vec3(.205,.212,.218),bare*.62);
+        float shine=mix(metal,.80,bare),gloss=clamp(.30+.42*shine+.34*(fine-.5)-.22*big,.08,.92);
         vec3 bath=mix(vec3(.74,.39,.34),texture2D(illumination,lightingUV).rgb,lightReady);
         float ao=bath.r,sky=bath.g,work=bath.b;
         float day=max(0.,dot(n,normalize(vec3(-.37,.61,-.70))));
         float bounce=max(0.,dot(n,normalize(vec3(.74,-.25,.47))));
-        vec3 light=(.19+.64*ao)*vec3(.80,.90,1.01)+sky*vec3(.62,.70,.73)+work*vec3(.82,.61,.36);
-        light+=ao*day*vec3(.17,.15,.12)+ao*bounce*vec3(.065,.039,.025);
-        float metal=clamp(finishType.y,0.,1.);
-        float fresnel=pow(1.-max(0.,dot(nv,viewDir)),3.);
-        float glint=smoothstep(.70,.98,dot(n,normalize(vec3(-.42,.80,-.39))));
-        vec3 lit=base*light+vec3(.13,.18,.21)*metal*(fresnel*.56+glint*.26)*(.20+.80*ao);
+        // What stands outside the glass lights the seat: the chapter's sky, its low sun, its lightning.
+        vec3 dome=mix(vec3(.56,.64,.69),clamp(placeSky*1.18+placeKey*.12,.07,1.05),placeOn)+placeFlash*.5;
+        vec3 wn=(vec4(nv,0.)*viewMatrix).xyz,wr=(vec4(reflect(-viewDir,nv),0.)*viewMatrix).xyz;
+        float cavity=.16+.84*ao*ao;
+        vec3 light=(.10+.60*ao)*mix(vec3(.72,.79,.85),.34+dome*.62,placeOn*.75)+sky*dome+work*vec3(.84,.60,.34);
+        light+=ao*day*vec3(.20,.18,.15)*(1.-placeOn)+ao*bounce*vec3(.065,.039,.025);
+        light+=placeOn*placeKey*1.55*max(0.,dot(wn,placeSun))*smoothstep(.10,.62,sky);
+        // The instruments are lamps too.
+        vec3 panel=vec3(0.,-.64,-.82)-localP;float gap=dot(panel,panel);
+        light+=vec3(.10,.30,.33)*max(0.,dot(n,panel)*inversesqrt(max(gap,.0004))+.22)*exp(-gap*5.2)*(1.-.6*art);
+        float fresnel=pow(1.-max(0.,dot(nv,viewDir)),4.);
+        vec3 seen=mix(vec3(.022,.026,.030),dome*1.08,smoothstep(-.10,.42,wr.y+.10*(fine-.5)));
+        seen+=mix(vec3(.62,.66,.68)*pow(max(0.,dot(wr,normalize(vec3(-.30,.86,-.42)))),mix(9.,46.,gloss)),
+          placeKey*3.4*pow(max(0.,dot(wr,placeSun)),mix(12.,74.,gloss)),placeOn)*(.25+.75*sky);
+        /*room*/
+        vec3 F0=mix(vec3(.042),mix(base,vec3(.46,.47,.48),.35),smoothstep(.30,.85,shine));
+        vec3 lit=base*light*(1.-.42*smoothstep(.45,.95,shine))*(.45+.55*cavity);
+        lit+=seen*(F0*(.35+.75*gloss)+(1.-F0)*fresnel*.42*gloss)*cavity;
+        // Guns and blasts outside flicker over whatever the canopy lets them reach.
+        if(fireCount>0){
+          vec3 at=cameraPosition-(vec4(viewDir*length(look),0.)*viewMatrix).xyz;
+          lit+=placeOn*fireOn(at,wn,wr,base*.8,F0*(.4+.6*gloss),1.-.8*gloss)*(.10+.90*smoothstep(.04,.55,sky))*cavity;
+        }
         lit=mix(lit,max(base*1.62,base+vec3(.16)),max(0.,finishType.y-1.));
         // Grazing light on the painted bezel and bare fittings, in local
         // cockpit space so a head turn never moves the point of impact.
+        float glint=smoothstep(.70,.98,dot(n,normalize(vec3(-.42,.80,-.39))));
         float edgeLight=.17+.31*metal+.52*fresnel+.24*glint;
         float spread=clamp(.56+localP.x*transient.x*.93,.09,1.);
         lit+=edgeLight*(transient.y*spread*vec3(.83,.105,.015)+transient.z*vec3(.012,.056,.119));
@@ -100,7 +139,8 @@ class Hull {
   constructor(){
     this.pos=[];this.norm=[];this.uv=[];this.tint=[];this.surface=[];this.index=[];this.color=new T.Color();
   }
-  face(points,color,hint,tile=null,coords=null,metal=.44,smooth=null){
+  // edge: a machined lip. The finish shows bare steel there first.
+  face(points,color,hint,tile=null,coords=null,metal=.44,smooth=null,edge=false){
     const normal=new T.Vector3().crossVectors(points[1].clone().sub(points[0]),points[2].clone().sub(points[0])).normalize();
     const flip=normal.dot(hint)<0;if(flip)normal.negate();
     this.color.set(color);
@@ -110,7 +150,7 @@ class Hull {
     for(let i=0;i<points.length;i++){
       const p=points[i],n=smooth?.[i]??normal;
       this.pos.push(p.x,p.y,p.z);this.norm.push(n.x,n.y,n.z);
-      this.tint.push(this.color.r,this.color.g,this.color.b);this.surface.push(tile?1:0,metal);
+      this.tint.push(this.color.r,this.color.g,this.color.b);this.surface.push(tile?1:edge?-1:0,metal);
       const local=normal.y*normal.y>.48?[p.x,p.z]:normal.x*normal.x>.48?[p.z,p.y]:[p.x,p.y];
       const [u,vv]=coords?.[i]??[.49+local[0]*.25,.48+local[1]*.23];
       const [x,y,w,h]=rect;
@@ -128,7 +168,7 @@ class Hull {
     for(let k=0;k<2;k++)for(let i=0;i<8;i++){
       const j=(i+1)%8,normal=rings[k+1][i].clone().lerp(rings[k+1][j],.5).sub(f.origin);
       normal.addScaledVector(f.z,-normal.dot(f.z)+(k ? .24*Math.min(w,h) : 0));
-      this.face([rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]],k===0?side:front===paint.white?paint.steel:side,normal,null,null,k===0?metal*.66:metal);
+      this.face([rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]],k===0?side:front===paint.white?paint.steel:side,normal,null,null,k===0?metal*.66:metal,null,k===1);
     }
     this.face(rings[2],front,f.z,tile,face.map(([x,y])=>[.5+x/(w-2*lip),.5+y/(h-2*lip)]),metal);
     this.face(rings[0],side,f.z.clone().negate(),null,null,.2);

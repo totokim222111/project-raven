@@ -20,19 +20,21 @@ export function side(s){
 // Spec joints: |x| outward, y from the soles, z toward the nose, all in heights.
 export function stanceOf(head){
   const j=head.joints,k=head.tall,at=name=>j[name]&&[j[name][0]*k,j[name][1]*k,-j[name][2]*k];
-  // Arms may differ: 'elbow.R' stands before 'elbow' on the pilot's right.
+  // The sides may differ: 'elbow.R' stands before 'elbow' on the pilot's right.
   const less=(a,b)=>a.map((v,i)=>v-b[i]),waist=at('waist'),body=[0,waist[1],0],out={...stock,legs:head.legs??'biped',waist:waist[1]};
   // The waist node sits on the machine's axis. Every depth is kept in the joints around it.
   out.head=less(at('head'),body);out.chest=less(at('chest')??[0,waist[1]+.2,waist[2]],body);
-  const hip=at('hip'),knee=at('knee'),ankle=at('ankle'),arm=end=>{
-    const of=name=>at(name+end)??at(name),shoulder=of('shoulder'),elbow=of('elbow'),wrist=of('wrist');
-    return {shoulder:less(shoulder,body),elbow:less(elbow,shoulder),wrist:less(wrist,elbow),grip:less(of('grip')??wrist,wrist)};
+  const limbs=end=>{
+    const of=name=>at(name+end)??at(name),shoulder=of('shoulder'),elbow=of('elbow'),wrist=of('wrist'),hip=of('hip'),knee=of('knee'),ankle=of('ankle');
+    const row={shoulder:less(shoulder,body),elbow:less(elbow,shoulder),wrist:less(wrist,elbow),grip:less(of('grip')??wrist,wrist),
+      hip:less(hip,body),knee:less(knee,hip),ankle:less(ankle,knee)};
+    if(j.rearHip){const a=of('rearHip'),b=of('rearKnee'),c=of('rearAnkle');row.rearHip=less(a,body);row.rearKnee=less(b,a);row.rearAnkle=less(c,b);}
+    return row;
   };
-  Object.assign(out,arm(''));out.R=arm('.R');out.L=arm('.L');
+  Object.assign(out,limbs(''));out.R=limbs('.R');out.L=limbs('.L');
   const shoulder=at('shoulder');
   out.rack=less(at('rack')??shoulder,body);out.fin=less(at('fin')??shoulder,body);
-  out.hip=less(hip,body);out.knee=less(knee,hip);out.ankle=less(ankle,knee);out.sole=ankle[1];
-  if(j.rearHip){const a=at('rearHip'),b=at('rearKnee'),c=at('rearAnkle');out.rearHip=less(a,body);out.rearKnee=less(b,a);out.rearAnkle=less(c,b);}
+  out.sole=at('ankle')[1];
   return out;
 }
 // Rest position of all 27 joints, in rig metres.

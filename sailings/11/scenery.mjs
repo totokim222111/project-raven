@@ -2,7 +2,7 @@ import * as T from 'three';
 import {stencil} from '../tide-surface.mjs';
 
 const {PI}=Math;
-const abyss=0x16222c,pipeSteel=0x2a3b47,slate=0x202d36,cyan=0x5ceeff,violet=0xa88aff,amber=0xffa652,ink=0x0e151b;
+const abyss=0x16222c,pipeSteel=0x2a3b47,slate=0x202d36,cyan=0x5ceeff,amber=0xffa652,ink=0x0e151b;
 
 export function weather(){
   return {
@@ -44,16 +44,14 @@ export function build(root,env,plan,b,l,low,rng,kit){
   for(const side of [-1,1]){
     b.box(side*60,7,-20,12,14,34,abyss);
     b.box(side*60,14.5,-20,12.8,.9,34.8,pipeSteel);
-    b.box(side*53.6,8,-20,.35,2.2,24,cyan,2.8);
   }
   b.box(0,11,-86,52,22,10,abyss);
   b.box(0,22.5,-86,54,1.2,10.8,pipeSteel);
   b.box(0,14,-80.6,24,2.8,.4,ink);
   stencil(root,'제4 심해 냉각 플랜트　·　C-01 열원 계통',0,14,-80.3,21,1.5,{plate:null,tone:'#7df2ff',glow:2.6});
-  l.add(0,12,-76,violet,9.5,6.8);
 
   // Pressurized coolant tank racks and submerged lighting towers
-  for(const [x,z,ry] of [[-18,52,PI*.5],[18,52,PI*.5],[-52,-68,0],[52,-68,0]]){
+  for(const [x,z,ry] of [[-14,52,PI*.5],[14,52,PI*.5],[-52,-68,0],[52,-68,0]]){
     kit.add('cargo_tanks',x,0,z,{ry});
   }
   for(const [x,z,ry] of [[-16,66,0],[16,66,PI],[-48,26,0],[48,26,PI]]){

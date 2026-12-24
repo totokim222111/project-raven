@@ -86,9 +86,15 @@ def place(root,dest,dev):
         ident=row[0]
         voiced=add_audio(row,'pier-')
         notices[int(ident[-2:])]=[row[2],('sounding-'+ident) if voiced else None]
+    # RECAP-1: the story so far, per cleared chapter (or per decision/route).
+    recaps={key:value for key,value in read(data/'recap.json').items() if int(key)<=published}
+    for key,value in recaps.items():
+        for lines in (value.values() if isinstance(value,dict) else [value]):
+            assert 1<=len(lines)<=3 and all(isinstance(line,str) and line.strip() for line in lines),'recap '+key
     target.write_text('export const sailings='+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+
         ';\nexport const guidance='+json.dumps(guidance,ensure_ascii=False)+
         ';\nexport const notices='+json.dumps(notices,ensure_ascii=False)+
+        ';\nexport const recaps='+json.dumps(recaps,ensure_ascii=False,separators=(',',':'))+
         ';\nexport const pilotage='+json.dumps(guide,ensure_ascii=False,separators=(',',':'))+
         ';\nexport const reactions='+json.dumps(reactions,ensure_ascii=False,separators=(',',':'))+
         ';\nexport const intercepts='+json.dumps(signals,ensure_ascii=False,separators=(',',':'))+

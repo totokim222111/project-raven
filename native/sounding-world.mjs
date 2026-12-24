@@ -13,6 +13,10 @@ import {ferryMotion,berthZ,haulGate} from './vessel-support.mjs';
 import {stationSet} from './berth-hardware.mjs';
 import {channelWorks} from './channel-works.mjs';
 import {coastalRange} from './skyline.mjs';
+import {skyChart,skyMood} from './cloudscape.mjs';
+import {probeView} from './probe-sheet.mjs';
+import {nextSlot} from '../render/frame-budget.mjs';
+import {lampChart} from '../render/lamp-chart.mjs';
 import {finishDocks} from './dock-finish.mjs';
 import {KitPlacer,classicScenery} from './harbor-kit.mjs';
 const ink=0x151b1e,iron=0x414b4e,hard=0x2c363f,basalt=0x373b40,orange=0xa95935,white=0xcdc7b6,base=0x525a5b;
@@ -345,20 +349,36 @@ function mooring(stage,root,env,compact,b,rep,hot,kit){
     env.uniforms.lantern.value.set(0,4.84,ferry.root.position.z+11.42);
   };
 }
+// Chapters under an open sky, or built dry. In chapter 26 it rains on both sides, the script says so. Hiding the rain alone does not last: the quality governor shows it again.
+const dry=new Set([2,3,4,5,8,9,14,21,25,30]);
+// Where air and sky are both red or both violet, every surface takes the one hue and a machine sinks into the ground behind it.
+// The sun keeps its colour. What fills the shadows turns towards the cool of an open sky, at the same brightness.
+function partHues({air,skyLight}){
+  for(const [c,most,tint] of [[air.value,.36,[.95,1.,1.10]],[skyLight.value,.62,[.84,1.,1.24]]]){
+    const high=Math.max(c.x,c.y,c.z),L=.2126*c.x+.7152*c.y+.0722*c.z,red=Math.max(0,c.x-c.y)/high;
+    const k=most*T.MathUtils.smoothstep(red,.10,.42);
+    if(k>0)c.set(...[c.x,c.y,c.z].map((v,i)=>v+(L*tint[i]*1.06-v)*k));
+  }
+}
 export function crossingWorld(stage,compact=false,cheap=compact){
   const root=new T.Group(),plan=stage.berth,low=cheap||/OculusBrowser|Android/.test(globalThis.navigator?.userAgent??'');
   root.name='return-line/'+stage.episode;
   // Packed solar elevation + sky visibility. No shadow pass or camera
   // reprojection on the headset. Mobile uses one tap for the direct term.
   const local=ports[stage.episode-5],baked=stage.episode>=1&&stage.episode<=30;
+  const mood=skyMood(stage.episode);
   const env=dockAir(root,low,{
+    ...(baked?{clouds:fieldMap(),cloudsReady:0,skyMood:new T.Vector4(...mood),sunSize:mood[4]}:{}),
     ...(stage.episode<=6?{launchLane:new T.Vector3(plan.start.x,plan.start.z,stage.episode===3?1:0)}:{}),
     ...(baked?{harborView:fieldMap(),viewReady:0}:{}),
-    ...(baked?{berthLight:fieldMap(),berthBlend:0,berthSpan:plan.outer?new T.Vector2(96,464):new T.Vector2(0,320)}:{}),
+    ...(plan.decks?.length?{shores:plan.decks.slice(0,12).map(o=>new T.Vector4(o.x,o.z,o.w/2,o.d/2))}:{}),
+    ...(baked?{berthLight:fieldMap(),berthBlend:0,berthSpan:plan.outer?new T.Vector2(96,464):new T.Vector2(0,320),lampChart:fieldMap(),lampGain:0}:{}),
     skyLight:new T.Vector3(.432,.536,.667),waterLight:new T.Vector3(.459,.341,.229),
     air:new T.Vector3(.112,.151,.194),sunDir:new T.Vector3(-.412,.214,-1.).normalize(),fog:.00427,
     ...(local?local.weather():plan.landscape==='sluice'?spillWeather():plan.landscape==='exposure'?nightPrint():plan.landscape==='parallax'?crossLight():{}),...plan.air
   });
+  if(dry.has(stage.episode))env.rain.visible=env.rain.userData.enabled=false;
+  if(baked)partHues(env.uniforms);
   const refit=stage.episode>=9;
   if(refit){
     env.uniforms.fog.value*=.66;
@@ -366,6 +386,8 @@ export function crossingWorld(stage,compact=false,cheap=compact){
   }
   const coastline=coastalRange(root,env,stage,low);
   let atlas=null,probe=null;
+  const overcast=baked?skyChart(stage.episode,low):null;
+  overcast?.loaded.then(t=>{if(t&&!root.userData.gone){env.uniforms.clouds.value=t;env.uniforms.cloudsReady.value=1;}});
   if(baked){
     const resource='./assets/flight/tide/exposure'+String(stage.episode).padStart(2,'0')+(low?'-m':'')+'.webp';
     atlas=new T.TextureLoader().load(resource,t=>{
@@ -377,12 +399,10 @@ export function crossingWorld(stage,compact=false,cheap=compact){
     atlas.generateMipmaps=false;atlas.minFilter=atlas.magFilter=T.LinearFilter;
     root.userData.lightChart=atlas;
     // Mip levels approximate rough reflections of the same landscape on both eyes.
-    probe=new T.TextureLoader().load('./assets/flight/tide/radiance'+String(stage.episode).padStart(2,'0')+'.webp',t=>{
+    probe=probeView(stage.episode,t=>{
       if(!probe){t.dispose();return;}
       env.uniforms.harborView.value=t;env.uniforms.viewReady.value=1;
     });
-    probe.name='dock reflections';probe.flipY=false;
-    probe.minFilter=T.LinearMipmapLinearFilter;
   }
   env.water.position.y=-2.192;
   const b=new Plates(low?0:1),rep=new Plates(low?0:1),lamp=new Lenses(),rng=sequence(stage.seed);
@@ -413,7 +433,7 @@ export function crossingWorld(stage,compact=false,cheap=compact){
     dressOuterHarbor(kit,low);
   }
   if(stage.episode<=6)channelWorks(b,lamp,stage.episode,plan,low);
-  const traffic=refit?finishDocks(root,b,lamp,plan,stage.episode,low,rng):null;
+  const traffic=refit?finishDocks(root,b,lamp,plan,stage.episode,low,rng,env):null;
   b.mesh(root,env.alloy,'wet docks');
   if(rep.vertices.length)kit.replace(rep.mesh(root,env.alloy,'harbor-structures-legacy'));
   const wakes=approachWake(root,low);
@@ -421,13 +441,26 @@ export function crossingWorld(stage,compact=false,cheap=compact){
   lamp.collect(root,env);lamp.mesh(root,env);
   const data=root.userData;
   const prevPrepare=data.prepareEquipment;
+  let pools=null;
   data.prepareEquipment=async (isCompact,renderer)=>{
     await Promise.all([prevPrepare?.(isCompact,renderer),kit.apply(),
-      [12,18,20,21].includes(stage.episode)?primePatina(low,renderer):null]);
+      stage.episode===21?primePatina(low,renderer):null,coastline?.prepare(renderer)]);
+    // The sky goes up behind the shutter, so its upload never lands on a frame in flight.
+    const t=await Promise.race([overcast?.loaded,new Promise(done=>setTimeout(done,6000))]);
+    if(t&&!data.gone){await nextSlot(120);renderer?.initTexture?.(t);await nextSlot(120);}
+    if(baked&&!pools&&!data.gone){
+      const span=env.uniforms.berthSpan.value;
+      pools=await lampChart({lamps:lamp.field(),solids:stage.solids,offset:span.x,length:span.y,low});
+      if(data.gone){pools.dispose();pools=null;return;}
+      renderer?.initTexture?.(pools);
+      const air=env.uniforms.air.value,day=T.MathUtils.smoothstep(.2126*air.x+.7152*air.y+.0722*air.z,.16,.36);
+      env.uniforms.lampChart.value=pools;env.uniforms.lampGain.value=1-.72*day;
+    }
   };
   data.harborKit=kit;
+  if(coastline)data.mirrorTrim=coastline.mirrored;
   data.dockLevel=low;
-  if(!low)data.daylight=env.uniforms;
+  if(!low){data.daylight=env.uniforms;data.lampField=lamp.field();}
   data.updateFieldObjects=(run,view)=>{
     const t=run.flightTime??run.time;
     env.tick(t,Math.pow(Math.max(0,Math.sin(t*2.89)),4.3),view?.camera?.position);
@@ -458,6 +491,7 @@ export function crossingWorld(stage,compact=false,cheap=compact){
     env.reflect(r,scene,cam,env.water.position.y);
   };
   data.dispose=()=>{
+    data.gone=true;overcast?.release();coastline?.retire();pools?.dispose();pools=null;
     dust?.dispose();kit.dispose();
     env.clearMirror();
     data.retireLandscape?.();

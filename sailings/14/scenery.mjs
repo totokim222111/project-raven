@@ -96,9 +96,8 @@ export function build(root,env,plan,b,l,low,rng,kit){
 
   b.box(0,12,-81,22,2.8,.4,ink);
   stencil(root,'월광 거울 해역　·　반사 열주 분지',0,12,-80.7,19,1.5,{plate:null,tone:'#9ef2ff',glow:2.5});
-  l.add(0,10,-42,gold,10.5,7.5);
 
-  for(const [x,z,ry] of [[-18,52,PI*.5],[18,52,-PI*.5],[-48,20,0],[48,20,PI]]){
+  for(const [x,z,ry] of [[-16.8,52,PI*.5],[16.8,52,-PI*.5],[-48,20,0],[48,20,PI]]){
     kit.add('floodlight_mast',x,0,z,{ry});
   }
   for(const [x,z] of [[-16,66],[16,66],[-16,46],[16,46]]){

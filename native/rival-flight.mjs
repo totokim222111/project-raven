@@ -2,7 +2,7 @@
 // the velocity, stance, hardpoints and boost windows of this same body.
 import {aceStep} from './boss-combat.mjs';
 import {enemies} from '../content/stages.mjs';
-import {bearing,center,clamp,ease,flightCeiling,horizontal,moveBody,terrainHeight,wrap} from '../engine/space.mjs';
+import {bearing,center,clamp,ease,flightCeiling,forSolidsAlong,forSolidsNear,horizontal,moveBody,solidEntry,terrainHeight,wrap} from '../engine/space.mjs';
 import {enemySpeed,limitMotion,movementScale} from '../engine/assault-drive.mjs';
 export function pilotSpec(name,model,hp,stability,duelProfile,extra={}){
   return {...enemies.drone,name,model,hp,stability,duelProfile,
@@ -14,6 +14,40 @@ export function pilotSpec(name,model,hp,stability,duelProfile,extra={}){
 export function rivalSpec(name,model,hp,stability,profile,extra){
   const {style='line',cooldown=[2.12,1.64],...settings}=extra;
   return pilotSpec(name,model,hp,stability,profile,{...settings,ace:{style,cooldown}});
+}
+// Machines on a set course (cutters bound for a relay, allied wings on their ring) have no pilot to steer them. The steel
+// ahead changes the height they fly at, over it or under it, whichever is nearer; a mast too tall for that turns them aside.
+// `hold` slows a machine that would reach the steel before it has reached that height: it waits in front of a wall and rises.
+const bends=[0,-.4,.4,-.8,.8,-1.15,1.15];
+export function clearWay(run,u,level,{seconds=1.7,aside=true,climb=16}={}){
+  const stage=run.stage,v=Math.hypot(u.vx,u.vz),reach=v?Math.max(5,v*seconds):0,pad=u.radius*.64+.5,tall=u.center+.8;
+  const from={x:u.x,y:0,z:u.z},to={x:u.x,y:0,z:u.z},top=stage.limits.ceiling-4;
+  let y=level,bend=0,cost=Infinity,way=null,hold=1;
+  // A beam overhead or underfoot: a change of height that leads through it is the last thing to try.
+  const beside=[],here={x:u.x,y:u.y+u.center,z:u.z},there={x:u.x,y:0,z:u.z};
+  forSolidsNear(stage,u.x-pad,u.z-pad,u.x+pad,u.z+pad,r=>{beside.push(r);});
+  const shaft=at=>{there.y=at+u.center;return beside.some(r=>{const t=solidEntry(here,there,r,pad,tall);return t>0&&t<=1;});};
+  for(const turn of aside&&v?bends:[0]){
+    const c=Math.cos(turn),s=Math.sin(turn),met=[],levels=[level,u.y];
+    if(v){to.x=u.x+(u.vx*c-u.vz*s)/v*reach;to.z=u.z+(u.vx*s+u.vz*c)/v*reach;}
+    forSolidsAlong(stage,from,to,pad,r=>{met.push(r);levels.push(r.h+.82,r.bottom-2*u.center-.82);});
+    const detour=Math.abs(turn)*7+(turn*(u.aside??0)<0?4:0);
+    for(const at of levels){
+      let price=detour+Math.abs(at-level);
+      if(at<2||at>top||price>=cost)continue;
+      from.y=to.y=at+u.center;
+      if(met.some(r=>solidEntry(from,to,r,pad,tall)<=1)||shaft(at)&&(price+=90)>=cost)continue;
+      cost=price;y=at;bend=turn;way={met,x:to.x,z:to.z};
+    }
+  }
+  u.aside=bend;
+  if(v&&way&&Math.abs(y-u.y)>.3){
+    from.y=to.y=u.y+u.center;to.x=way.x;to.z=way.z;
+    let near=Infinity;
+    for(const r of way.met)near=Math.min(near,solidEntry(from,to,r,pad,tall));
+    if(near<=1)hold=clamp(near*reach/v/(Math.abs(y-u.y)/climb+.45),0,1);
+  }
+  return {y,bend,hold};
 }
 // Trace a short escape with the ordinary hull resolver only when trapped
 // under a low span. The probe never changes the live body or weapon LOS.

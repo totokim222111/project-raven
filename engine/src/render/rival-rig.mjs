@@ -5,7 +5,7 @@ import {fitJetPorts} from './jet-ports.mjs';
 import {installActuators} from './rival-mounts.mjs';
 import {hullDesigns} from '../content/campaign/hulls.mjs';
 import {armorBevels} from './semireal-finish.mjs';
-import {hullOf} from './rival-catalog.mjs';
+import {hullCatalog,hullOf,lineHull} from './rival-catalog.mjs';
 import {prepareHulls,hullReady,hullHead,hullStance,wearHull,setHullPlace} from './rival-hull.mjs';
 import {bossSockets,poseHull} from './rival-sockets.mjs';
 
@@ -13,12 +13,26 @@ let pilots=new Map();
 export function registerPilots(items){pilots=items;}
 export const isPilot=model=>pilots.has(model);
 export const canFitPilot=model=>isPilot(model)&&(hullReady(model)||frameReady(pilots.get(model).family));
+// What a machine is drawn as. Until its own hull is here a line machine keeps the common walker.
+export function frameOf(type,spec){
+  const own=lineHull(type,spec);
+  return own&&hullReady(own)?own:spec.model;
+}
+// Line hulls of the machines this chapter really sends. Every enemy table lists them, few chapters use them all.
+export function lineHulls(stage){
+  const sent=new Set();
+  for(const wave of [...stage.waves??[],...stage.patrols??[],...stage.renderReserves??[]])for(const u of wave.allUnits??wave.units){
+    const own=lineHull(u.type,stage.enemies?.[u.type]);if(own)sent.add(own);
+  }
+  return [...sent];
+}
 export async function preparePilots(stage,hi,field){
   if(!pilots.size)return;
+  const line=lineHulls(stage);
   let roster=Object.values(stage.enemies??{}).filter(e=>isPilot(e.model));
-  if(!roster.length)return;
+  if(!roster.length&&!line.length)return;
   setHullPlace(field);
-  try{await prepareHulls(roster.map(e=>e.model),hi);}
+  try{await prepareHulls([...roster.map(e=>e.model),...line],hi);}
   catch(error){console.warn('보스 전용 외장 대신 기본 외장 사용',error);}
   roster=roster.filter(e=>!hullReady(e.model));
   if(roster.length)await prepareOpposition(hi,roster.some(e=>e.model==='rival-muse'));
@@ -170,7 +184,7 @@ function bindTools(rig,fit,color){
 function wearOwnHull(model,row,quality,rim){
   const stance=hullStance(model),head=hullHead(model);
   const rig=makeFieldRig({...row,family:'legacy',frameLevel:quality,stance,attachWeapon:null},null);
-  rig.pilot=model;rig.flag=row.motif;rig.hull=hullOf(model);rig.span=head.tall;
+  rig.pilot=model;rig.flag=row.motif;rig.hull=hullOf(model);rig.span=head.tall;rig.stature=hullCatalog[model].stature;
   rig.root.name='unit-'+model;
   rig.waistClass='frame';rig.waistDrive={};rig.body.rotation.order='YXZ';
   bossSockets(rig,{...head,stance});

@@ -1,14 +1,17 @@
 import * as T from 'three';
 import {ratio} from './sounder.mjs';
 import {sequence,fieldMap} from './tide-surface.mjs';
+import {middle} from './c03-rig.mjs';
+import {lightIndex} from './leviathan-bed.mjs';
 
 const finish=`
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 `;
-function foreshore(root){
+function foreshore(root,low){
   const material=new T.ShaderMaterial({
-    uniforms:{ground:{value:fieldMap()}},
+    // hull: where the axis of the car with the vault passes and how far out it is hollow. run: along it.
+    uniforms:{ground:{value:fieldMap()},hull:{value:new T.Vector4(0,-9999,0,0)},run:{value:new T.Vector4(1,0,0,0)}},
     vertexShader:`
       attribute float fresh;
       varying vec3 world,face;
@@ -18,10 +21,12 @@ function foreshore(root){
         gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      uniform sampler2D ground;
+      uniform sampler2D ground;uniform vec4 hull,run;
       varying vec3 world,face;
       varying float split;
       void main(){
+        vec3 q=world-hull.xyz;float along=dot(q,run.xyz);
+        if(abs(along)<run.w&&length(q-run.xyz*along)<hull.w)discard;
         vec3 N=normalize(face),V=normalize(cameraPosition-world);
         vec2 uv=world.xz+world.y*vec2(.26,.59);
         vec4 f=texture2D(ground,uv*.008),fine=texture2D(ground,uv*.066);
@@ -47,12 +52,14 @@ function foreshore(root){
   mesh.name='K17 · fractured seabed';mesh.frustumCulled=false;
   mesh.visible=false;root.add(mesh);
   let bed=null,revision=-1;
-  return next=>{
+  const {hull,run}=material.uniforms;
+  return (next,car)=>{
+    hull.value.set(car.c.x*ratio,car.c.y*ratio,car.c.z*ratio,17*ratio);run.value.set(car.f.x,car.f.y,car.f.z,7.3*ratio);
     if(next!==bed){
       bed=next;revision=-1;
       mesh.geometry.dispose();
       const g=mesh.geometry=new T.BufferGeometry();
-      g.setIndex(new T.BufferAttribute(bed.index,1));
+      g.setIndex(new T.BufferAttribute(low?lightIndex():bed.index,1));
       for(const [k,buffer,n] of [['position',bed.points,3],['normal',bed.slope,3],['fresh',bed.fresh,1]])
         g.setAttribute(k,new T.BufferAttribute(buffer,n).setUsage(T.DynamicDrawUsage));
       mesh.visible=true;
@@ -210,7 +217,7 @@ function pool(root,label,count,source,vertexShader,fragmentShader,map){
 
 export {weatherMap,cloudVertex,cloudFragment,spallVertex,solid,pool};
 export function buildSurge(root,low){
-  const surface=foreshore(root),map=weatherMap(low);
+  const surface=foreshore(root,low),map=weatherMap(low);
   const cloud=pool(root,'C03 · undertow',low?112:320,new T.PlaneGeometry(),cloudVertex,cloudFragment,map);
   const rock=pool(root,'C03 · spall',low?205:710,new T.IcosahedronGeometry(1),spallVertex,solid);
   const spray=pool(root,'C03 · salt rain',low?340:1100,new T.PlaneGeometry(),glintVertex,solid);
@@ -259,7 +266,7 @@ export function buildSurge(root,low){
   }
   function update(bed,frames,t,tow){
     if(!bed)return;
-    surface(bed);
+    surface(bed,frames[middle]);
     const reset=previousBed!==bed||t<last||t-last>.75;
     if(reset){
       last=t;previousBed=bed;rand=sequence(761);strike=null;

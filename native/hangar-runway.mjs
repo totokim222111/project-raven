@@ -6,7 +6,7 @@ import {CockpitInstruments} from '../render/cockpit-instruments.mjs';
 import {opticalInscription} from '../render/optical-combiner.mjs';
 import {buildLaunchSky} from './launch-sky.mjs';
 
-const steel=0x576673,wall=0x34414b,dark=0x172028,amber=0xffb36b;
+const steel=0x576673,wall=0x34414b,dark=0x172028,amber=0xffb36b,frame=0x2b3740,lamp=0xd0e5ee;
 const sheetVertex='varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const instanceVertex='varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}';
 function additive(vertexShader,fragmentShader,uniforms){
@@ -30,6 +30,25 @@ export function buildRunway(stage,room,batch,box,panorama){
       box(b,sign*8.74,3.07,threshold,8.98,6.2,.64,dark);
       box(b,sign*4.13,2.79,threshold+.39,.47,5.58,.51,steel);
       for(let i=0;i<8;i++)box(b,sign*4.13,.42+i*.64,threshold+.66,.27,.22,.039,amber,.63);
+      // Frames, sunk plates, a pipe run and lamps give the nine metre bulkhead its size.
+      const face=threshold+.32,mid=sign*8.86;
+      for(const [y,h] of [[.20,.40],[2.42,.17],[5.93,.36]])box(b,mid,y,face+.13,8.7,h,.26,frame);
+      for(let i=0;i<4;i++){
+        const x=sign*(5.44+i*2.46);
+        box(b,x,3.06,face+.12,.36,5.4,.24,frame);
+        box(b,x,3.06,face+.26,.13,5.4,.05,steel);
+        for(const y of [.74,3.1,5.3])box(b,x,y,face+.27,.50,.15,.07,dark);
+        if(i%2===0)for(const s of [-1,1])box(b,x+s*.25,4.52,face+.18,.055,1.05,.10,lamp,.93);
+        else box(b,x,1.74,face+.29,.16,.34,.05,amber,.72);
+      }
+      for(let i=0;i<3;i++){
+        const x=sign*(6.67+i*2.46);
+        b.part('plate',x,1.40,face+.045,1.78,1.62,.09,i===1?wall:frame);
+        b.part('plate',x,4.10,face+.045,1.78,2.86,.09,i===1?frame:wall);
+        for(let k=0;k<4;k++)box(b,x,3.32+k*.17,face+.10,1.10,.06,.05,dark);
+      }
+      for(let k=0;k<3;k++)b.part('round',mid,.62+k*.17,face+.35,.09+k*.012,8.6,.09+k*.012,k===1?steel:dark,0,0,Math.PI/2);
+      for(let i=0;i<5;i++)box(b,sign*(5.0+i*1.93),.79,face+.36,.09,.56,.22,frame);
     }
     box(b,0,5.59,threshold+.08,9.0,.82,1.2,steel);
     box(b,0,6.62,threshold,27.5,1.44,.65,wall);
@@ -116,7 +135,7 @@ export function buildRunway(stage,room,batch,box,panorama){
   }));
   fade.name='raven-launch-dim';fade.frustumCulled=false;fade.renderOrder=950;stage.add(fade);
   const runway={berthLit:room.uniforms?.berthLit,doors,locks,warning,spill,exterior,sky,rotor,beams,wash,alert,beaconPoints,spinner,fade,eye:new T.Vector3()};
-  if(typeof document!=='undefined')runway.detail=fitBerth(stage,runway);
+  if(typeof document!=='undefined')runway.detail=fitBerth(stage,runway,room);
   return runway;
 }
 
@@ -127,17 +146,22 @@ export function paintRunway(r,hull,active,stamp){
   r.warning.visible=r.rotor.visible=!!p?.lamp&&p.orbit==null;
   r.alert.value=p?.lamp??0;
   r.exterior.visible=!!p?.door;
-  if(r.backdrop)r.backdrop.visible=!p?.seated;
+  // The turntable shot stays in the hall, so its windows keep their view.
+  if(r.backdrop)r.backdrop.visible=!p?.seated||p.orbit!=null;
   for(const part of r.farHall??[])part.visible=!p?.seated||p.orbit!=null;
   // The sky is drawn from the seat cut on (hidden by the closed door and the walls until the door opens), so its
   // programs are compiled in the closed cockpit, not on the frame the door first shows it.
-  if(active&&r.skyFor!==active){r.skyFor=active;r.skyPrimed=false;r.sky.setStage(active.briefing?.look);}
+  if(active&&r.skyFor!==active){r.skyFor=active;r.skyPrimed=false;r.sky.setStage(active.briefing?.look);r.worn=null;}
+  if(active?.sky&&r.worn!==active.sky){r.worn=active.sky;r.sky.wear(active.sky);}
+  else if(!active&&r.worn){r.worn=null;r.sky.wear(null);}
   let skyMode=false;
   if(p?.seated){
     skyMode=p.door>0||p.outside?'open':r.skyPrimed?'closed':'prime';
     r.skyPrimed=true;
   }
   r.sky.paint(skyMode,r.eye.set(0,3.34+1.2+(p?.y??0),p?.z??0),stamp/1000);
+  // Its outer wall is made for eyes that look back from the sky. From the turntable it would stand across the side windows.
+  if(p?.orbit!=null&&skyMode==='closed')r.sky.facade.visible=false;
   if(r.rotor.visible){
     r.beaconPoints.forEach((at,i)=>{
       r.spinner.position.fromArray(at);r.spinner.rotation.y=stamp*.015+i*.9;

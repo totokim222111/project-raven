@@ -2,7 +2,9 @@ import * as T from 'three';
 import {Instances} from './instances.mjs';
 import {PlasmaRibbons} from './plasma-ribbons.mjs';
 import {SmokeRibbons,smokeAlpha,smokeWidth} from './smoke-ribbons.mjs';
+import {puffCode} from './air-dust.mjs';
 import {PlasmaShots} from './plasma-shot.mjs';
+import {fires} from './fire-light.mjs';
 import {projectileDisplayHints} from '../engine/emplacement-control.mjs';
 
 // Burning powder, not neon. The pilot's shot is pale straw, the enemy's is deep orange, so a lane of fire
@@ -123,6 +125,8 @@ export class Ordnance{
     for(let i=this.flashes.length-1;i>=0;i--){
       const f=this.flashes[i],t=(now-f.at)/f.life;if(t<0||t>=1){this.flashes.splice(i,1);continue;}
       velocity.copy(f.dir).normalize();const progress=(1-t),length=f.reach*(.56+Math.sin(Math.PI*t)*.44);
+      fires.add(f.origin.x+velocity.x*length*.45,f.origin.y+velocity.y*length*.45,f.origin.z+velocity.z*length*.45,
+        f.hue,(f.heavy?5.2:f.missile?3.2:3.6)*progress*(reduced?.45:1),f.heavy?24:16);
       const width=(f.heavy?1.04:f.missile?.60:.53)*(.40+.60*progress)*(reduced?.78:1);
       point.copy(f.origin).addScaledVector(velocity,length);
       view.beams.line(f.origin,point,width,f.hue,'muzzle',progress*(reduced?.65:1),f.angle);
@@ -130,7 +134,7 @@ export class Ordnance{
       if(!reduced&&t>.35){
         // Powder smoke is pushed out ahead of the barrel and stays a moment after the flame.
         tail.copy(f.origin).addScaledVector(velocity,length*(.34+.30*t));const w=width*(1.2+1.9*t);
-        view.vapor.add(tail.x,tail.y,tail.z,w,w*.84,1,f.missile?0x9d9992:0x807a73,view.facing);
+        view.vapor.add(tail.x,tail.y,tail.z,w*1.3,w*1.1,puffCode(f.angle*.159,t*.9),f.missile?0x9d9992:0x807a73,view.facing);
       }
       wakeSide.crossVectors(velocity,axis);if(wakeSide.lengthSq()<.001)wakeSide.set(1,0,0);wakeSide.normalize();
       crossSide.crossVectors(wakeSide,velocity);const spokes=reduced?2:limited||f.missile?3:5;
@@ -180,7 +184,7 @@ export class Ordnance{
       if(!reduced&&j<2&&alpha>.51)view.streaks.line(previous,point,j===0?.18:.12,0xff9a4a,'tracer',alpha*(j?.22:.50),rec.seed);
       if(!limited&&!reduced&&alpha>.6&&j>=3&&j%4===3){
         const w=spread*1.05;
-        view.vapor.add(point.x,point.y,point.z,w,w*.84,1,ink,view.facing);
+        view.vapor.add(point.x,point.y,point.z,w*1.3,w*1.12,puffCode(index*.381+rec.seed,.14+.62*t),ink,view.facing);
       }
       lastSide.copy(wakeSide);previous.copy(point);u=u1;a0=a1;joined=true;
     }
@@ -191,7 +195,7 @@ export class Ordnance{
     shoreA.copy(previous).addScaledVector(wakeSide,-w0);shoreB.copy(previous).addScaledVector(wakeSide,w0);
     shoreC.copy(point).addScaledVector(wakeSide,-w1);shoreD.copy(point).addScaledVector(wakeSide,w1);
     const k=1.65*(reduced?.68:1);this.smoke.quad(shoreA,shoreB,shoreC,shoreD,ink,rec.path*.13-j*.31,rec.path*.13-(j+1)*.31,smokeAlpha(t0,alpha)*k*Math.min(1,(rec.count-j)*.5),smokeAlpha(t1,alpha)*k*Math.min(1,(rec.count-j-1)*.5));
-    if(!limited&&!reduced&&j>=3&&j%4===3)view.vapor.add(point.x,point.y,point.z,w1*1.5,w1*1.3,1,ink,view.facing);
+    if(!limited&&!reduced&&j>=3&&j%4===3)view.vapor.add(point.x,point.y,point.z,w1*1.8,w1*1.55,puffCode(j*.381,.16+.62*t1),ink,view.facing);
   }
   trail(view,rec,alpha,limit,limited,reduced,now){
     if(rec.smoke){this.smokeTrail(view,rec,alpha,limit,now,limited,reduced);return;}
@@ -217,7 +221,7 @@ export class Ordnance{
       }
       if(energy1>.05&&j<(limited?4:6))view.streaks.line(previous,point,(hostile?.38:.20)*(1-.85*t0),ink,'tracer',energy*(1-t0)*.82,rec.seed);
       if(!reduced&&j>1&&!(rec.motor&&!rec.funnel)&&j%(rec.unguided?2:hostile?3:limited?5:4)===1){
-        const haze=(rec.unguided?.95+j*.13:hostile?.62+j*.085:.60+j*.08)*alpha;view.vapor.add(point.x,point.y,point.z,haze,haze*.88,1,rec.unguided?0xa5a09a:hostile?0x9a857c:0x9fb4bd,view.facing);
+        const haze=(rec.unguided?.95+j*.13:hostile?.62+j*.085:.60+j*.08)*alpha;view.vapor.add(point.x,point.y,point.z,haze*1.2,haze*1.05,puffCode(j*.381,.24+.5*t1),rec.unguided?0xa5a09a:hostile?0x9a857c:0x9fb4bd,view.facing);
       }
       previous.copy(point);
     }
@@ -273,6 +277,10 @@ export class Ordnance{
       const plume=(isBomb?1.10:rocket?(lit?(hostile?.62:.50):.18):plasma?0:solidSlug?(hostile?.50:.34):.52)*(reduced?.68:1)*density;
       const glow=Math.min(plume,Math.max(.08,tail.distanceTo(eye))*(limited||reduced?.26:.42));
       const floor=grow>1?width*grow*(hostile?1.65:1.4):0;
+      // What burns in flight lights the deck it passes over.
+      if(plasma)fires.add(p.x,p.y,p.z,hue,pulse?1.2:2.3,pulse?10:16);
+      else if(isBomb)fires.add(p.x,p.y,p.z,0xffa050,1.3,12);
+      else if(rocket&&lit)fires.add(tail.x,tail.y,tail.z,funnel?hue:0xff8a34,funnel?.5:1.0,9);
       if(plasma){const r=(pulse?.46:.78)*grow*(reduced?.86:1);this.plasma.put(p.x,p.y,p.z,r,hue,view.facing,p.id*.618);}
       else view.flares.add(tail.x,tail.y,tail.z,Math.max(glow,floor),Math.max(glow,floor),1,hue,view.facing);
       if(isBossRound&&!rocket)this.drawBossRound(view,p,reduced);
@@ -381,19 +389,25 @@ export function drawBlastFront(view,e,age,limited){
     // circles through the cockpit after the collision has already resolved.
     if(!Number.isFinite(e.floor))return;
     const t=1-progress,d=Math.max(.25,r*Math.sqrt(progress)),lift=p.y-e.floor;
-    const count=limited?5:9;
+    // The burst itself brings its smoke and its ring of dust along (reactor-burst.mjs). Then only a few sparks run ahead of it.
+    const count=limited?5:15,bare=!!e.burning;
     if(lift>d+.4)return;
     const radius=Math.sqrt(Math.max(.15,d*d-lift*lift));
     if(radius<.45)return;
     for(let j=0;j<count;j++){
-      const angle=(j+.17)*Math.PI*2/count+.05*p.x,x=Math.cos(angle),z=Math.sin(angle);
-      const y=e.floor+.18+.45*progress;
-      const spread=radius*(.93+.10*Math.sin(j*11.5));
+      // Uneven tongues of dust, or of water off a wet deck, driven out low over the ground.
+      const h=(j*.61803+Math.abs(p.x)*.37)%1,k=(j*.75488+Math.abs(p.z)*.29)%1;
+      const angle=(j+(limited?.17:h*.9))*Math.PI*2/count+.05*p.x,x=Math.cos(angle),z=Math.sin(angle);
+      const y=e.floor+.18+(limited?.45:.22+.5*k)*progress;
+      const spread=radius*(limited?.93+.10*Math.sin(j*11.5):j%3===2?.55+.2*k:.86+.2*k);
       point.set(p.x+x*spread,y,p.z+z*spread);
       if(limited&&point.distanceToSquared(view.eyeCenter)<6.5)continue;
-      const width=Math.min(3.7,.95+r*.27)*Math.sqrt(t);
-      view.vapor.add(point.x,point.y,point.z,width,width*.48,1,j%2?0xab9584:0x908a82,view.facing);
-      if(progress<.56&&!view.lowMotion){
+      const width=Math.min(3.7,.95+r*.27)*Math.sqrt(t)*(limited?1:(.62+.75*h)*(.34+.72*Math.sqrt(progress)));
+      if(!bare){
+        const n=view.vapor.n;view.vapor.add(point.x,point.y,point.z,width*(limited?1.35:1.75),width*(limited?.78:.70),puffCode(j*.381+p.x,limited?.12+.8*progress:.03+.89*progress),j%2?0xab9584:0x908a82,view.facing);
+        view.vapor.over?.(n,e.floor);
+      }
+      if(progress<.56&&!view.lowMotion&&(limited||j%2===0)){
         tail.set(point.x-x*spread*.18,y+.15,point.z-z*spread*.18);
         view.streaks.line(tail,point,.073,j%2?0xffbd81:0xff793d,'tracer',t*t,j);
       }

@@ -6,12 +6,13 @@ import * as T from 'three';
 import {pace} from './frame-budget.mjs';
 import {walker,crawler,wing,walkerRole,wingRole,walkerPaint,wingPaint,hullRole,heavyRole} from './watch-joints.mjs';
 import {poseWalker,poseWing,readMotion,makeMotion} from './watch-motion.mjs';
+import {placeShader,placeUniforms} from './place-light.mjs';
 
 const vertex=/*glsl*/`
 attribute vec2 hinge;
 attribute vec4 patrolState;
 uniform sampler2D skeleton;
-varying vec3 hull,facing;
+varying vec3 hull,facing,spotAt,spotN;
 varying vec2 st;
 varying float open,low;
 flat varying float coat;
@@ -25,15 +26,19 @@ void main(){
   float size=length(normal);
   open=clamp((size-.35)/.65,0.,1.);
   facing=mat3(joint)*(normal/max(size,.001));
+  spotN=normal/max(size,.001);spotAt=local*length(joint[1].xyz);
   st=uv;status=patrolState;coat=hinge.y;low=local.y;
   hull=(joint*vec4(local,1.)).xyz;
   gl_Position=projectionMatrix*viewMatrix*vec4(hull,1.);
 }`;
 const fragment=/*glsl*/`
+#ifndef ECONOMY
+${placeShader}
+#endif
 uniform sampler2D trim;
 uniform vec3 skyLight,sunDir,waterLight,air,livery[4];
 uniform float seaMist,wet,clock;
-varying vec3 hull,facing;
+varying vec3 hull,facing,spotAt,spotN;
 varying vec2 st;
 varying float open,low;
 flat varying float coat;
@@ -56,7 +61,7 @@ void main(){
     vec3 a=cross(ry,N),b=cross(N,rx);
     vec3 tx=a*sx.x+b*sy.x,ty=a*sx.y+b*sy.y;
     float k=max(dot(tx,tx),dot(ty,ty));
-    if(k>0.)N=normalize(N*max(.35,relief.z)+(tx*relief.x-ty*relief.y)*inversesqrt(k)*.86);
+    if(k>0.)N=normalize(N*max(.35,relief.z)+(tx*relief.x-ty*relief.y)*inversesqrt(k)*1.12);
   }
   #endif
   float shade=sheet.r,ink=sheet.g,wear=sheet.b;
@@ -78,9 +83,10 @@ void main(){
     vec3 marking=id<4.5?livery[2]:id<5.5?vec3(.055,.058,.062):vec3(.46,.44,.39);
     albedo=mix(albedo,marking,ink*painted*.90);
     albedo*=mix(1.,shade*shade,.95);
-    vec3 bare=mix(vec3(.20,.205,.21),vec3(.105,.050,.024),smoothstep(.55,1.,wear)*.35+.12*tail/9.);
-    float chip=wear*mix(.34,.80,painted);
-    albedo=mix(albedo,bare,chip);metal=mix(metal,.74,chip);rough=mix(rough,.36,chip*.7);
+    // Rust blooms round a flake before the steel under it shows. The older the airframe, the wider the bloom.
+    float bloom=smoothstep(.04,.40,wear)*mix(.30,.70+.03*tail,painted),flake=smoothstep(.50,.66,wear)*mix(.34,.90,painted);
+    albedo=mix(albedo,vec3(.128,.055,.025)*(.62+.62*shade),bloom);rough=mix(rough,.80,bloom);metal*=1.-.6*bloom;
+    albedo=mix(albedo,vec3(.185,.188,.19),flake);metal=mix(metal,.80,flake);rough=mix(rough,.38,flake);
     rough+=.16*(1.-shade);
     // Road film climbs the shins, soot spreads with damage.
     float splash=smoothstep(-.20,-.47,low);
@@ -88,6 +94,18 @@ void main(){
     float char_=smoothstep(.15,.95,hurt+(1.-shade)*.45+wear*.32-.16);
     albedo*=1.-.78*char_*hurt;rough=mix(rough,.82,char_*hurt);
   }
+  #ifndef ECONOMY
+  if(flare==0.&&(id<6.5||id>11.5)){
+    // An old airframe has rusted further than a new one, and moss holds on wherever rain stands.
+    vec3 seat=spotAt+tail*3.7,skyward=normalize(spotN);
+    placeWeather(seat,skyward,open-.42-.05*tail,placeEdge(facing,hull),painted>.5?1.32:.8,albedo,metal,rough);
+    if(placeOn>.5){
+      float patch_=texture2D(placeGrain,seat.xz*.33+seat.y*.11).g*.62+texture2D(placeGrain,seat.xz*1.37+.21).r*.38;
+      float moss=smoothstep(.05,.65,skyward.y+(1.-shade)*.5)*smoothstep(.50,.66,patch_)*(.35+.065*tail);
+      albedo=mix(albedo,vec3(.052,.066,.020)*(.6+.9*patch_),moss*.82);metal*=1.-moss;rough=mix(rough,.93,moss);
+    }
+  }
+  #endif
   // Specular energy that would fall between two pixels widens the lobe instead of sparkling.
   vec3 bend=fwidth(N);
   rough=clamp(sqrt(rough*rough+min(.36,dot(bend,bend)*.55)),.13,1.);
@@ -105,14 +123,26 @@ void main(){
   vec3 ground=vec3(.105,.094,.086)*waterLight+skyLight*.055;
   vec3 dome=mix(ground*.55,skyLight*.62,skyline)+waterLight*pow(sat(dot(R,sunDir)),mix(26.,3.,rough))*.62*(1.-rough*.55);
   vec3 ambient=mix(ground*1.7,skyLight*.86+.05,up);
+  float sun=1.;
+  #ifndef ECONOMY
+  if(placeOn>.5){
+    vec2 shelter=placeShelter(hull,normalize(facing));
+    sun=shelter.y*fleetShade(hull,normalize(facing));ao*=shelter.x;
+    ambient=mix(ambient,placeAmbient(N)*1.45,.6);
+    dome=mix(dome,placeLook(R,.8+rough*4.,hull)*1.2,.7*placeReady);
+  }
+  #endif
   vec3 body=albedo*(1.-metal);
   // Key with a short terminator, a cool bounce under the deck line, then reflections.
   vec3 rgb=body*ambient*ao*1.06+albedo*metal*ambient*ao*.46;
-  rgb+=waterLight*(body*.95+min(vec3(5.),F*dist*mask))*nl*2.05*crease;
+  rgb+=waterLight*(body*.95+min(vec3(5.),F*dist*mask))*nl*2.05*crease*sun;
   rgb+=mirror*dome*crease*(1.15-.55*rough);
+  #ifndef ECONOMY
+  rgb+=placeLampLight(hull,N,V,body+albedo*metal*.33,F0,mirror,rough)*mix(.4,1.,ao);
+  #endif
   // The far side always keeps a line of sky on it. This is what separates a hull from the fog.
   float rim=smoothstep(.46,.98,e)*(.35+.65*sat(1.-raw));
-  rgb+=(skyLight*.24+.026)*rim*crease*(1.+smoothstep(26.,90.,depth)*.9);
+  rgb+=(skyLight*.17+.018)*rim*crease*(1.+smoothstep(26.,90.,depth)*1.3);
   rgb+=status.y*vec3(.95,.20,.03)*(.010+.23*rim);
   if(flare>0.)rgb=albedo*(flare*(1.+status.y*.8)*(1.-hurt*.35*step(.4,fract(sin(floor(clock*17.)+tail)*43.7)))+.05);
   if(hurt>.42&&flare==0.){
@@ -172,7 +202,7 @@ function batch(parent,source,{model,role,lod},hi,field,sheet){
   skeleton.needsUpdate=true;
   const stage=field?.getObjectByName('wet docks')?.material?.uniforms;
   const paint=(model==='tern'?wingPaint:walkerPaint)[role];
-  const params={
+  const params={...placeUniforms,
     trim:{value:sheet},skeleton:{value:skeleton},clock:{value:0},livery:{value:paint.map(c=>new T.Vector3(...c))},
     skyLight:stage?.skyLight??{value:new T.Vector3(.72,.84,1.03)},
     sunDir:stage?.sunDir??{value:new T.Vector3(-.56,.8,-.43).normalize()},
@@ -338,7 +368,8 @@ export class WatchFleet{
     const close=distSq<((c.level===0?81:72)*max*near)**2;
     const second=distSq<((c.level===1?far+9:far)*max*near)**2;
     const useMedium=second&&(!small||this.medium<(claim?this.claimCap:this.mediumCap));
-    const level=age>.48?2:!small&&close?0:useMedium?1:2;
+    // On a screen a wreck keeps the plates it had: the coarse body would turn into a bare box in front of the pilot.
+    const level=small&&age>.48?2:!small&&close?0:useMedium?1:2;
     const b=list[list.length-3+level];
     if(!b||b.mesh.count>=b.states.count)return false;
     c.visible=true;

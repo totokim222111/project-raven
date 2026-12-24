@@ -3,7 +3,8 @@ import {WatchFleet} from './watch.mjs';
 import {pace} from './frame-budget.mjs';
 import {squadronType} from '../engine/enemy-flight.mjs';
 import {makeRig} from './rigs.mjs';
-import {canFitPilot,dropPilotCache,makePilot,preparePilots,warmPilot} from './rival-rig.mjs';
+import {canFitPilot,dropPilotCache,frameOf,lineHulls,makePilot,preparePilots,warmPilot} from './rival-rig.mjs';
+import {lineHull} from './rival-catalog.mjs';
 import {castUnit,hullDesigns} from '../content/campaign/hulls.mjs';
 import {packField,quayMaterial} from './field-batches.mjs';
 import {uploadActive} from './instances.mjs';
@@ -98,7 +99,7 @@ export class FlightTraffic {
     if(!this.flightPilots?.size)return;
     const limit=compact?1:3,a=run.actor;
     for(const body of run.units){
-      if(body.hp<=0||body.departed||!this.flightPilots.has(body.spec?.model))continue;
+      if(body.hp<=0||body.departed||!body.spec||!this.flightPilots.has(frameOf(body.type,body.spec)))continue;
       const dx=body.x-a.x,dz=body.z-a.z,dy=body.y-a.y;
       const d=dx*dx+dy*dy+dz*dz;
       this.bounds.center.set(body.x,body.y+body.center,body.z);
@@ -131,7 +132,8 @@ export class FlightTraffic {
     if(stage.sounding||stage.trainingId){
       const current=this.flightPilots;
       // Roles decide which hulls exist. Giant parts carry their own field models and need none.
-      const types=Object.entries(stage.enemies??{}).filter(([,spec])=>['spam','drone','bulwark'].includes(spec.model)&&!spec.fieldModel).map(([type,spec])=>({type,spec}));
+      const own=lineHulls(stage);
+      const types=Object.entries(stage.enemies??{}).filter(([type,spec])=>['spam','drone','bulwark'].includes(spec.model)&&!spec.fieldModel&&!own.includes(lineHull(type,spec))).map(([type,spec])=>({type,spec}));
       const key=hi+'|'+types.map(o=>o.type+':'+o.spec.name).sort().join(',');
       if(!this.watch||this.watchKey!==key){
         try{
@@ -152,14 +154,15 @@ export class FlightTraffic {
     this.pilotTier=hi?'hangar':'flight';
     try{await preparePilots(stage,hi,field);}
     catch(error){console.warn('전용 기체 로드 실패',error);return;}
-    for(const spec of Object.values(stage.enemies??{})){
-      if(!canFitPilot(spec.model)||this.flightPilots.has(spec.model))continue;
+    for(const [type,spec] of Object.entries(stage.enemies??{})){
+      const model=frameOf(type,spec);
+      if(!canFitPilot(model)||this.flightPilots.has(model))continue;
       // Prepare both colours before the opening. Keep the model entry for
       // visibility / LOD checks, then pool painted copies independently.
-      this.flightPilots.set(spec.model,null);
+      this.flightPilots.set(model,null);
       for(const paint of spec.liveries??[null]){
-        const rig=this.pilot(spec.model,paint);
-        this.flightPilots.set(paint?spec.model+'/'+paint.id:spec.model,rig);
+        const rig=this.pilot(model,paint);
+        this.flightPilots.set(paint?model+'/'+paint.id:model,rig);
         this.pilotWarmups.push(...warmPilot(rig,renderer));
         await pace();
       }
@@ -182,8 +185,8 @@ export class FlightTraffic {
         const spec=castUnit(stage.enemies,unit,stage.episode,frame);
         // TURRET-VISUAL: turret part rigs (atlas GLBs) draw as their own meshes, not in a formation batch.
         if(!spec||spec.model==='shrimp'||spec.fieldModel||turretLook(spec,unit.type))continue;
-        const captain=!!spec.fieldBoss,key=spec.model+(captain?'-captain':'');
-        if(!roster.has(key))roster.set(key,{model:spec.model,captain,ids:new Set()});
+        const model=frameOf(unit.type,spec),captain=!!spec.fieldBoss,key=model+(captain?'-captain':'');
+        if(!roster.has(key))roster.set(key,{model,captain,ids:new Set()});
         roster.get(key).ids.add(unit.id);
       }
     }

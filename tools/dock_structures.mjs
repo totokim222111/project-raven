@@ -39,7 +39,7 @@ globalThis.fetch=(input,init)=>{
 const {Plates}=await import(url('raven/tide-surface.mjs'));
 const {stages}=await import(url('raven/missions.mjs'));
 const marks=new WeakMap(),meshes=new WeakMap();
-for(const op of ['box','beam','tube','face','line','mesh']){
+for(const op of ['box','beam','tube','turned','face','line','mesh']){
   const fn=Plates.prototype[op];
   Plates.prototype[op]=function(...args){
     let record=marks.get(this);
@@ -50,6 +50,32 @@ for(const op of ['box','beam','tube','face','line','mesh']){
     if(op==='mesh')meshes.set(result,record.parts);
     return result;
   };
+}
+
+// Props of the harbour kit are instanced art without plates. From chapter 9 on nothing else stands where they do, so what
+// can be walked into is given here in the prop's own axes: centre, then width, height and depth ('post': diameter).
+const {KitPlacer}=await import(url('raven/harbor-kit.mjs'));
+const props={
+  floodlight_mast:[['box',0,.98,0,1.2,2,1.2],['box',0,5.3,0,.64,6.64,.64],['box',0,11.8,0,.5,6.36,.5],['box',1,15.2,0,2.1,.64,.36],['box',2.86,15.86,0,2.06,.64,1.14]],
+  bollard_heavy:[['post',0,.82,0,1.16,1.64,1.16]],
+  container_40:[['box',0,1.31,0,2.64,2.64,12.2]],
+  container_20:[['box',0,1.31,0,2.64,2.64,6.22]],
+  barrier_jersey:[['box',0,.22,0,.86,.44,4.2],['box',0,.88,0,.36,.92,4.2]],
+  cargo_tanks:[['box',0,.18,0,3.6,.36,6.4],['box',0,1.48,0,3.24,1.9,5.72],
+    ...[-1,1].flatMap(e=>[['box',e*1.7,2.98,0,.24,.24,6.4],['box',0,2.98,e*3.1,3.6,.24,.24],...[-1,1].map(d=>['box',e*1.7,1.6,d*3.1,.24,2.8,.24])])]
+};
+let placed=[];
+const place=KitPlacer.prototype.add;
+KitPlacer.prototype.add=function(name,x,y,z,options={}){
+  if(!options.parent)placed.push([name,x,y,z,options]);
+  return place.call(this,name,x,y,z,options);
+};
+function propRows(){
+  return placed.flatMap(([name,x,y,z,{ry=0,sx=1,sy=1,sz=1}])=>(props[name]??[]).map(([kind,a,b,c,w,h,d])=>{
+    const turn=new T.Matrix4().compose(vec(x,y,z),quat(0,ry,0),vec(sx,sy,sz)),sizes=vec(w*sx,h*sy,d*sz),q=quat(0,ry,0),center=vec(a,b,c).applyMatrix4(turn);
+    const aabb=new T.Box3(sizes.clone().multiplyScalar(-.5),sizes.clone().multiplyScalar(.5)).applyMatrix4(new T.Matrix4().compose(center,q,vec(1,1,1)));
+    return {name:'prop/'+name,kind:kind==='post'?'tube':'box',center,sizes,q:kind==='post'?new T.Quaternion():q,mode:0,aabb,...(kind==='post'?{cap:true,segments:12,r0:sizes.x/2,r1:sizes.x/2}:{lean:0,taper:1})};
+  }));
 }
 
 const vec=(...p)=>new T.Vector3(...p);
@@ -115,6 +141,14 @@ function rowsFor(field){
             add('box',point(x+s*d,y,z+c*d),vec(w,Math.hypot(dr,h),.00006).multiply(scale),q,mode,
               {taper:end/r,shiftX:0,shiftZ:0,rim:true});
           }
+        }
+      }else if(op==='turned'){
+        // A turned skin carries weight as two solid drums: foot to girdle, and girdle to the rim of its crown.
+        const [x,z,profile,,segments=24,mode=0]=p;
+        const wide=profile.reduce((m,q)=>q[0]>m[0]?q:m),top=Math.max(...profile.map(q=>q[1])),rim=profile.find(q=>q[1]===top);
+        for(const [lo,hi] of [[profile[0],wide],[wide,rim]]){
+          const h=hi[1]-lo[1],diam=2*Math.max(lo[0],hi[0]);
+          if(h>0)add('tube',point(x,(lo[1]+hi[1])*.5,z),vec(diam,h,diam).multiply(scale),rotation,mode,{cap:true,segments,r0:lo[0]*scale.x,r1:hi[0]*scale.x});
         }
       }else if(op==='face'){
         const [x,y,z,ux,uy,uz,vx,vy,vz,tint,mode=0,taper=1]=p;
@@ -211,8 +245,10 @@ function assembly(o){
   return 'ferry';
 }
 function survey(stage,compact){
+  placed=[];
   const field=stage.buildWorld(stage,compact,compact);
   const objects=rowsFor(field),rows=[],rays=[],groups={};
+  if(stage.episode>=9)objects.push(...propRows());
   for(const obj of objects){
     const name=assembly(obj);
     if(name){

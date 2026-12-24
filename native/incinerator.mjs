@@ -1,6 +1,6 @@
-import {patina} from './patina.mjs';
 import * as T from 'three';
-import {widowDrive} from './widow-drive.mjs';
+import {loadArmour} from './c01-armour.mjs';
+import {colossi} from './colossus.mjs';
 import {lightVeil} from './socket-radiance.mjs';
 import {GLTFLoader} from '../vendor/three-addons/loaders/GLTFLoader.js';
 import {borderHeight,ground,incineratorMotion,ridgeHeight,runwayStart,station} from './border-layout.mjs';
@@ -57,10 +57,12 @@ function skinGeometry(rows){
 
 // S10-A: `options.scale` (chapter 10 uses 1.3 = 52 m) and the update options below are optional; chapter 6 passes none.
 export async function loadIncinerator(options={}){
-  const [manifest,gltf,finish]=await Promise.all([
+  // Chapter 12's machine wears its own armour (c01-armour.mjs) and needs nothing of the older hull but its bones.
+  const [manifest,gltf,finish,armour]=await Promise.all([
     fetch(asset('c01-manifest.json')).then(r=>{if(!r.ok)throw new Error('C-01 manifest '+r.status);return r.json();}),
-    loader.loadAsync(asset('c01.glb')),
-    combatFinishEnabled()?loadFinishAtlas():null,
+    options.widow?null:loader.loadAsync(asset('c01.glb')),
+    !options.widow&&combatFinishEnabled()?loadFinishAtlas():null,
+    options.widow?loadArmour(options.low):null,
   ]);
   const group=new T.Group(),parts=new Map(),bones=[];
   group.name='c01-incinerator';
@@ -75,7 +77,7 @@ export async function loadIncinerator(options={}){
   skeleton.computeBoneTexture();
   const materials=new Map(),geometries=new Set(),textures=new Set(),sourceGeometries=new Set();
   const descent={value:0},ignition={value:0};
-  const batches=await Promise.all([0,1].map(async lod=>{
+  const batches=!gltf?[]:await Promise.all([0,1].map(async lod=>{
     const byMaterial=new Map(),level=new T.Group();
     level.name='c01-lod'+lod;
     for(const row of manifest.lod.pairs){
@@ -125,7 +127,6 @@ export async function loadIncinerator(options={}){
           };
           m.customProgramCacheKey=()=>(heated?'c01-furnace-heat-rim':'c01-heat-rim')+(plated?'-plated':'');
           if(finish&&!m.emissiveMap&&!m.emissive.getHex())finishSkinnedMaterial(m,finish,'incinerator');
-          if(options.widow&&!m.emissiveMap&&!m.emissive.getHex())patina(m,options.low,'quay','hull');
           for(const value of Object.values(m))if(value?.isTexture)textures.add(value);
           materials.set(key,m);
         }
@@ -144,7 +145,6 @@ export async function loadIncinerator(options={}){
     return level;
   }));
   for(const g of sourceGeometries)g.dispose();
-  group.scale.setScalar(options.scale??scale);
   const legs=Object.entries(manifest.legs).map(([id,data],i)=>{
     const foot=parts.get('socket-foot-'+id).bone;
     return {id,foot,placement:new T.Vector3().fromArray(manifest.hierarchy[foot.name].pivotInRootMetres),
@@ -188,9 +188,9 @@ export async function loadIncinerator(options={}){
     }`,
     fragmentShader:`uniform float ignition,descent;varying vec2 p;void main(){
       float radius=dot(p,p),glow=exp(-radius*(5.-2.3*descent))*(1.-smoothstep(.62,1.,radius));
-      vec3 idle=vec3(1.,.23+.49*exp(-radius*8.),.056+ignition*.25);
+      vec3 idle=${options.widow?'vec3(1.,.19+.16*exp(-radius*8.),.034+ignition*.10)':'vec3(1.,.23+.49*exp(-radius*8.),.056+ignition*.25)'};
       vec3 furnace=mix(vec3(1.,.17,.018),vec3(1.,.82,.37),exp(-radius*12.));
-      gl_FragColor=vec4(mix(idle,furnace,descent),glow*(.49+ignition*.31+descent*.46));
+      gl_FragColor=vec4(mix(idle,furnace,descent),glow*(.49+ignition*.31+descent*.46)${options.widow?'*.42':''});
       #include <colorspace_fragment>
     }`,
   }));
@@ -220,22 +220,49 @@ export async function loadIncinerator(options={}){
   // The selected drum can be edge-on, or hidden from the offset
   // chase camera while it is still in the pilot's shot line. Reproject
   // its actual housing in the visor, anchored to the moving tibia.
+  // The visor draws it as a laser section: outline, end races, turning rollers and one slow scan line, hardly any fill.
+  const section={clock:{value:0},age:{value:0}};
   const cutaway=options.widow?new T.Mesh(
-    new T.CylinderGeometry(4.51,4.51,9.98,options.low?12:32).rotateZ(Math.PI/2),
+    new T.CylinderGeometry(4.51,4.51,9.98,options.low?28:56).rotateZ(Math.PI/2),
     new T.ShaderMaterial({
-      transparent:true,depthWrite:false,depthTest:false,
-      vertexShader:`varying vec3 n,p,localP;
-        void main(){localP=position;n=normalMatrix*normal;
+      transparent:true,depthWrite:false,depthTest:false,toneMapped:false,uniforms:section,
+      vertexShader:`varying vec3 n,p,q;
+        void main(){q=position;n=normalMatrix*normal;
           vec4 v=modelViewMatrix*vec4(position,1.);p=-v.xyz;
           gl_Position=projectionMatrix*v;}`,
-      fragmentShader:`varying vec3 n,p,localP;
+      fragmentShader:`varying vec3 n,p,q;
+        uniform float clock,age;
+        float px;
+        // A line of w pixels, whatever the distance.
+        float ink(float d,float w){return 1.-smoothstep(w*.5*px,(w*.5+1.)*px,abs(d));}
         void main(){
-          float rim=pow(max(0.,1.-abs(dot(normalize(n),normalize(p)))),3.);
-          float edge=abs(localP.x)>4.96?length(localP.yz):abs(localP.x);
-          float trace=1.-smoothstep(.09,.22,abs(edge-3.53));
-          gl_FragColor=vec4(.25,1.,.85,.115+.54*rim+.44*trace);
+          px=max(length(dFdx(q)),length(dFdy(q)));
+          float x=abs(q.x),r=length(q.yz),turn=atan(q.z,q.y),roll=turn+clock*.42;
+          float face=abs(dot(normalize(n),normalize(p)));
+          float lit,fill=.026;
+          if(x>4.96){
+            lit=ink(r-4.44,1.7)+.75*ink(r-3.53,1.2)+.75*ink(r-1.62,1.2)+.5*ink(r-.5,1.);
+            // Twelve rollers between the two races.
+            float cell=mod(roll,.5235988)-.2617994;
+            lit+=.62*ink(length(r*vec2(cos(cell),sin(cell))-vec2(2.575,0.))-.6,1.1)*step(1.7,r)*step(r,3.45);
+            lit+=.4*ink(sin(turn*30.)*r/15.,.9)*step(3.62,r)*step(r,4.05);
+            fill=.05;
+          }else{
+            lit=ink(x-4.9,1.8)+.6*ink(x-3.53,1.1)+.45*ink(sin(turn*30.)*.3,.9)*step(3.62,x)*step(x,4.2);
+            lit+=.3*ink(sin(roll*6.)*1.5,1.)*step(x,3.4)*step(.12,face);
+            lit+=1.-smoothstep(1.,2.6,face/max(1e-4,fwidth(face)));
+          }
+          float scan=q.x-(fract(clock*.16)*13.-6.5);
+          lit+=.7*ink(scan,1.2);fill+=.11*exp(-abs(scan)*1.7);
+          // It is written across the glass when the joint is picked.
+          float front=age*34.-5.-q.x;
+          lit=min(1.,lit)*smoothstep(0.,.9,front)+.9*ink(front,2.)*step(age,.4);
+          fill*=smoothstep(0.,2.,front);
+          gl_FragColor=vec4(mix(vec3(.2,.98,.84),vec3(.82,1.,.97),lit*.45),min(.96,fill+.86*lit));
+          #include <colorspace_fragment>
         }`
     })):null;
+  let picked=null,pickedAt=0;
   if(cutaway){
     cutaway.matrixAutoUpdate=false;cutaway.visible=false;
     cutaway.renderOrder=8;cutaway.name='C-01 · bearing section';group.add(cutaway);
@@ -252,23 +279,31 @@ export async function loadIncinerator(options={}){
     local.setPosition(point);
     lamps.push({bone,local,point:point.clone().addScaledVector(axis,.52),w:8.1,h:6.6,color:new T.Color(0xff631e),brightness:.42});
   }
-  const drive=options.widow?widowDrive(group,skeleton,parts,legs,options.low,lamps):null;
+  const shade={on:false,x:0,z:0,reach:75};
+  if(armour){
+    // The armour has its own eyes, bezels and bearing lamps, and it throws a shadow across the plaza.
+    armour.mount(group,parts,legs,manifest.legs,lamps);
+    eyes.visible=bezels.visible=bearings.visible=false;colossi.add(shade);
+  }
+  // Every shell above is fitted to the rest skeleton, so the size goes on last.
+  group.scale.setScalar(options.scale??scale);group.updateMatrixWorld(true);
   const veil=lightVeil(group,lamps);
   // opts (S10-A): ground(x,z) floor height, walking (gait on), limp (Set of leg ids hanging slack), pitch (body tilt),
   // stride (metres per gait cycle, default the chapter 6 value), range (LOD switch distances [near, far]).
   function update(unit,run,stomp,beamTarget,opts=null){
-    group.visible=!!unit&&!unit.departed;
+    shade.on=group.visible=!!unit&&!unit.departed;
     if(!group.visible)return;
     ignition.value=(opts?.ignition??unit.threat??0)*(.82+.18*Math.sin(run.time*11));
     descent.value=opts?.heat??Number(unit.drop>0);
     under.material.blending=descent.value?T.NormalBlending:T.AdditiveBlending;
     glow.color.setRGB(3.55+ignition.value*3,.21+ignition.value*1.48,.034+ignition.value*.54);
+    shade.x=unit.x;shade.z=unit.z;
     group.position.set(unit.x,unit.y-(opts?.crouch??0),unit.z);group.rotation.y=Math.PI-unit.yaw;
     if(opts)group.rotation.x=opts.pitch??0;
     const range=Math.hypot(unit.x-run.actor.x,unit.z-run.actor.z,unit.y-run.actor.y);
     const lod=opts?.range;
     detail=lod?(detail?range<lod[1]:range<lod[0]):run.escape?(detail?range<130:range<104):(detail?range<240:range<209);
-    batches[0].visible=detail;batches[1].visible=!detail;
+    if(batches.length){batches[0].visible=detail;batches[1].visible=!detail;}
     const walking=opts?Boolean(opts.walking):Boolean(run.escape),grounded=opts?true:walking||unit.drop===0;
     group.updateMatrixWorld(true);
     for(const leg of legs){
@@ -319,8 +354,9 @@ export async function loadIncinerator(options={}){
     group.updateMatrixWorld(true);
     skeleton.update();
     invertGroup.copy(group.matrixWorld).invert();
-    for(let i=0;i<5;i++)lamps[i].brightness=.13+.48*ignition.value;
-    if(cutaway)cutaway.visible=false;
+    armour?.update(unit,run,run.time,{limp:opts?.limp,picked:run.target?.id,charge:ignition.value,heat:descent.value,dead:unit.stoppedAt!=null});
+    for(let i=0;i<5;i++)lamps[i].brightness=(.13+.48*ignition.value)*(armour?.alive??1);
+    if(cutaway){if(!cutaway.visible)picked=null;cutaway.visible=false;}
     for(let i=0;i<legs.length;i++){
       const lamp=lamps[i+5],dead=opts?.limp?.has(legs[i].id);
       lamp.brightness=dead?0:.33+.18*descent.value+.23*ignition.value;
@@ -334,6 +370,8 @@ export async function loadIncinerator(options={}){
         if(active&&!dead&&run.target.hp>0&&run.visible(run.actor,run.target)){
           cutaway.matrix.multiplyMatrices(invertGroup,lamp.bone.matrixWorld);
           cutaway.visible=true;cutaway.matrixWorldNeedsUpdate=true;
+          if(picked!==socket){picked=socket;pickedAt=run.time;}
+          section.clock.value=run.time;section.age.value=run.time-pickedAt;
         }
       }
       rel.multiplyMatrices(invertGroup,lamp.bone.matrixWorld);
@@ -343,14 +381,14 @@ export async function loadIncinerator(options={}){
     }
     if(bearings.instanceColor)bearings.instanceColor.needsUpdate=true;
     bearings.instanceMatrix.needsUpdate=true;
-    drive?.update(unit,run.time,unit.stoppedAt!=null);
     veil.update();
   }
   return {group,update,socket:inWorld,descent,ignition,materials,prepare(renderer){
     for(const texture of textures)renderer?.initTexture(texture);
+    armour?.prepare(renderer);
     renderer?.initTexture(skeleton.boneTexture);
   },dispose(){
-    drive?.dispose();veil.dispose();bearings.geometry.dispose();bearings.dispose();
+    armour?.dispose();colossi.delete(shade);veil.dispose();bearings.geometry.dispose();bearings.dispose();
     bezels.geometry.dispose();bezels.material.dispose();bezels.dispose();
     if(cutaway){cutaway.geometry.dispose();cutaway.material.dispose();}
     skeleton.dispose();

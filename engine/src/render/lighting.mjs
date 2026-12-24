@@ -88,7 +88,10 @@ export class Film{
     if(width!==this.scaled.width||height!==this.scaled.height)this.scaled.setSize(width,height);
     this.uniforms.image.value=this.scaled.texture;this.uniforms.shutter.value=amount*.238;
     renderer.setRenderTarget(this.scaled);renderer.render(scene,camera);
+    // The scene's materials are already toned; this copy only stretches them.
+    const tone=renderer.toneMappingExposure;renderer.toneMappingExposure=1;
     renderer.setRenderTarget(null);renderer.render(this.present,this.camera);
+    renderer.toneMappingExposure=tone;
   }
   draw(renderer,scene,camera,optics,amount=0,fast=false){
     // A smaller framebuffer copy crops the lower left of the screen. Keep

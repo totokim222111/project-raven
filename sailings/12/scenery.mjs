@@ -28,14 +28,18 @@ export function build(root,env,plan,b,l,low,rng,kit){
     b.beam(Math.sin(a)*28,.9,-42+Math.cos(a)*28,Math.sin(nx)*28,.9,-42+Math.cos(nx)*28,2.0,iron,0,1.6);
   }
   b.tube(0,1.0,-42,6.2,2.0,charSteel,low?8:16,0,4.8,true);
-  l.add(0,8,-42,ember,14,10);
+  // Slag still cooking under the grate.
+  b.box(0,2.02,-42,5.4,.16,5.4,ember,2.6);
+  for(let i=0;i<7;i++)b.box((i-3)*.86,2.2,-42,.34,.3,6.2,soot);
+  l.add(0,2.6,-42,ember,7,4.2);
 
   // Four scorched structural perimeter pillars matching collision barriers
   for(const [x,z,h] of [[-56,-56,24],[56,-56,24],[-56,10,22],[56,10,22]]){
     b.box(x,h*.5,z,12,h,12,charSteel);
     b.box(x,h+.8,z,12.8,1.4,12.8,iron);
-    b.box(x,h+2.2,z,.9,1.8,.9,ember,4.4);
-    if(!low)l.add(x,h+2.2,z,ember,6.2,4.4);
+    // Embers under the grate that caps it.
+    b.box(x,h+1.72,z,7.2,.5,7.2,ember,2.6);
+    if(!low)l.add(x,h+2.1,z,ember,6.2,3.4);
   }
 
   // Ruined northern breakwater wall with scorched plaza sign
@@ -48,7 +52,7 @@ export function build(root,env,plan,b,l,low,rng,kit){
   for(const [x,z,ry] of [[-20,58,PI*.5],[20,58,-PI*.5],[-66,-22,0],[66,-22,PI]]){
     kit.add('floodlight_mast',x,0,z,{ry});
   }
-  for(const [x,z] of [[-22,52],[22,52],[-22,70],[22,70],[-38,24],[38,24]]){
+  for(const [x,z] of [[-19.6,52],[19.6,52],[-19.6,70],[19.6,70],[-38,24],[38,24]]){
     kit.add('barrier_jersey',x,0,z,{ry:0});
   }
   for(const [x,z,ry] of [[-46,38,0],[46,38,PI]]){

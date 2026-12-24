@@ -243,7 +243,8 @@ function lockMarks(c,marks,lock,ink,box,readyAge,reduced,reserved,socket,touch){
       const size=box.projected?vrType.figure:Math.max(14,14/box.scale);
       // Keep the quantity on a fixed rail. The leading bracket stays hollow.
       const rail=400+(box.boreRadius+27)*box.sightScale;
-      projectorText(c,(socket?'MSL ×':'×')+mark.n,rail,250-7*box.sightScale,size,salvoInk,'left',740,box.projected?72:55,systemFont);
+      // In the headset the upper ammunition plate stands on that rail: the count goes above it.
+      projectorText(c,(socket?'MSL ×':'×')+mark.n,rail,box.projected?vrSlots.ammo.upper-31:250-7*box.sightScale,size,salvoInk,'left',740,box.projected?72:55,systemFont);
       continue;
     }
     // Multi-lock pod: a small diamond per extra contact with its order (2, 3, ...). Amber when complete.
@@ -710,7 +711,8 @@ export class SightGlass{
     this.lastSystemNotice=this.systemNotice;
     if(box.projected&&this.systemNotice){
       // VR-HUD-SIZE: one 24 unit line in the coach band (a chapter may move it with the y argument).
-      vrNotice(this,c,ink,layer,null);
+      // The title card of a scene takes the lower band: the skip hint stands on top of it.
+      vrNotice(this,c,ink,layer,run.route?.director?.film?286:null);
     }
     // The handset and the lenses share one range test. Only suppress flight
     // readouts for a safe close approach to an actual instrument.
@@ -1031,7 +1033,8 @@ export class SightGlass{
     // alert slot below the bore (vrSlots.alert), at E-07 size.
     const alertOn=box.projected&&vrAlert(this,c,run,ink,layer,lock,alerts,target,time,reduced);
     this.creditLayers(run,{box,c,ink,layer,scale,local,sight,alertOn,prompt,mark,actionClock});
-    if(!box.projected&&lock?.hold>0){
+    // A target that was shot down is paid for on this very line. Nothing was lost, so nothing says so.
+    if(!box.projected&&lock?.hold>0&&!creditPop(run,mark,actionClock)){
       const age=lockLostSeconds-lock.hold,step=Math.floor((age+1e-8)/.10);
       if(reduced||step%2===0){
         const {x,y,size}=lockLostLayout(box);

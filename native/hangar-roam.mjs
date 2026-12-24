@@ -4,7 +4,7 @@ import {padName,padFamily} from '../engine/bindings.mjs';
 import {moveRavenFloor,ravenApproach,ravenStations} from '../engine/hangar-floor.mjs';
 
 export const mailStation=ravenStations.find(s=>s.id==='mail');
-export const roamSpawn=()=>({x:0,z:3.45,yaw:0,pitch:.075,walkLimit:-17.32});
+export const roamSpawn=()=>({x:0,z:3.45,yaw:0,pitch:.075,walkLimit:-16.76});
 export const roamLabels={
   service:'정비 벤치',shop:'상점 진열대',arena:returning?'지능 벤치':'아레나 통신실',operations:'미션 홀로테이블',mail:'메일 · 아카이브',boarding:'탑승 · 출격',settings:'설정',
   ra:'오른손',la:'왼손',rs:'오른어깨',ls:'왼어깨',head:'머리',core:'코어',arms:'팔',

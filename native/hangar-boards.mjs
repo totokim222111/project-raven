@@ -740,9 +740,11 @@ function drawDispatch(board,p,left,right,physical=false){
     fitted(c,p.kicker,pad+74,39,inner-74,50,ink,730);
     c.fillStyle=amber;c.fillRect(pad,310,122,6);
     fitted(c,p.title,pad,338,inner,69,ink,760);
-    textBox(c,p.message,inner,{size:52,color:'#ffcb95',weight:670,limit:2,leading:68}).paint(pad,486);
+    // RECAP-1: three lines of story take the room of two; its single fact moves down.
+    if(p.recap)textBox(c,p.message,inner,{size:46,color:ink,weight:600,limit:6,leading:60}).paint(pad,482);
+    else textBox(c,p.message,inner,{size:52,color:'#ffcb95',weight:670,limit:2,leading:68}).paint(pad,486);
     p.facts.forEach((fact,i)=>{
-      const y=655+i*107;
+      const y=(p.recap?862:655)+i*107;
       c.fillStyle='#405866';c.fillRect(pad,y,inner,2);
       fitted(c,fact.label,pad,y+24,355,41,dim,640);
       textBox(c,fact.value,inner-374,{size:42,color:ink,weight:690,limit:2,leading:45}).paint(pad+374,y+12);

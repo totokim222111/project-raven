@@ -2,6 +2,7 @@ import * as T from 'three';
 import {Plates,Lenses,stencil} from './tide-surface.mjs';
 import {clamp} from './routing.mjs';
 import {approachSeconds,transferSeconds,tenderPose} from './carrier.mjs';
+import {loadTender} from './tender-armour.mjs';
 const light=0xd3cfb8,warm=0xfa943f,white=0xffe4b0,brown=0x9e4126,tar=0x181f23,grey=0x596669,
   alloy=0x343d44,paint=0xc88633,iris=0x9bd9f6;
 const {sin,cos,PI}=Math;
@@ -119,6 +120,21 @@ export function buildTender(root,env,site,low){
   const link=pump(system,env),jaws=[jaw(plug,env,-1),jaw(plug,env,1)];
   const up=new T.Vector3(0,1,0),path=new T.Vector3(),start=new T.Vector3(),dest=new T.Vector3();
   const side=new T.Vector3(),flightPose={};
+  // What is drawn above is the solid the contact tables were measured from. In the game the armour of tender-armour.mjs
+  // takes its place; should the file never arrive, the plain craft still comes.
+  let craft=null,closed=false;const worn={plug:plug.position,yaw:0,grip:0,lids:0,link:0,ready:false};
+  if(typeof window!=='undefined'){
+    const data=root.userData,prepare=data.prepareEquipment,retire=data.retireLandscape;
+    const dress=async renderer=>{
+      if(craft||closed)return;
+      const made=await loadTender(low).catch(e=>{console.warn('S-09',e);return null;});
+      if(!made)return;
+      if(craft||closed){made.dispose();return;}
+      craft=made;system.add(craft.group);hull.visible=plug.visible=link.visible=false;craft.prepare(renderer);
+    };
+    data.prepareEquipment=async(compact,renderer)=>{await Promise.all([prepare?.(compact,renderer),dress(renderer)]);};
+    data.retireLandscape=()=>{closed=true;retire?.();craft?.dispose();craft=null;};
+  }
   return (time,s)=>{
     const h=s.haul;
     system.visible=h?.site===site&&tenderPose(h,time,flightPose);
@@ -147,6 +163,11 @@ export function buildTender(root,env,site,low){
       const lock=ease((grip-.59)*2.45);
       jaws[i].position.set(sign*(1.69-.76*lock),0,-.22+.525*lock);
       jaws[i].rotation.y=sign*(.558*(1-lock)-.14*lock);
+      worn.grip=lock;
     }
+    if(!craft)return;
+    hull.updateMatrix();worn.hull=hull.matrix;worn.yaw=plug.rotation.y;worn.lids=ease(piston*2.6);
+    worn.link=h.release!=null?1:coupled;worn.ready=approach>approachSeconds&&h.release==null;
+    craft.update(time,worn);
   };
 }

@@ -49,16 +49,20 @@ export function renderStereoScene(renderer, scene, camera, hudPanels=null,prepar
   }
 }
 
-function afterLoadingFrame(renderer,session){
+// XR-WAIT: a headset that stops drawing (taken off, system menu) must not hold the preparation; the work
+// behind it does not need the frame itself, only a gap between frames.
+export const frameLimit=250;
+export function afterLoadingFrame(renderer,session,limit=frameLimit){
   // Keep the headset framebuffer owned by Three's animation callback.
   return new Promise(resolve=>{
     let pending=afterSubmission.get(renderer);
     if(!pending)afterSubmission.set(renderer,pending=new Set());
     const finish=()=>{
+      clearTimeout(timer);
       pending.delete(finish);
       session.removeEventListener('end',finish);
       resolve();
-    };
+    },timer=setTimeout(finish,limit);
     session.addEventListener('end',finish,{once:true});
     pending.add(finish);
   });

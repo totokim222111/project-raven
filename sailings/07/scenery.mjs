@@ -3,7 +3,7 @@ import {cirque} from './cirque.mjs';
 import {Plates,Lenses,stencil,sequence} from '../tide-surface.mjs';
 import {carriage,carHeight,carAt,turnout,merge,sleeperCount} from './mission.mjs';
 const {PI}=Math,coal=0x141f26,ash=0x45494a,grey=0x686b67,zinc=0x8b8a7f,ochre=0x99512e,
-  rust=0x7f271b,oxide=0xb13624,primer=0x562522,sea=0x164343,white=0xe5dcc1,cream=0xffce79,red=0xff351a,cyan=0x5ef4ff;
+  rust=0x6e2a1f,oxide=0x98392a,primer=0x562522,sea=0x164343,white=0xe5dcc1,cream=0xffce79,red=0xff351a,cyan=0x5ef4ff;
 export function weather(){
   return {skyLight:new T.Vector3(.712,.798,.911),waterLight:new T.Vector3(.239,.371,.46),air:new T.Vector3(.308,.386,.472),
     sunDir:new T.Vector3(-.62,.44,.65).normalize(),fog:.004336,wet:.31,frost:true,
@@ -107,9 +107,21 @@ function track(b,low,branch){
     if(!branch||z>6)b.box(x(z),p.y-.184,z,5.872,.287,.41,i%4?ash:ochre,0,branch?p.angle:0);
     if(i%9===3&&(!branch||z>0))b.box(x(z)-3.14,p.y+.038,z,.289,.292,.341,white,2.86);
     if(i%(branch?18:13))continue;
-    b.box(x(z),p.y-13.092,z,5.61,23.36,5.31,grey);
-    b.box(x(z),p.y-2.168,z,7.619,1.179,7.153,ash);
-    b.box(x(z),p.y-5,z,6.027,1.049,5.619,rust);
+    const X=x(z);
+    b.box(X,p.y-13.092,z,5.61,23.36,5.31,grey);
+    b.box(X,p.y-2.168,z,7.619,1.179,7.153,ash);
+    b.box(X,p.y-5,z,6.027,1.049,5.619,rust);
+    // The shaft is cast between steel corners, tied every lift, and stands on its own pile cap.
+    for(const s of [-1,1])for(const k of [-1,1]){
+      b.box(X+s*2.63,p.y-13.79,z+k*2.48,.918,17.02,.936,ash);
+      if(!low)b.beam(X+s*2.94,p.y-6.13,z+k*2.27,X+s*3.51,p.y-2.83,z+k*2.93,.448,oxide);
+    }
+    for(const y of low?[13.7]:[9.35,13.7,18.05])b.box(X,p.y-y,z,6.318,.612,6.024,oxide);
+    b.box(X,p.y-22.86,z,8.35,2.32,8.04,ash);
+    if(!low){
+      b.box(X-2.97,p.y-14.2,z,.147,17.9,1.226,coal);
+      for(let j=0;j<11;j++)b.box(X-3.09,p.y-6.4-j*1.56,z,.121,.093,.944,zinc);
+    }
   }
 }
 function carriageMesh(root,env,n,low){

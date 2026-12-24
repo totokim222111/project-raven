@@ -1,5 +1,6 @@
 import {DefaultLoadingManager,DirectionalLight,Mesh,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,
   NoToneMapping,Scene,SRGBColorSpace,WebGLRenderer,WebGLRenderTarget} from 'three';
+import './plain-tone.mjs';
 import {LoadingCard} from './loading-card.mjs';
 import {prepareStereo as configureStereo} from './xr-budget.mjs';
 
@@ -25,6 +26,7 @@ export async function prepareStereo(renderer,quality,session){
   configureStereo(renderer,quality,session);
 }
 
+// plain-tone folds the film's curve into the materials; it has to be in place before the first program is linked.
 export function createSortieRenderer(){
   const renderer=new WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=NoToneMapping;renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local');

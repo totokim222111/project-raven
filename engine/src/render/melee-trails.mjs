@@ -4,6 +4,7 @@ import {discharge} from './ignition.mjs';
 import {drawTimedStrikes,strikeLine} from './timed-strikes.mjs';
 import {PlasmaRibbons} from './plasma-ribbons.mjs';
 import {cockpitContact} from './cockpit-strikes.mjs';
+import {fires} from './fire-light.mjs';
 import {wallEntry} from '../engine/space.mjs';
 
 const blade={form:'blade',ink:0x46deff,edge:0xcbffff,tilt:.46,inner:.40,facets:1};
@@ -30,6 +31,8 @@ const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 // wings continue across the exterior after the physical blade has passed.
 function drawContactCut(view,s,surface,steps,reduced){
   if(!s.hasContact||s.age>.245)return;
+  const n=s.surfaceNormal,out=1.1;
+  fires.add(s.contact.x+n.x*out,s.contact.y+n.y*out,s.contact.z+n.z*out,s.guarded?0xff9d49:s.style.ink,4.6*(1-s.age/.245)*(reduced?.45:1),19);
   const t=clamp(s.age/.245),head=Math.min(1,.23+t*2.5),tail=Math.max(-1,-1.04+t*.60);
   const fade=Math.min(1,(1-t)*3.2)*(reduced?.65:1);
   if(s.style.form==='smash'){
@@ -73,6 +76,7 @@ function drawDrive(view,s,style,reduced){
   const body=view.run.actor,t=s.phase==='drive'?(.84-.80*s.phaseT):s.phaseT;
   if(!['active','drive'].includes(s.phase)||s.travel<.05||t>=.85||s.stop>0)return;
   const strength=(1-t/.85)**1.4*(reduced?.60:1)*(s.installed?.52:1),cs=Math.cos(s.pitch);
+  fires.add(body.x+Math.sin(s.yaw)*1.7,body.y+2.4,body.z-Math.cos(s.yaw)*1.7,style.ink,2.4*strength,14);
   const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),backX=-sy*cs,backY=-Math.sin(s.pitch),backZ=cy*cs;
   for(const side of [-1,1]){
     p.set(body.x+cy*side*.91+backX*.66,body.y+2.30,body.z+sy*side*.91+backZ*.66);

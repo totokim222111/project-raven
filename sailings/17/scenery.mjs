@@ -82,21 +82,20 @@ export function build(root,env,plan,b,l,low,rng,kit){
   // Low glass-conservatory plinth at center (open sightline to vault/core at y=2.2..3.5)
   b.box(0,.7,-24,18,1.4,18,glassSteel);
   b.box(0,1.45,-24,18.6,.3,18.6,brass);
-  l.add(0,8,-24,warmLight,9.5,6.8);
 
   // Coastal archive glass-arch piers matching collision barriers
   for(const side of [-1,1]){
     b.box(side*54,10,-52,12,20,16,glassSteel);
     b.box(side*54,20.6,-52,12.8,1.2,16.8,brass);
     b.box(side*64,8,6,10,16,36,glassSteel);
-    if(!low)l.add(side*54,14,-52,warmLight,6.5,4.8);
+    b.box(side*47.9,13.4,-52,.3,.62,11.4,warmLight,2.6);
+    if(!low)l.add(side*47.5,13.4,-52,warmLight,4.4,2.6);
   }
   b.box(0,11,-90,72,22,8,glassSteel);
   b.box(0,22.5,-90,74,1.2,8.8,brass);
   b.box(0,14,-85.6,28,3.0,.4,dark);
   stencil(root,'해안 격리 서고　·　보안 봉쇄선',0,14,-85.3,24,1.5,{plate:null,tone:'#ffe2a2',glow:2.5});
-  l.add(-34,12,-82,redWarn,6.0,4.5);
-  l.add(34,12,-82,cyan,6.0,4.5);
+  for(const [x,tone] of [[-34,redWarn],[34,cyan]]){b.box(x,12,-85.7,2.1,1.5,.6,tone,5);l.add(x,12,-85.1,tone,5.2,3.8);}
 
   for(const [x,z,ry] of [[-20,56,PI*.5],[20,56,-PI*.5],[-48,-18,0],[48,-18,PI]]){
     kit.add('floodlight_mast',x,0,z,{ry});

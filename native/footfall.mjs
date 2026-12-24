@@ -129,6 +129,16 @@ export function contactTrack(){
   return {hits,legs,strike,shake};
 }
 
+// A giant that only turns has to step round as well, or its planted feet end up behind it. One cycle of steps carries the
+// feet `pace` along the circle they stand on (radius `span`), or the hull `cycle` straight ahead.
+export function tread(u,walk,turned,dt,{cycle,span,pace}){
+  const step=Math.max(Math.abs(walk)*dt/cycle,Math.abs(turned)*span/pace),going=step>dt*.05;
+  u.gait=(u.gait??0)+step;
+  u.veer=going?turned/step:0;
+  // Standing still, a foot caught in mid-step comes down.
+  u.tread=(u.tread??1)+(Number(going)-(u.tread??1))*(1-Math.exp(-dt*5));
+}
+
 // A planted foot stays fixed in world space until the next lift. The solver
 // and the impact event are both driven by this state, independent of eye count.
 export function advanceFeet(r,u,broken,scale){
@@ -146,13 +156,14 @@ export function advanceFeet(r,u,broken,scale){
     const airborne=ph>=stance;
     let state=track.legs.get(name);
     const slot=(gait===0?0:stance*.5)*Math.sign((u.vx??0)*Math.sin(u.yaw)-(u.vz??0)*Math.cos(u.yaw));
+    const yaw=u.yaw+stance*.5*(u.veer??0);
     let target;
     if(camel){
       const base=legPose({...f,gait:1-phase},name).foot;
-      target=toWorld(f,(base.along-17)*scale+slot*12.5,base.across*scale);
+      target=toWorld({...f,yaw},(base.along-17)*scale+slot*12.5,base.across*scale);
     }else{
       const [x,z]=feet[i%4];
-      target=worldLink(u,broken,{x:i<4?x:-x,y:0,z:z+slot*12/magnification});
+      target=worldLink({...u,yaw},broken,{x:i<4?x:-x,y:0,z:z+slot*12/magnification});
     }
     target.y=r.stage.pressure.height(target.x,target.z);
     if(!state){
@@ -167,7 +178,7 @@ export function advanceFeet(r,u,broken,scale){
     if(airborne){
       const t=(ph-stance)/(1-stance),u1=smooth(t),v=state.anchor;
       foot.x=v.x+(target.x-v.x)*u1;foot.z=v.z+(target.z-v.z)*u1;
-      foot.y=v.y+(target.y-v.y)*u1+Math.sin(t*Math.PI)*(camel?4.82:6.1);
+      foot.y=v.y+(target.y-v.y)*u1+Math.sin(t*Math.PI)*(camel?4.82:6.1)*(u.tread??1);
     }else Object.assign(foot,state.anchor);
     if(camel){
       const local=toLocal(f,foot);

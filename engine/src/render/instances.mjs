@@ -29,6 +29,8 @@ export class Instances{
     object.position.set(x,y,z);object.scale.set(sx,sy,sz);if(quat)object.quaternion.copy(quat);else object.quaternion.identity();
     object.updateMatrix();this.mesh.setMatrixAt(this.n,object.matrix);this.mesh.setColorAt(this.n,tint.set(color));this.n++;
   }
+  // A flat card leaves the fourth element of its depth column free. The soft materials read the deck it hangs over from there.
+  over(n,deck){if(this.n>n)this.mesh.instanceMatrix.array[n*16+11]=deck==null||!Number.isFinite(deck)?0:deck||1e-4;}
   line(a,b,width,color){
     direction.set(b.x-a.x,b.y-a.y,b.z-a.z);const length=direction.length();if(length<.001)return;
     object.quaternion.setFromUnitVectors(up,direction.multiplyScalar(1/length));

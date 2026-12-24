@@ -81,7 +81,7 @@ export class LastFlight{
       const a=i*2.4,d=.9+.55*Math.sin(i*7.13),life=1.38+d*.57;
       const p={x:this.hit.pos.x+Math.cos(a)*d,y:this.floor+.26,z:this.hit.pos.z+Math.sin(a)*d};
       view.fx.push({kind:'smoke',p,v:{x:Math.cos(a)*1.35,y:.4+d*.3,z:Math.sin(a)*1.35},
-        size:2.4+d,life,max:life,color:i%2?0x5a554f:0x403e3a});
+        size:2.4+d,life,max:life,color:i%2?0x5a554f:0x403e3a,deck:this.floor});
     }
   }
   fall(){

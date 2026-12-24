@@ -22,12 +22,10 @@ function stone(b,i,j,side,low){
   turn(2.77,3.2,-.11,.526,tarnish);
   turn(3.2,3.26,.526,2.053,ink);
   turn(3.26,3.258,2.053,2.284,brass);
-  turn(3.258,3.568,2.284,2.864,color,mode);
-  if(low)turn(3.568,2.566,2.864,4.27,color,mode,true);
-  else{
-    turn(3.568,3.575,2.864,3.343,color,mode);
-    turn(3.575,3.16,3.343,3.958,color,mode);
-    turn(3.16,2.566,3.958,4.27,color,mode,true);
+  // A polished stone is one curve from its girdle to its crown. The crown itself is flat: machines stand on it.
+  b.turned(x,z,low?[[3.258,2.284],[3.575,2.99],[3.28,3.84],[2.45,4.27],[0,4.27]]:
+    [[3.258,2.284],[3.462,2.5],[3.561,2.79],[3.58,3.09],[3.51,3.4],[3.36,3.69],[3.12,3.95],[2.84,4.14],[2.62,4.23],[2.45,4.27],[0,4.27]],color,low?14:36,mode);
+  if(!low){
     for(let n=0;n<6;n++){
       const a=PI*n/3,c=cos(a),s=sin(a);
       b.box(x+3.247*s,1.246,z+3.247*c,.367,1.31,.104,jade,0,a);

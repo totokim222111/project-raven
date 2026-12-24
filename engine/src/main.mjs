@@ -840,6 +840,11 @@ function settings(){
   const autoDetected=standaloneHeadset(navigator)?'단독 VR 최적화':'PCVR 고화질';
   const xrModeRow=document.createElement('div');xrModeRow.className='setting-row';
   xrModeRow.innerHTML='<div><b>실행 모드 · VR 그래픽</b><p class="setting-mode-note">현재: '+currentDisplay+' · 자동 판별: '+autoDetected+'</p><div class="setting-mode-actions"><button type="button" class="sub-button" id="mode-enter-pcvr">PCVR 고화질 진입</button><button type="button" class="sub-button" id="mode-enter-standalone">단독 VR 최적화 진입</button>'+(session?'<button type="button" class="sub-button" id="mode-enter-desktop">데스크톱 전환</button>':'')+'</div></div><div>'+['auto','pcvr','standalone'].map((v,i)=>'<button class="choice '+(v===profile.xrProfile?'on':'')+'" aria-pressed="'+(v===profile.xrProfile)+'" data-xrprofile="'+v+'">'+['자동','PCVR 고화질','단독 VR'][i]+'</button>').join(' ')+'</div>';
+  const lastEntry=edition?.vrLine?.();
+  if(lastEntry){
+    const line=document.createElement('p');line.className='setting-mode-note';line.id='vr-last-entry';line.textContent=lastEntry;
+    xrModeRow.querySelector('.setting-mode-note').after(line);
+  }
   by('panel-body').firstElementChild.after(xrModeRow,optics);
   by('mode-enter-pcvr').onclick=()=>{setOption('xrProfile','pcvr');sound.cue('confirm');if(session){hide();}else if(mode==='title'){hide();enterTitleXR();}else start(true);};
   by('mode-enter-standalone').onclick=()=>{setOption('xrProfile','standalone');sound.cue('confirm');if(session){hide();}else if(mode==='title'){hide();enterTitleXR();}else start(true);};
@@ -999,7 +1004,7 @@ function prepareTitleScene(){
     if(mode!=='title'&&mode!=='intro')return null;
     const candidate=edition.sortie(firstStage,null,{opening:true});
     view.bind(candidate);view.titlePresentation=title;
-    await Promise.all([view.prepareArmor(profile.frame),view.glass.primeRadio(candidate),inlet.then(space=>space?.suit(candidate.frame)).catch(error=>console.warn('회송선 기체',error))]);
+    await Promise.all([view.prepareArmor(profile.frame),view.glass.primeRadio(candidate),inlet.then(space=>space?.suit(candidate.frame,renderer)).catch(error=>console.warn('회송선 기체',error))]);
     if(!document.hidden&&!session&&mode==='title')title.render(view,candidate,0);
     return titleRun=candidate;
   })().catch(error=>{
@@ -1089,7 +1094,14 @@ function refreshXrCompanion(){
     if(elapsed>=2)xrCompanion.querySelector('p').textContent=`진행 대기 중 (${elapsed}초 · ${layer} · vis:${vis})`;
   }
 }
+// VR-LOG: every attempt leaves one line on this device (the settings screen shows the last). Each stage is written
+// as it starts, so an entry that freezes or closes the browser still tells where it stopped.
+let xrStep=0;
+function xrStage(step){if(step===1||xrStep&&step>xrStep){xrStep=step;edition?.vrStep?.(step);}}
+function xrEntry(result){if(xrStep){xrStep=0;edition?.vrEnd?.(result);}}
 function setXrCompanion(stageText,detailText=''){
+  const step=Number(/^([1-4])\/4 /.exec(stageText??'')?.[1]??0);
+  if(step)xrStage(step);
   if(standaloneHeadset(navigator))return;
   if(!stageText){
     xrCompanionStage='';xrCompanionFrames=0;xrCompanionTotal=0;xrCompanionPoses=0;xrCompanionStamp=0;xrCompanionSince=0;
@@ -1155,6 +1167,7 @@ async function enterTitleXR(){
     }).catch(()=>{});
     edition.prepareModels().catch(()=>{});
   }catch(error){
+    xrEntry({ok:false,reason:vrFailure(error,false)});
     setXrCompanion(null);
     if(session===requested){session=null;input.immersive=false;input.resetXR();requested?.end().catch(()=>{});title.setXR(false);layout();}
     notice(vrMessages[vrFailure(error,false)]??'VR에 연결하지 못했습니다.');
@@ -1262,6 +1275,7 @@ async function start(withXR=false,record=null,destination='sortie',returnToDiagn
   const requestXR=withXR&&!session,was=mode,previous=game,toBay=destination==='dock';
   const switching=requestXR&&game?.status==='active'&&(was==='pause'||was==='battle');
   if(requestXR&&vrEnvironment()!=='available'){
+    xrStage(1);xrEntry({ok:false,reason:vrEnvironment()});
     if(was==='battle')pause();xrHelp(vrEnvironment(),record,destination);return;
   }
   if(!withXR&&!session)requestImmersiveFullscreen();
@@ -1365,6 +1379,7 @@ async function start(withXR=false,record=null,destination='sortie',returnToDiagn
     if(continuingTrial){continuingTrial=false;applyPendingDiagnostics();xrDiagnostics.scale=savedTrialScale;}
     gate.abort(err);loading.hide();curtain.clear();
     const abandoned=session;
+    xrEntry({ok:false,reason:flight.ended?'cancel':vrFailure(err,attaching)});
     setXrCompanion(null);
     if(abandoned){session=null;await abandoned.end().catch(()=>{});}
     input.immersive=false;input.setActive(false);input.resetXR();view?.leaveSeat();sound.pause();
@@ -1413,6 +1428,7 @@ async function detectVr(){
 function endXR(event){
   if(event.target!==session)return;
   const wasTrial=!!trial;
+  xrEntry({ok:false,reason:'ended'});
   if(wasTrial)finishTrialSession();
   stopHealth();
   submissionMeter?.dispose();submissionMeter=null;
@@ -1692,6 +1708,17 @@ function finishSortie(events){
   debriefDelay=won?(fallen||op.episode===15?2.65:1.85):.85;
   input.setActive(false);if(!edition||!won)sound.recover();by('battle').classList.add('aftermath');
 }
+// SKIP-1: leave a chapter that was lost five times running. The hangar receives the next order as after a win.
+async function skipFailedChapter(){
+  if(busy||mode!=='result'||!edition?.skipOffered?.(game))return;
+  const op=game.stage;
+  if(!edition.skipChapter(profile,game)){notice('저장 공간을 확인해 주세요.');sound.cue('back');return;}
+  forgetCheckpoint(storage,op);
+  if(stage.episode===op.episode)parked=null;
+  sound.cue('confirm');refreshCards();
+  if(session)xrDock(()=>openDock());else await home();
+  notice(String(op.episode).padStart(2,'0')+'장을 건너뛰었습니다. 나중에 깨면 첫 클리어 보상을 받습니다.');
+}
 function adjustFailedSortie(){
   if(busy||!edition||game?.status!=='lost'||game.stage.loaner)return;
   if(stageTesting&&!edition.hangar.roam)mountHangar();
@@ -1764,6 +1791,7 @@ function result(){
   const actions='<div class="panel-actions">'+(next?'<button class="primary" id="debrief-next">다음 작전 준비 · '+String(next.episode).padStart(2,'0')+' '+icon('arrow')+'</button>':'')+
     (retry?'<button id="debrief-checkpoint" class="primary">체크포인트에서 재시작 '+icon('arrow')+'</button>':'')+
     (!won&&edition&&!game.stage.loaner?'<button id="debrief-adjust" class="sub-button">기체 조정 후 재개</button>':'')+
+    (edition?.skipOffered?.(game)?'<button id="debrief-skip" class="sub-button">이 장 건너뛰기</button>':'')+
     '<button class="'+(!won&&!retry?'primary':'sub-button')+'" id="debrief-retry">'+(won?'재출격':'처음부터')+'</button><button id="debrief-home" class="'+(won&&!next?'primary':'sub-button')+'">'+(stageTesting?'테스트 목록':!won&&title&&!edition.hangarUnlocked()&&edition.saveToken()===null?'타이틀로':'격납고 복귀')+'</button></div>';
   show('result',String(op.episode).padStart(2,'0')+'　/　'+(won?'MISSION COMPLETE':'SIGNAL LOST'),report.title,
     reportMarkup(report)+(retry?'<p>'+checkpointName(retry)+'</p>':'')+actions,false);
@@ -1779,6 +1807,7 @@ function result(){
   };
   by('debrief-retry').onclick=()=>start();by('debrief-home').onclick=home;
   if(by('debrief-adjust'))by('debrief-adjust').onclick=adjustFailedSortie;
+  if(by('debrief-skip'))by('debrief-skip').onclick=skipFailedChapter;
   if(retry){by('debrief-checkpoint').onclick=()=>start(false,checkpointRecord(game));by('debrief-checkpoint').focus({preventScroll:true});}
   if(resultAnimation){
     panel.dataset.settlement='rolling';updateResultAnimation(performance.now(),hintMotion.matches);
@@ -2146,6 +2175,7 @@ function activateBay(action){
   if(mode==='result'&&finishResultAnimation())return;
   if(deckSave&&xrScreen==='campaign-save'){deckSaveInput(action,view.missionBay?.pointers.actionSource);return;}
   if(action==='adjust-failure'&&mode==='result'){adjustFailedSortie();return;}
+  if(action==='skip-chapter'&&mode==='result'){skipFailedChapter();return;}
   if(edition&&mode==='dock'){
     if(session&&activateDeck(action))return;
     if(inHangarMenus()){
@@ -2268,7 +2298,7 @@ function bayModel(){
   bayCard=edition&&mode==='dock'&&inHangarMenus()?edition.hangar.card(hangarContext()):bayDispatch({stages:stageList,screen:xrScreen,stage,profile,frame:inspected&&['service','specs'].includes(xrScreen)?fittedFrame(inspected,profile.levels[inspected]):hangarFrame,report,
     detail:xrScreen==='result'?reportDetail:briefDetail,specPage:xrSpecPage,stageRow:xrStageRow,
     settingRow:xrSettingRow,menuRow:bayMenuRow,fleetRow,fleetPage:Math.floor(fleetRow/operationPageSize),
-    adjustFailure:!!edition&&!game?.stage?.loaner,
+    adjustFailure:!!edition&&!game?.stage?.loaner,skipChapter:mode==='result'&&!!edition?.skipOffered?.(game),
     diagnosticRow,pendingDiagnostics,diagnosticKeys,activeDiagnostics:xrDiagnostics.flags,healthSnapshot,
     diagnosticReentry:xrScreen==='diagnostics'&&needsDiagnosticReentry(),resumeTrial:trialReport&&trialReport.status!=='done',
     parked,retry:game?.checkpointId,active:game?.status==='active',serviceRow,serviceNotice,flat:!session});
@@ -2578,6 +2608,7 @@ function frame(stamp,xrFrame){
   }
   if(!xrFrame){stopHealth();try{return presentFrame(stamp);}finally{frameSubmitted();}}
   const pose=stereoViewerPose(renderer,xrFrame);
+  if(xrStep&&pose)xrEntry({ok:true});
   if(xrCompanion&&!xrCompanion.hidden){
     xrCompanionFrames++;xrCompanionTotal++;if(pose)xrCompanionPoses++;
     const vis=session?.visibilityState??'visible';
@@ -3037,6 +3068,7 @@ function drawHangarPreview(){
     renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);
   }
   if(drawPart||resize||preview.outfit!==outfit||preview.previewPainted!==preview.hall.loaded||preview.offset!==offset||preview.partCanvas!==canvas){
+    preview.quality=profile.quality;preview.budget=view?.governor?.budget;
     preview.drawPreview(renderer,outfit,width/height,offset,parts);preview.offset=offset;
     preview.previewPainted=preview.hall.loaded;preview.partCanvas=canvas;
   }

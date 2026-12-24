@@ -74,21 +74,60 @@ function dialGear(b,[x,y,z],r,angle,parity){
   }
 }
 function clockTower(b,l,t,low){
-  const {x,z,angle}=t,yaw=-angle,c=cos(yaw),s=sin(yaw);
-  const local=(X,Y,Z)=>[x+c*X+s*Z,Y,z-s*X+c*Z];
+  const {x,z,angle}=t,yaw=-angle,stone=0x8a8071,ashlar=0x565d5f,verdigris=0x3f5d53;
+  const local=(X,Y,Z,a=yaw)=>[x+cos(a)*X+sin(a)*Z,Y,z-sin(a)*X+cos(a)*Z];
+  // One of the four sides: u along it, v out from the middle of the tower.
+  const put=(q,u,y,v,w,h,d,tint,mode=0,taper=1)=>b.box(...local(u,y,v,yaw+q*PI/2),w,h,d,tint,mode,yaw+q*PI/2,0,taper);
+  const pane=(q,u,y,v,w,h,tint,mode=0)=>{const a=yaw+q*PI/2;b.face(...local(u,y,v,a),w*cos(a),0,-w*sin(a),0,h,0,tint,mode);};
   b.box(x,-3.2,z,11.4,7.4,11.4,0x1d2930,0,yaw,0,.87);
   b.box(x,.23,z,10.18,.82,10.18,bronze,0,yaw);
-  b.box(x,14.5,z,8.2,29,8.2,slate,0,yaw);
-  b.box(x,3.2,z,9.6,6.4,9.6,iron,0,yaw,0,.89);
+  // A stone foot with a door to the quay, ashlar corners, the works behind iron louvres.
+  b.box(x,3.4,z,9.4,6,9.4,ashlar,0,yaw,0,.91);
+  b.box(x,1.02,z,10,.9,10,stone,0,yaw);
+  b.box(x,6.55,z,9.5,.5,9.5,stone,0,yaw);
+  b.box(x,14.5,z,7.7,29,7.7,slate,.35,yaw);
+  for(let q=0;q<4;q++){
+    put(q,3.66,15.9,3.66,1.18,18.6,1.18,ashlar);
+    if(low){if(q)for(const u of [-1.2,1.2])pane(q,u,12.4,3.9,.86,7.6,q%2?0xffcf8c:ink,q%2?1.1:0);continue;}
+    for(let j=0;j<9;j++)put(q,3.66,7.9+j*2.06,3.66,1.3,.98,1.3,stone);
+    // Slit windows, some with a light on, each with a sill and a hood.
+    for(let j=0;j<4;j++)for(const u of [-1.25,1.25]){
+      const y=8.6+j*2.15,on=(q*7+j*3+(u>0?1:0)+Math.round(Math.abs(x)))%5<2;
+      if(q===0&&j>2)continue;
+      pane(q,u,y,3.87,.8,1.44,on?0xffd29a:ink,on?1.25:0);
+      put(q,u,y-.8,3.97,1.06,.14,.34,stone);put(q,u,y+.8,3.93,1.06,.18,.22,stone);
+      put(q,u,y,3.9,.07,1.44,.08,iron);put(q,u,y+.1,3.9,.8,.06,.08,iron);
+    }
+    if(q){
+      put(q,0,20.7,3.86,5.1,6.9,.16,ink);
+      for(let j=0;j<11;j++)put(q,0,17.7+j*.6,3.99,4.9,.16,.34,iron);
+      for(const e of [-1,1])put(q,e*2.62,20.7,4,.3,7.2,.4,stone);
+      put(q,0,24.35,4,5.5,.34,.46,stone);
+      for(const u of [-2.3,2.3]){put(q,u,3.1,4.42,1.3,2.5,.14,ink);for(const e of [-.3,.3])put(q,u+e,3.1,4.5,.07,2.5,.08,iron);put(q,u,4.55,4.5,1.7,.26,.34,stone);}
+    }else{
+      // The keeper's door, two steps up.
+      put(0,0,1.62,4.9,3,.34,1.5,stone);put(0,0,3.42,4.47,2.5,3.7,.3,stone);
+      pane(0,0,3.25,4.64,1.7,3.1,0x4a2a20);put(0,0,3.25,4.66,.07,3.1,.05,ink);put(0,0,5.42,4.72,3,.34,.7,stone);
+      for(const e of [-1,1]){put(0,e*1.72,4.5,4.72,.26,.44,.3,0xffe2b0,3.4);l.add(...local(e*1.72,4.5,5),0xffd29a,2.4,1.9);}
+    }
+    // The cornice stands on brackets.
+    for(let j=0;j<6;j++)put(q,(j-2.5)*1.44,27.9,4.2,.42,.9,.9,stone);
+  }
   for(const side of [-1,1]){
-    b.box(...local(side*3.83,15.1,4.19),.65,25,1.14,bronze,0,yaw);
+    b.box(...local(side*3.83,15.1,4.29),.5,25,.96,bronze,0,yaw);
     if(!low){
       b.box(...local(side*3.83,10.45,4.81),.34,6,.18,ink,0,yaw);
       b.box(...local(side*3.83,10.55,4.93),.15,5.25,.12,amber,2.44,yaw);
     }
   }
-  for(const y of [6.2,16.3,25,29])b.box(x,y,z,9.2,.65,9.2,y===25?bronze:iron,0,yaw);
-  b.tube(x,32.3,z,4.34,6.2,iron,low?8:16,0,1.05);
+  for(const [y,w,h,tint] of [[16.3,9,.5,stone],[25,9.2,.6,bronze],[28.65,9.9,.7,stone],[29.2,10.3,.42,iron]])b.box(x,y,z,w,h,w,tint,0,yaw);
+  // Eight copper hips over the bells, long since green.
+  b.tube(x,32.3,z,4.5,6.2,verdigris,low?8:16,0,.95);
+  if(!low){
+    for(let i=0;i<8;i++){const a=i*PI/4;b.beam(x+4.52*sin(a),29.3,z+4.52*cos(a),x+.98*sin(a),35.4,z+.98*cos(a),.16,0x4d6e61);}
+    for(let q=0;q<4;q++){put(q,0,30.9,3.55,1.3,1.5,1.4,ashlar);pane(q,0,30.9,4.27,.8,1,ink);put(q,0,31.75,3.6,1.6,.22,1.6,verdigris);}
+    b.tube(x,37.6,z,.09,2.8,bronze,6,0,.03);b.tube(x,37.1,z,.26,.4,brass,8);
+  }
   b.tube(x,35.83,z,.61,.94,amber,8,3.9);
   b.box(...local(0,20.52,4.16),7.5,7.9,.61,ink,0,yaw);
   dial(b,...local(0,20.52,4.49),3.56,yaw,low,false,t);
@@ -151,30 +190,14 @@ export function build(root,env,plan,b,l,low,rng,kit){
   for(const t of clockTowers)clockTower(b,l,t,low);
 
   belfry(b,l,low);
-  // Recessed counterweight houses sit behind the open service frames.
-  for(const o of plan.blocks.filter(q=>q.id.startsWith('tower-base-'))){
-    const {x,z,h,w,d}=o;
-    b.box(x,h*.48-2.5,z,w*.81,h+5,d*.86,slate,0,0,0,.91);
-    b.box(x,h*.87,z,w*.91,1.2,d*.9,bronze);
-    b.box(x,h-.86,z,w*.73,1.7,d*.76,iron);
-    for(const side of [-1,1]){
-      b.tube(x+side*w*.31,h*.44,z+d*.412,.61,h*.89,bronze,low?6:12);
-      if(!low)for(let j=1;j<9;j++)b.box(x,h*j*.091,z+d*.431,w*.39,.4,.44,iron);
-    }
-  }
 
   // Northern triumphal time-gate arch
-  b.box(-14,10,-86,8,20,7.5,slate);
-  b.box(14,10,-86,8,20,7.5,slate);
-  b.box(0,18.5,-86,38,4.2,8.2,iron);
   b.box(0,15.8,-82.2,18,2.6,.35,ink);
   stencil(root,'제17 시보국　·　０３：１６',0,15.8,-81.9,15.4,1.6,{plate:null,tone:'#ffe2a8',glow:2.5});
 
   // Side observation galleries matching mission blocks
   for(const side of [-1,1]){
-    b.box(side*44,5.5,18,10,11,24,slate);
-    b.box(side*44,11.4,18,10.8,.8,24.8,bronze);
-    b.box(side*44,6.4,5.7,6.2,.6,.25,amber,2.6);
+    b.box(side*44,11.1,18,10.6,.5,24.6,bronze);
   }
 
   // Animated clock hands over central pavilion showing 03:16 convergence
@@ -196,7 +219,7 @@ export function build(root,env,plan,b,l,low,rng,kit){
   for(const [x,z,ry] of [[-38,-56,0],[38,-56,PI],[-38,8,0],[38,8,PI]]){
     kit.add('floodlight_mast',x,0,z,{ry});
   }
-  for(const [x,z] of [[-18,46],[18,46],[-18,64],[18,64]]){
+  for(const [x,z] of [[-15.6,46],[15.6,46],[-15.6,64],[15.6,64]]){
     kit.add('barrier_jersey',x,0,z,{ry:0});
   }
 

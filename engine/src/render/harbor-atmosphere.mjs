@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {uploadActive} from './instances.mjs';
-import {seeded} from '../engine/space.mjs';
+import {seeded,terrainHeight} from '../engine/space.mjs';
 import {marineLayer,nightHaze,nightHarbor} from './airlight.mjs';
 import {beamLightShader,spillUniforms} from './optics.mjs';
+import {dustShader,dustUniforms} from './air-dust.mjs';
 
 const limit=148;
 const winds={x:3.6,z:-1.25};
@@ -18,8 +19,10 @@ function densityField(seed){
 }
 const vertex=/* glsl */`
 attribute vec4 originScale,extentSeed;
-varying vec3 worldPoint,centre,radii;varying float strength,kind,seed,nearClip;
+attribute float bed;
+varying vec3 worldPoint,centre,radii;varying float strength,kind,seed,nearClip,ground;
 void main(){
+  ground=bed;
   centre=originScale.xyz;radii=extentSeed.xyz;
   strength=abs(originScale.w);kind=floor(extentSeed.w);seed=fract(extentSeed.w);
   nearClip=abs(projectionMatrix[3].z)/(1.+abs(projectionMatrix[2].z));
@@ -29,15 +32,22 @@ void main(){
 const fragment=/* glsl */`
 precision highp sampler3D;
 ${beamLightShader}
+${dustShader}
 uniform sampler3D weatherNoise;uniform float drift;
 uniform vec4 pulsePosition[2];uniform vec3 pulseColor[2];
-varying vec3 worldPoint,centre,radii;varying float strength,kind,seed,nearClip;
+varying vec3 worldPoint,centre,radii;varying float strength,kind,seed,nearClip,ground;
 float vapour(vec3 p,float offset){
   vec3 q=(p*vec3(2.65,2.28,2.66)+vec3(18.*seed,29.*seed-1.15*drift,11.*seed+offset))/32.;
   float first=texture(weatherNoise,q).r;
   float second=texture(weatherNoise,q*2.14+vec3(.21,first*.095,.41)).r;
   float fine=texture(weatherNoise,q*4.47+vec3(second*.065,.36,.75)).r;
+  #ifdef FLIGHT_MIST
   float billow=(first*.56+second*.31+fine*.13-.49);
+  #else
+  // Small curls carried by the big ones: without them a cloud close by is a smooth ball.
+  float curl=texture(weatherNoise,q*9.3+vec3(fine*.11,second*.09,.13)).r;
+  float billow=(first*.50+second*.29+fine*.15+curl*.12-.53);
+  #endif
   return smoothstep(.015,.82,1.-dot(p,p)+billow*1.46)*(.53+1.32*billow);
 }
 uniform vec3 nightHaze;
@@ -58,6 +68,8 @@ void main(){
     point.x+point.y+point.z<=1.732051;
   if(within==gl_FrontFacing)discard;
   float root=sqrt(disc),start=max(0.,(-bb-root)/aa),end=(-bb+root)/aa;
+  // Smoke that hangs over a deck ends there: the ray counts only what lies above it, so the cloud thins out on the ground.
+  if(ray.y<-.0005)end=min(end,(ground-cameraPosition.y)/ray.y);
   if(end<=start)discard;
   vec3 nearP=eye+dir*mix(start,end,.22),mid=eye+dir*mix(start,end,.50),farP=eye+dir*mix(start,end,.77);
   #ifdef FLIGHT_MIST
@@ -81,6 +93,12 @@ void main(){
            kind<2.5?mix(vec3(.053,.061,.069),vec3(.345,.315,.257),light*light):
                     mix(vec3(.17,.132,.100),vec3(.56,.483,.353),light);
   vec3 p=centre+mid*radii;
+  // Soot and thrown dust shine only with the light of the place they hang in.
+  if(kind>1.5){
+    vec3 grain=kind<2.5?mix(vec3(.10,.10,.105),vec3(.40,.375,.34),light):mix(vec3(.25,.215,.175),vec3(.56,.50,.42),light);
+    vec3 lit=dustHaze(grain*dustLight(light*light,clamp(.5+.5*mid.y,0.,1.)),length(p-cameraPosition));
+    col=mix(col,lit,dustPlace);
+  }
   for(int i=0;i<2;i++){
     vec3 d=p-pulsePosition[i].xyz;
     float reach=max(0.,1.-dot(d,d)*pulsePosition[i].w);
@@ -116,8 +134,9 @@ function volumeProxy(){
 function volumeMesh(scene,seed,cloudInk){
   const g=volumeProxy();
   for(const key of ['originScale','extentSeed'])g.setAttribute(key,new T.InstancedBufferAttribute(new Float32Array(limit*4),4).setUsage(T.DynamicDrawUsage));
+  g.setAttribute('bed',new T.InstancedBufferAttribute(new Float32Array(limit),1).setUsage(T.DynamicDrawUsage));
   g.instanceCount=0;
-  const material=new T.ShaderMaterial({uniforms:{nightHaze,nightHarbor,cloudInk:{value:new T.Color(cloudInk??0)},cloudTint:{value:cloudInk==null?0:.77},weatherNoise:{value:densityField(seed)},drift:{value:0},...spillUniforms},
+  const material=new T.ShaderMaterial({uniforms:{nightHaze,nightHarbor,cloudInk:{value:new T.Color(cloudInk??0)},cloudTint:{value:cloudInk==null?0:.77},weatherNoise:{value:densityField(seed)},drift:{value:0},...spillUniforms,...dustUniforms},
     vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide,transparent:true,depthTest:true,depthWrite:false});
   material.forceSinglePass=true;
   const mesh=new T.Mesh(g,material);mesh.frustumCulled=false;mesh.renderOrder=1;mesh.name='harbor-air-volumes';scene.add(mesh);return mesh;
@@ -126,7 +145,7 @@ function volumeMesh(scene,seed,cloudInk){
 export class HarborAtmosphere{
   constructor(scene,stage){
     this.nightFog=stage.setting?.nightFog;this.config=stage.atmosphere;this.mesh=volumeMesh(scene,stage.seed??1701,this.config?.cloudInk);
-    this.ravenField=!!stage.ravenLook;
+    this.ravenField=!!stage.ravenLook;this.stage=stage;
     this.rows=Array.from({length:limit},()=>({}));this.sorted=[];this.lastWeather=-Infinity;this.sampleOrigin=new T.Vector3();
     this.bounds=new T.Box3();
     this.sources=[];this.tracks=[];this.serial=0;this.enabled=!!this.config;
@@ -157,7 +176,9 @@ export class HarborAtmosphere{
     if(strike&&this.tracks.some(p=>time-p.time<.32&&(p.x-x)**2+(p.z-z)**2<100))return;
     const scale=wreck?(e.boss?2.05:e.heavy?1.30:.88):Math.min(1.2,(e.radius??e.size)/13);
     if(this.tracks.length>=12)this.tracks.shift();
-    this.tracks.push({x,y,z,scale,time,lifetime:wreck?(e.boss?16:e.heavy?11.5:7.8):5.3,seed:(++this.serial*.618034)%1,wreck});
+    const deck=e.floor??terrainHeight({x,y:y+.4,z,radius:.3},this.stage),bed=Number.isFinite(deck)?deck:-1e4;
+    // Only a deck gives up pale dust. A round that bursts high above it leaves soot.
+    this.tracks.push({x,y,z,scale,time,bed,lifetime:wreck?(e.boss?16:e.heavy?11.5:7.8):5.3,seed:(++this.serial*.618034)%1,wreck:wreck||y-bed>5.5});
   }
   setCompact(enabled){
     const m=this.mesh.material;
@@ -197,19 +218,19 @@ export class HarborAtmosphere{
       if(nearestBank&&r.kind===0&&r!==nearestBank)continue;
       if(!inView(r))continue;
       g.attributes.originScale.setXYZW(count,r.x,r.y,r.z,r.power);
-      g.attributes.extentSeed.setXYZW(count,r.w,r.h,r.d,Math.round(r.kind)+r.seed*.998);
+      g.attributes.extentSeed.setXYZW(count,r.w,r.h,r.d,Math.round(r.kind)+r.seed*.998);g.attributes.bed.array[count]=r.bed;
       if(effect)effectCount++;
       count++;
     }
     g.instanceCount=count;mesh.visible=count>0;mesh.material.uniforms.drift.value=windClock*.085;
-    uploadActive(g.attributes.originScale,count);uploadActive(g.attributes.extentSeed,count);
+    uploadActive(g.attributes.originScale,count);uploadActive(g.attributes.extentSeed,count);uploadActive(g.attributes.bed,count);
   }
   sampleWeather(clock,windClock,a,limited,reduced,bankMask){
     let n=0;
-    const write=(x,y,z,w,h,d,power,type,seed)=>{
+    const write=(x,y,z,w,h,d,power,type,seed,bed=-1e4)=>{
       if(n>=limit||power<.012)return;
       const row=this.rows[n++];row.x=x;row.y=y;row.z=z;row.w=w;row.h=h;row.d=d;
-      row.power=power;row.kind=type;row.seed=seed;row.dist=(x-a.x)**2+(y-a.y)**2+(z-a.z)**2;
+      row.power=power;row.kind=type;row.seed=seed;row.bed=bed;row.dist=(x-a.x)**2+(y-a.y)**2+(z-a.z)**2;
     };
     // Ambient plumes are steady emitters. Different ages along each track keep the source attached to its vent.
     for(const src of this.sources){
@@ -237,14 +258,15 @@ export class HarborAtmosphere{
       if((a.x-track.x)**2+(a.z-track.z)**2>450**2)continue;
       const count=limited?4:7;
       for(let i=0;i<count;i++){
-        const t=age-i*.20;if(t<0)continue;
+        // The burst brings its own cloud (reactor-burst). This is what hangs in the air after it: late, wide and thin.
+        const t=age-.55-i*.22;if(t<0)continue;
         const life=Math.max(0,1-age/track.lifetime),s=(track.seed+i*.38197)%1;
         const r=track.scale*(2.0+Math.sqrt(t)*3.6)*(.80+.45*s);
         const advect=(reduced?.72:1)*t;
         write(track.x+winds.x*advect*.65+Math.sin(i*2.4+s)*r*.56,
           track.y+(.9+1.48*t)*track.scale+Math.sin(i*1.6)*r*.28,
           track.z+winds.z*advect*.62+Math.cos(i*2.4+s)*r*.54,r*1.20,r*.92,r,
-          Math.min(1,t*2.6+.06)*life**1.2*(limited?.80:.57),track.wreck?soot:3,s);
+          Math.min(1,t*.72)*life**1.2*(limited?.58:.36),track.wreck?soot:3,s,track.bed);
       }
     }
     this.sorted.length=n;

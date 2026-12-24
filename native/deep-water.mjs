@@ -4,7 +4,7 @@ import {barrier,flight,hull,station,wave,control,delay,gap} from './routing.mjs'
 import {watchFrames} from './channel-watch.mjs';
 import {carrier,carrierSave,rendezvous} from './carrier.mjs';
 import {decisionOpen,resolveEndingRoute} from './profile.mjs';
-import {rivalSpec,trackPilot} from './rival-flight.mjs';
+import {clearWay,rivalSpec,trackPilot} from './rival-flight.mjs';
 import {enemies} from '../content/stages.mjs';
 import {bearing,center,clamp,distance,displayMeters} from '../engine/space.mjs';
 import {harbormaster} from './hidden-arena.mjs';
@@ -128,8 +128,9 @@ function pilot(r,u,dt){
     const pivot=target??r.actor,theta=t*.39+['astra','neon','mythos','jepa','deep','grok','llama'].indexOf(wing)*2.4;
     u.vx=clamp((pivot.x+42*Math.cos(theta)-u.x)*1.55,-27,27);
     u.vz=clamp((pivot.z+42*Math.sin(theta)-u.z)*1.55,-27,27);
+    const way=clearWay(r,u,27+Math.cos(theta)*6,{aside:false});u.vx*=way.hold;u.vz*=way.hold;
     u.x=clamp(u.x+dt*u.vx,-91,91);u.z=clamp(u.z+dt*u.vz,-103,103);
-    u.y=27+Math.cos(theta)*6;u.yaw=bearing(u,pivot);
+    u.y+=clamp((way.y-u.y)*3,-17,17)*dt;u.yaw=bearing(u,pivot);
     if(target&&t>=(u.nextSupport??0)&&gap(u,target)<100){
       u.nextSupport=t+3.25;pulse(r,u,target,wing==='astra'?450:240);
     }
@@ -166,8 +167,12 @@ function pilot(r,u,dt){
   }
   const d=gap(u,target);u.yaw=bearing(u,target);
   const v=d>13?(s.step.express&&u.type==='spam'?17:10.5):0;
-  u.vx=Math.sin(u.yaw)*v;u.vz=-Math.cos(u.yaw)*v;u.x+=u.vx*dt;u.z+=u.vz*dt;
-  u.y+=(Math.min(24,8+d*.18)-u.y)*Math.min(1,dt*2);
+  u.vx=Math.sin(u.yaw)*v;u.vz=-Math.cos(u.yaw)*v;
+  if(t>=(u.wayAt??0)){u.wayAt=t+.1;u.way=clearWay(r,u,Math.min(24,8+d*.18));}
+  u.bend=(u.bend??0)+(u.way.bend-(u.bend??0))*Math.min(1,dt*5);
+  u.hold=(u.hold??1)+(u.way.hold-(u.hold??1))*Math.min(1,dt*12);
+  const heading=u.yaw+u.bend,pace=v*u.hold;u.vx=Math.sin(heading)*pace;u.vz=-Math.cos(heading)*pace;u.x+=u.vx*dt;u.z+=u.vz*dt;
+  u.y+=clamp((u.way.y-u.y)*3,-16,16)*dt;
   if(d>=23||u.stagger>0||u.recoil>0){u.cutLock=null;return true;}
   if(t<(u.cutAt??0))return true;
   if(!u.cutLock){u.cutLock=t+.94;return true;}

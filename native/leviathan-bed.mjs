@@ -17,6 +17,18 @@ function relief(x,z){
   return (1-b)*((1-a)*hash(i,j)+a*hash(i+1,j))+b*((1-a)*hash(i,j+1)+a*hash(i+1,j+1));
 }
 
+// The same field for the headset: whole near the quay, every other line of it farther out. The row between the two
+// keeps the middle point of each long edge, so it closes.
+export function lightIndex(){
+  const seam=40,out=[];
+  for(let j=0;j<seam;j+=2)for(let i=0;i<nx;i+=2){
+    const a=i+j*stride,b=a+2,c=a+2*stride,m=c+1,d=c+2;
+    if(j+2<seam)out.push(a,c,b,b,c,d);else out.push(a,c,m,a,m,b,b,m,d);
+  }
+  for(let j=seam;j<nz;j++)for(let i=0;i<nx;i++){const k=i+j*stride;out.push(k,k+stride,k+1,k+1,k+stride,k+stride+1);}
+  return new Uint16Array(out);
+}
+
 export function makeShelf(){
   const points=new Float32Array(3*size),slope=new Float32Array(3*size);
   const base=new Float32Array(size),rubble=new Float32Array(size),mask=new Float32Array(size);

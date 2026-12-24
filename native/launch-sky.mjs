@@ -199,7 +199,7 @@ export function buildLaunchSky(parent,threshold=-17.8){
     add(side*(6.7+k*.51),-1.13,threshold-7,.31,1.3,14.2);
   }
   const facadeGeometry=mergeBoxes(parts);
-  const facade=new T.Mesh(facadeGeometry,new T.MeshStandardMaterial({color:0x2b3238,roughness:.86,metalness:.08,vertexColors:true}));
+  const facade=new T.Mesh(facadeGeometry,new T.MeshStandardMaterial({name:'launch-base',color:0x2b3238,roughness:.86,metalness:.08,vertexColors:true}));
   facade.name='raven-launch-base';facade.visible=false;parent.add(facade);
   const seeds=Array.from({length:puffCount},(_,i)=>((i*0.618034)%1));
   let spawnedFor=null;
@@ -209,15 +209,36 @@ export function buildLaunchSky(parent,threshold=-17.8){
     puffs[i*4+2]=camera.z-(ahead?flight.ahead*(.25+.75*((s*3.1)%1)):flight.ahead);puffs[i*4+3]=s;
   }
   const horizon=buildHorizon(group);
+  let chapter=null,briefed=null;
   const sky={group,dome,layers,puffMesh,facade,palette:null,
+    // The next field stands ready behind the door: hang its own sky outside and take its light, so the launch ends in
+    // the air the sortie starts in. `source` is that field's sky mesh; without one the painted dome stays.
+    wear(source){
+      if(chapter){group.remove(chapter);chapter=null;dome.visible=true;}
+      const u=source?.material?.uniforms,p=sky.palette;
+      if(!u?.air||!p||!('CLOUDSCAPE' in (source.material.defines??{})))return false;
+      chapter=new T.Mesh(source.geometry,source.material);
+      chapter.name='raven-launch-chapter-sky';chapter.frustumCulled=false;chapter.renderOrder=900;group.add(chapter);dome.visible=false;
+      const air=u.air.value,sun=u.waterLight.value,top=u.skyLight.value,dir=u.sunDir.value;
+      p.sunDir.copy(dir);p.sun.copy(sun);
+      p.haze.copy(air).multiplyScalar(1.19).addScaledVector(sun,.10);p.horizon.copy(p.haze);p.zenith.copy(top).multiplyScalar(.24);
+      p.cloudLight.copy(sun).multiplyScalar(.34).addScaledVector(top,.16).add(air);p.cloudShade.copy(top).multiplyScalar(.10).addScaledVector(air,.7);
+      p.rim=0;sky.dress(p);
+      return true;
+    },
     // Colours for a chapter. Called when the launch starts (and by the review hook).
     setStage(stage){
       const p=sky.palette=skyPalette(stage),u=dome.material.uniforms;
-      horizon.set(stage,p);
+      sky.wear(null);briefed=stage;
       u.polar.value=launchRegion(stage?.voyageEpisode)==='ice'?(p.key==='night'?1:.43):0;
       for(const k of ['zenith','horizon','haze','ground'])u[k].value.copy(p[k]);
       u.sunColor.value.copy(p.sun);u.sunDir.value.copy(p.sunDir);
       u.sunSize.value=p.sunSize;u.cloudLight.value.copy(p.cloudLight);u.cloudShade.value.copy(p.cloudShade);u.deck.value=p.deck??.85;u.upperCover.value=p.coverage[1]+.04;u.glow.value=p.glow;u.stars.value=p.stars;u.moon.value=p.moon;u.land.value=p.land;u.sea.value=p.sea;u.soft.value=p.soft??0;u.rim.value=p.rim??0;
+      sky.dress(p);
+      spawnedFor=null;
+    },
+    dress(p){
+      horizon.set(briefed,p);
       layers.forEach((mesh,i)=>{
         const m=mesh.material.uniforms;m.lightColor.value.copy(p.cloudLight);m.shadeColor.value.copy(p.cloudShade);
         m.haze.value.copy(p.haze);m.sunDir.value.copy(p.sunDir);m.coverage.value=p.coverage[i];m.soft.value=p.soft??0;
@@ -226,7 +247,6 @@ export function buildLaunchSky(parent,threshold=-17.8){
       const pu=puffMesh.material.uniforms;pu.lightColor.value.copy(p.cloudLight);pu.shadeColor.value.copy(p.cloudShade);pu.soft.value=p.soft??0;
       pu.rim.value=p.rim??0;pu.rimColor.value.copy(p.sun);
       facade.material.color.setRGB(.17+.25*p.haze.x,.19+.25*p.haze.y,.22+.25*p.haze.z);
-      spawnedFor=null;
     },
     // `visible`: from the moment the pilot is seated (the closed door and the hangar walls hide it until the door
     // opens, so every program is compiled in the closed cockpit). `camera`: the cockpit position this frame.
@@ -253,7 +273,7 @@ export function buildLaunchSky(parent,threshold=-17.8){
       puffAttribute.needsUpdate=true;
     },
     dispose(){
-      horizon.dispose();dome.geometry.dispose();dome.material.dispose();
+      sky.wear(null);horizon.dispose();dome.geometry.dispose();dome.material.dispose();
       for(const mesh of layers){mesh.geometry.dispose();mesh.material.dispose();}
       quad.dispose();puffMesh.material.dispose();facadeGeometry.dispose();facade.material.dispose();
     }

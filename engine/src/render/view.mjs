@@ -1,5 +1,6 @@
 import {FlightLesson} from './flight-lesson.mjs';
 import {projectFilm} from './desktop-film.mjs';
+import {puffMaterial,puffCode,chunkMaterial,softDeck} from './air-dust.mjs';
 import {DesktopGovernor,XRGovernor,isTouchOnly} from './perf-governor.mjs';
 import {squadronType} from '../engine/enemy-flight.mjs';
 import {reliefHeight} from '../content/campaign/relief.mjs';
@@ -36,7 +37,7 @@ import {canRicochet} from '../engine/combat.mjs';
 import {opticalBox,BattleOptics} from './optics.mjs';
 import {LightStrokes} from './light-strokes.mjs';
 import {FlightFieldBatches} from './field-batches.mjs';
-import {notePilotEvent} from './rival-rig.mjs';
+import {frameOf,notePilotEvent} from './rival-rig.mjs';
 import {hullKey} from './rival-hull.mjs';
 import {LastFlight,lastFlightSeconds} from './last-flight.mjs';
 import {FlightTraffic} from './flight-traffic.mjs';
@@ -64,11 +65,17 @@ import {pace} from './frame-budget.mjs';
 import {MissionBay} from './mission-bay.mjs';
 import {FleetHangar} from './fleet-hangar.mjs';
 import {prepareSortieFinish,finishPlayerRig,updateCombatPaint} from './semireal-finish.mjs';
+import {openPlace,placeUniforms} from './place-light.mjs';
+import {blastLight,fires,ownBlastLight} from './fire-light.mjs';
+import {drawPlain} from './plain-tone.mjs';
 import {drawTurretGlows,ensureTurretMount,loadTurretKit,poseTurret,turretLook,turretModelId,turretMuzzleWorld,turretShade,warmTurretKit} from './turret-models.mjs';
 const poseTurretWreck=(r,b,time,dt,state)=>poseTurret(r,b,time,dt,state,null);
 const tmpColor=new T.Color();
 import {TurretWarnings} from './turret-warnings.mjs';
-import {SpringArm} from './camera-boom.mjs';
+import {SpringArm,ChaseSeat} from './camera-boom.mjs';
+import {Cutaway,cutUniforms,lensUniforms} from './cutaway.mjs';
+// No film pass follows a headset frame or the lightest desktop tier. The materials close with the film's curve instead.
+const drawToned=(view,draw)=>view.stage.sounding?drawPlain(view.renderer,placeUniforms.placeAir.value,draw):draw();
 const tmp=new T.Vector3(),camGoal=new T.Vector3(),aim=new T.Vector3();
 const cameraPivot=new T.Vector3(),cameraFrom=new T.Vector3(),cameraTo=new T.Vector3();
 function contactOnScreen(unit,eyes,point){
@@ -114,6 +121,8 @@ function drawColliders(view,stage){
 }
 const horizontalRing=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
 const effectColor=new T.Color();
+const sparkX=new T.Vector3(),sparkY=new T.Vector3(),sparkZ=new T.Vector3(),sparkFrame=new T.Matrix4(),sparkWhite=new T.Color(0xfff3d8);
+const chunkTurn=new T.Quaternion(),chunkAxis=new T.Vector3();
 function boundStereoExhaust(jets,eyes){
   const matrices=jets.flow.instanceMatrix.array;
   const {thrust,surface}=jets.flow.geometry.attributes;
@@ -219,9 +228,9 @@ export class BattleView{
     this.facing=new T.Quaternion();
     this.rings=new Instances(this.scene,new T.RingGeometry(.965,1,72).rotateX(-Math.PI/2),light(.87),132);
     this.pillars=new Instances(this.scene,new T.CylinderGeometry(.54,.58,1,16,1,true),light(.21),50);
-    this.flares=new Instances(this.scene,new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,toneMapped:false}),370);
-    this.chips=new Instances(this.scene,new T.IcosahedronGeometry(.5,0),basic(),240);
-    this.vapor=new Instances(this.scene,new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:soft,transparent:true,opacity:.30,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}),155);
+    this.flares=new Instances(this.scene,new T.PlaneGeometry(1,1),softDeck(new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,toneMapped:false})),370);
+    this.chips=new Instances(this.scene,new T.IcosahedronGeometry(.5,0),chunkMaterial(),240);
+    this.vapor=new Instances(this.scene,new T.PlaneGeometry(1,1),puffMaterial(),155);
     this.bits=new OrbitBits(this.scene,24);
     this.bossMarkers=bossMarkers(this.scene,this.eyeCenter);
     this.flightEffects=[this.waves,this.rings,this.pillars,this.flares,this.chips,this.bits,this.vapor,this.bossMarkers];
@@ -391,6 +400,7 @@ export class BattleView{
     // TURRET-VISUAL: the turret part atlases load with the stage armour, under the same loading cover.
     if(Object.entries(this.stage.enemies??{}).some(([type,spec])=>turretLook(spec,type)))
       needed.push(loadTurretKit().then(()=>warmTurretKit(this.renderer)));
+    needed.push(this.wrecks.reactors.prepare(this.renderer,!!this.flightBudget||this.quality==='low'||this.lowMotion));
     await prepareSortieFinish(this,frame,models,needed);
   }
   warmStereoPrograms(){
@@ -437,7 +447,7 @@ export class BattleView{
   bind(run,reuseActors=false){
     if(run?.stage?.selectDocks)run.stage.selectDocks(run,Boolean(this.fieldBatches.field.userData.dockLevel));
     this.clearLastFlight();
-    this.driveJets.clear();
+    this.driveJets.clear();fires.clear();
     this.wrecks.reset();this.atmosphere.reset();this.traffic.begin();this.traffic.end();
     if(!reuseActors)for(const obj of this.actors.values()){
       this.group.remove(obj.root,obj.shadow);
@@ -465,12 +475,29 @@ export class BattleView{
     }
     return this.actors.get(id);
   }
+  // Where a hostile ray stops on steel or stone: a hot spot, light on what stands round it, sparks, a mark on the ground.
+  sear(e,diameter,color){
+    const {pos,end}=e,a=this.run.actor,L=distance(pos,end)||1,stage=this.run.stage;
+    if(this.time-(this.searAt??-1)<.05||Math.hypot(end.x-a.x,end.y-a.y,end.z-a.z)>170)return;
+    const along=k=>({x:end.x+(end.x-pos.x)/L*k,y:end.y+(end.y-pos.y)/L*k,z:end.z+(end.z-pos.z)/L*k});
+    const past=along(1.5),ground=past.y<=terrainHeight({...past,radius:.3},stage);
+    if(!ground&&wallEntry(pos,past,stage)===Infinity)return;
+    this.searAt=this.time;const spot=along(-.35);
+    this.optics.emit('incoming',spot,1.3);
+    this.fx.push({kind:'flash',p:spot,life:.20,max:.20,color,size:diameter*2.6});
+    this.puff(spot,0xffb27a,this.quality==='low'||this.renderer.xr.isPresenting?4:10,.26,10);
+    this.fx.push({kind:'smoke',p:{...spot},v:{x:0,y:1.7,z:0},size:diameter*1.1,life:.7,max:.7,color:0x5c5f62,deck:ground?spot.y-.3:-1e4});
+    if(ground)this.wrecks.burns.lay(end,diameter*.95,stage,1,22);
+  }
   puff(pos,color,count,size,force,solid=true){
     const limited=this.quality==='low'||this.renderer.xr.isPresenting;
     const mult=(limited ? .62 : 1)*(this.lowMotion ? .68 : 1);
+    const floor=solid&&count>5&&this.run?.stage?.blocks?terrainHeight({...pos,radius:.4},this.run.stage):-1e4;
     for(let i=0;i<Math.ceil(count*mult);i++){
       const a=Math.random()*6.28,v=(.3+Math.random())*force,life=.22+Math.random()*.42;
-      this.fx.push({kind:solid&&(solid==='chips'||i%3)?'chip':'glow',p:{...pos},v:{x:Math.cos(a)*v,y:(.2+Math.random())*v,z:Math.sin(a)*v},life,max:life,color,size:size*(.3+Math.random())});
+      const chunk=solid==='chips'||solid===true&&i%4===0,kind=!solid?'glow':chunk?'chip':'spark',fast=kind==='spark'?1.55:1;
+      this.fx.push({kind,p:{...pos},v:{x:Math.cos(a)*v*fast,y:(.2+Math.random())*v*fast,z:Math.sin(a)*v*fast},life,max:life,color,floor,
+        size:size*(.3+Math.random())*(kind==='chip'&&!limited?.72:1),turn:Math.random()*6.28,spin:(Math.random()-.5)*26});
     }
     if(this.fx.length>340)this.fx.splice(0,this.fx.length-340);
   }
@@ -530,7 +557,7 @@ export class BattleView{
           const a=this.run.actor,range=Math.hypot(e.pos.x-a.x,e.pos.y-a.y-a.center,e.pos.z-a.z);
           reactors.ignite({...e,heavy:false,radius:Math.min(e.radius,range*.018)},null);
           const burst=reactors.active.at(-1);
-          burst.squadron=true;burst.lobes.length=0;
+          burst.squadron=true;
         }
         this.puff(e.pos,0xffcc7d,xr?7:14,xr?.42:.63,8.5,xr?'chips':true);
         const rig=this.actors.get(e.id);
@@ -553,15 +580,17 @@ export class BattleView{
           for(let i=0;i<lanes;i++){
             const angle=i*Math.PI*2/lanes+e.yaw,dx=Math.cos(angle),dz=Math.sin(angle);
             this.fx.push({kind:'smoke',p:{x:e.pos.x+dx*e.radius*.62,y:e.floor+.24,z:e.pos.z+dz*e.radius*.62},
-              v:{x:dx*size*3,y:.85,z:dz*size*3},size:e.radius*size,life:.67,max:.67,color:0xa8957e});
+              v:{x:dx*size*3,y:.85,z:dz*size*3},size:e.radius*size,life:.67,max:.67,color:0xa8957e,deck:e.floor});
           }
         }
       }
       if(e.type==='smoke')this.fx.push({kind:'smoke',p:{...e.pos},v:{x:0,y:1.5,z:0},size:10,life:1.6,max:1.6,color:0x79848a});
+      let burning=false;
       if(e.type==='blast'&&this.run.stage.ravenLook){
         const a=this.run.actor,range=Math.hypot(e.pos.x-a.x,e.pos.y-a.y-a.center,e.pos.z-a.z);
         const light=this.renderer.xr.isPresenting||this.quality==='low';
-        this.wrecks.reactors.impact(e,range,light,this.lowMotion);
+        burning=this.wrecks.reactors.impact(e,range,light,this.lowMotion,terrainHeight({...e.pos,radius:.4},this.run.stage));
+        if(range<170)this.wrecks.burns.blast(e,this.run.stage,light);
         if(cameraImpulse&&range<42)this.impactBlur=Math.max(this.impactBlur,.40*(1-range/42));
       }
       if(e.type==='blast'&&e.proximity){
@@ -578,27 +607,34 @@ export class BattleView{
         this.puff(e.pos,allied?0xffdaa3:0xffb653,e.boss?58:xr?6:17,visual*.21,visual*2.3);
         this.optics.emit(allied?'alliedBlast':'blast',e.pos,clamp(size/5,.70,1.75));
         if(!this.run.stage.ravenLook||e.type==='destroy')this.fx.push({kind:'wave',p:{...e.pos},ground:e.pos.y<3.4,size:e.radius?2*e.radius:size*3,life:.44,max:.44,color});
-        if(e.type==='blast'&&e.radius>0&&e.high==null)this.fx.push({kind:'blastFront',p:{...e.pos},radius:e.radius,size:e.radius,life:.47,max:.47,color,
+        if(e.type==='blast'&&e.radius>0&&e.high==null)this.fx.push({kind:'blastFront',p:{...e.pos},burning,radius:e.radius,size:e.radius,life:.47,max:.47,color,
           floor:terrainHeight({...e.pos,radius:.4},this.run.stage)});
-        for(let i=0;i<(e.boss?16:xr?2:5);i++){const a=Math.random()*Math.PI*2;
-          this.fx.push({kind:'smoke',p:{...e.pos},v:{x:Math.cos(a)*size,y:size*(1.2+Math.random()),z:Math.sin(a)*size},size:visual*1.3,life:.92,max:.92,color:0x4f5558});}
-        this.fx.push({kind:'flash',p:{...e.pos},life:.24,max:.24,color,size:visual*(xr?1.85:2.65)});
+        const deck=terrainHeight({...e.pos,radius:.4},this.run.stage);
+        // The cloud brings its own smoke. Loose puffs only stand in for it where it is not drawn.
+        for(let i=0;i<(burning?0:e.boss?16:xr?2:5);i++){const a=Math.random()*Math.PI*2;
+          this.fx.push({kind:'smoke',p:{...e.pos},v:{x:Math.cos(a)*size,y:size*(1.2+Math.random()),z:Math.sin(a)*size},size:visual*1.3,life:.92,max:.92,color:0x4f5558,deck});}
+        const flash=this.run.stage.episode===8?.095:burning?.12:.24;
+        this.fx.push({kind:'flash',p:{...e.pos},life:flash,max:flash,color,size:visual*(burning?1.35:xr?1.85:2.65)});this.fx.at(-1).deck=deck;
         if(cameraImpulse)this.shake=Math.max(this.shake,e.boss?.40:.09);
       }
       if(e.type==='beam'||e.type==='enemyRay'){
         const hostile=e.type==='enemyRay',life=hostile?.16:.21;
         const diameter=e.diameter??(hostile?1.24:.86);
         const color=hostile?0xff6a2c:e.action==='wave'?0x8d7cff:e.action==='rail'?0xa9cdff:0x6fa6ff;
-        this.fx.push({kind:'beam',p:e.pos,end:e.end,life,max:life,size:diameter,color:e.color??color});
+        // A ray that strikes the machine stays on it: at seventy metres a second it would otherwise end in empty air behind.
+        const a=this.run.actor,rider=hostile&&Math.hypot(e.end.x-a.x,e.end.y-a.y-a.center,e.end.z-a.z)<a.radius+2.4?a:null;
+        this.fx.push({kind:'beam',p:e.pos,end:e.end,life,max:life,size:diameter,color:e.color??color,rider,
+          ride:rider&&{x:e.end.x-a.x,y:e.end.y-a.y,z:e.end.z-a.z}});
         this.optics.lightBeam(e.pos,e.end,diameter,color,life);
         if(e.contact)this.optics.emit(e.heavy?'rail':'beam',e.end,e.heavy?1:.7);
+        else if(hostile&&!e.hit&&this.run.stage.ravenLook)this.sear(e,diameter,e.color??color);
       }
       if(e.type==='slash'){
         const a=this.run.actor;
         if(a.grounded){
           const side=e.side==='right'||e.slot===0?1:-1,dx=Math.cos(a.yaw)*side,dz=Math.sin(a.yaw)*side;
           const pos={x:a.x+dx*.91,y:a.y+.16,z:a.z+dz*.91};
-          this.fx.push({kind:'smoke',p:pos,v:{x:dx*2.5,y:.74,z:dz*2.5},size:e.hit?1.53:1.07,life:.30,max:.30,color:0xb0aaa1});
+          this.fx.push({kind:'smoke',p:pos,v:{x:dx*2.5,y:.74,z:dz*2.5},size:e.hit?1.53:1.07,life:.30,max:.30,color:0xb0aaa1,deck:a.y});
         }
       }
       if(e.type==='fire'){
@@ -638,7 +674,7 @@ export class BattleView{
       if(e.type==='repair'||e.type==='zone'||e.type==='service'){
         const anchor=this.renderer.xr.isPresenting?e.xrPosition:null;
         const color=this.run.stage.mission?.fxInk?.[e.type]??0x8dffb9;
-        this.puff(anchor??e.pos,color,anchor?8:22,.67,9,!anchor);
+        this.puff(anchor??e.pos,color,anchor?8:22,.67,9,anchor?false:'spark');
       }
       if(e.type==='hurt'&&cameraImpulse)this.shake=Math.max(this.shake,effect?.grade==='light'?.035:effect?.grade==='heavy'?.11:.15);
     }
@@ -659,7 +695,7 @@ export class BattleView{
     mesh.position.set(b.x,b.h-height*fraction/2,b.z);
   }
   follow(run,dt,chassis=null){
-    hullKey.value.w=0;
+    hullKey.value.w=0;this.cutaway?.clearView();
     const a=run.actor,v=run.view,xr=this.renderer.xr.isPresenting;this.xrHud.mesh.visible=xr;this.cabin.visible=xr;
     if(!xr)this.frameImpact=null;
     if(xr){
@@ -760,8 +796,17 @@ export class BattleView{
       reliefHeight(run.stage.relief,camGoal.x,camGoal.z);
     camGoal.y=Math.max(.8+ground,camGoal.y);
     // COLLIDE-4: spring arm from the frame's head: smooth pull-in before colliders, slow return, lift over parapets.
-    const arm=this.springArm??=new SpringArm(),armPivot=arm.pivotFor(run.stage,a);
-    arm.aim(run.stage,armPivot,camGoal,dt,this.resetCamera);
+    // Where the world can be opened between camera and frame, the seat keeps its distance instead of folding.
+    const roomy=!!this.fieldBatches?.field?.userData?.daylight?.cutOn;let squat=0;
+    const folding=this.springArm??=new SpringArm(),armPivot=folding.pivotFor(run.stage,a);
+    const arm=roomy?this.chaseSeat??=new ChaseSeat():folding;
+    if(roomy){
+      arm.aim(run.stage,a,v.yaw,side,height+1.55,d,p,camGoal,dt,this.resetCamera);
+      const deck=(run.stage.cameraFloor??run.stage.groundHeight)?.call(run.stage,camGoal.x,camGoal.z,a)??reliefHeight(run.stage.relief,camGoal.x,camGoal.z);
+      // Aiming up at a giant from the floor: the seat cannot go lower, so the lens opens to keep the frame in the picture.
+      squat=clamp((.8+deck-camGoal.y)/7,0,1);
+      camGoal.y=Math.max(.8+deck,camGoal.y);
+    }else arm.aim(run.stage,armPivot,camGoal,dt,this.resetCamera);
     // QB outruns the normal shoulder boom, especially during a close pass.
     const quickEvade=chase&&a.qb>0;
     const boomVelocity=this.hardBoomVelocity??=new T.Vector3();
@@ -806,7 +851,8 @@ export class BattleView{
         this.camera.rotation.set(clamp(pitch,-Math.PI/2,Math.PI/2),-wrap(yaw),0,'YXZ');
       }
     }else this.camera.lookAt(aim);
-    this.resetCamera=false;const fov=(this.camera.aspect<1.5?69:62)+(this.assaultVisual??0)*8;
+    if(roomy){this.camera.updateMatrixWorld(true);(this.cutaway??=new Cutaway()).update(run.stage,a,this.camera,dt,this.resetCamera);}
+    this.resetCamera=false;const fov=(this.camera.aspect<1.5?69:62)+(this.assaultVisual??0)*8+squat*10;
     if(Math.abs(this.camera.fov-fov)>.04){this.camera.fov+=(fov-this.camera.fov)*ease(8,dt);this.camera.updateProjectionMatrix();}
   }
   marks(run){
@@ -1058,6 +1104,7 @@ export class BattleView{
     }
     this.camera.updateWorldMatrix(true,false);this.camera.getWorldQuaternion(this.facing);
     const eyes=xrEyes.length?xrEyes:this.flatEyes;
+    lensUniforms.hair.value=2/Math.max(1,xr&&eyes[0].viewport?eyes[0].viewport.w:this.renderer.domElement.height*this.governor.budget.scale);
     for(let i=0;i<eyes.length;i++){
       const eye=eyes[i],frustum=this.hullFrusta[i]??(this.hullFrusta[i]=new T.Frustum());
       this.clipMatrix.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
@@ -1183,6 +1230,7 @@ export class BattleView{
     }
     this.flightShadows.count=0;
     if(this.traffic.finish)updateCombatPaint(this.playerFinish,run.frame);
+    fires.begin(run.actor.x,run.actor.y+run.actor.center,run.actor.z);
     this.driveJets.begin(run,this.lowMotion,this.seated,chassis?.time);this.traffic.begin();
     this.traffic.rankPilots(run,this.actors,this.hullFrusta,eyes.length,this.flightBudget);
     const turrets=this.turretFrame(run,environmental);
@@ -1204,8 +1252,9 @@ export class BattleView{
         if(parked?.root.parent){parked.root.visible=parked.shadow.visible=false;this.group.remove(parked.root,parked.shadow);}
         continue;
       }
-      const type=b===run.actor?run.frame.id:(turrets&&turretModelId(b.spec,b.type))||b.spec.model;
+      const type=b===run.actor?run.frame.id:(turrets&&turretModelId(b.spec,b.type))||frameOf(b.type,b.spec);
       const r=this.actor(b.id,type,b.spec?.fieldBoss);
+      const lying=this.wrecks.hulls.get(b.id);if(lying?.rig===r&&lying.ground&&b.hp>0)this.wrecks.release(lying); // It is back on its feet.
       const raven=!!run.stage.ravenLook;
       const floor=raven?terrainHeight(b,run.stage):b.grounded?b.y:0;
       // Share the shadow's deck sample with both full and instanced leg rigs.
@@ -1247,6 +1296,7 @@ export class BattleView{
         if(loss)loss.animate(r);
         else if(display!==b)r.root.position.set(display.x,display.y,display.z);
         else if(xr&&chassis&&b===run.actor)r.root.position.set(chassis.x,chassis.y-b.center,chassis.z);
+        else if(r.pilot||b===run.actor)this.easeStep(r,b,dt);
         if(r.root.visible)poseArmor(r,b,run.time,dt);
         if(onWatch&&this.traffic.watch.show(type,r,b,distanceSq,run.time,this.hullFrusta,eyes.length,this.flightBudget,b.id===run.targetId)){
           r.root.visible=false;
@@ -1326,11 +1376,19 @@ export class BattleView{
     const a=run.actor;
     if(run.time>=this.dustAt && a.grounded && Math.hypot(a.travelVelocity?.x??0,a.travelVelocity?.z??0)>8){
       const fxScale=xr?this.xrGovernor.budget.fxScale:this.governor.budget.fxScale;
-      this.dustAt=run.time+(this.quality==='low'||fxScale<.7?.11:.052);
+      const few=this.quality==='low'||fxScale<.7,beat=few?.11:.052;
+      this.dustAt=run.time+beat;
       const maxFx=Math.round((xr?88:140)*fxScale);
-      if(this.fx.length<maxFx)for(const side of [-1,1]){
-        const {x:vx,z:vz}=a.travelVelocity,p={x:a.x+side*.55-vx*.035,y:a.y+.22,z:a.z-vz*.035};
-        this.fx.push({kind:'smoke',p,v:{x:-vx*.12,y:1.1,z:-vz*.12},size:a.ab?3.4:1.7,life:.47,max:.47,color:0xc0bba3});
+      if(this.fx.length<maxFx){
+        // Torn off along the ground just covered and pushed out to both sides of the run. Even pairs read as cotton wool.
+        const {x:vx,z:vz}=a.travelVelocity,pace=Math.hypot(vx,vz),dx=vx/pace,dz=vz/pace,gone=Math.min(9,pace*beat);
+        const n=xr||few?1:gone>3.2?3:gone>1.4?2:1;
+        for(let k=0;k<n;k++)for(const side of [-1,1]){
+          const back=(k+Math.random())/n*gone+.2,out=side*(.4+.5*Math.random()),push=side*(1.1+2.3*Math.random()),life=.34+.3*Math.random();
+          this.fx.push({kind:'smoke',p:{x:a.x-dx*back-dz*out,y:a.y+.15+.17*Math.random(),z:a.z-dz*back+dx*out},
+            v:{x:-vx*.07-dz*push,y:.35+.85*Math.random(),z:-vz*.07+dx*push},
+            size:(a.ab?3.1:1.6)*(.62+.72*Math.random()),life,max:life,color:0xc0bba3,deck:a.y,flat:.52});
+        }
       }
     }
     if(run.stage.setting?.altitudeSky){
@@ -1350,24 +1408,52 @@ export class BattleView{
     for(let i=this.fx.length-1;i>=0;i--){
       const f=this.fx[i];f.life-=dt;if(f.life<=0){this.fx.splice(i,1);continue;}
       const t=f.life/f.max,s=f.size*(f.kind==='flash'?.22+t*.58:.35+t*.65);
-      if(f.v){f.p.x+=f.v.x*dt;f.p.y+=f.v.y*dt;f.p.z+=f.v.z*dt;if(f.kind!=='smoke')f.v.y-=dt*13;}
+      if(f.v){
+        f.p.x+=f.v.x*dt;f.p.y+=f.v.y*dt;f.p.z+=f.v.z*dt;if(f.kind!=='smoke')f.v.y-=dt*13;
+        // Hot metal skips off the deck instead of falling through it.
+        if(f.floor>-1e3&&f.p.y<f.floor+.05&&f.v.y<0){f.p.y=f.floor+.05;f.v.y*=-.42;f.v.x*=.66;f.v.z*=.66;}
+      }
       if(f.kind==='blastFront')drawBlastFront(this,f,1-t,this.lowMotion||this.quality==='low'||xr);
       else if(f.kind==='chip'){
         // A pickup or zone can emit at the actor's position. Keep the entire
         // particle outside the canopy clearance sphere of either XR eye.
         const clearance=1+s*.5;
         if(!xr||!eyes.some(eye=>tmp.setFromMatrixPosition(eye.matrixWorld).distanceToSquared(f.p)<clearance**2))
-          this.chips.add(f.p.x,f.p.y,f.p.z,s,s*.68,s*.75,f.color);
+          this.chips.add(f.p.x,f.p.y,f.p.z,s,s*.42,s*.75,effectColor.setHex(f.color).multiplyScalar(xr?.25+.95*t*t:1.5*t*t*t*t),
+            chunkTurn.setFromAxisAngle(chunkAxis.set(Math.sin(f.turn??0),.4,Math.cos(f.turn??0)).normalize(),(f.turn??0)+(f.spin??0)*(f.max-f.life)));
       }
-      else if(f.kind==='smoke'){const size=f.size*(1.55-t)*Math.min(1,t*3);this.vapor.add(f.p.x,f.p.y,f.p.z,size,size*.85,1,f.color,this.facing);}
+      else if(f.kind==='spark'){
+        // A hot sliver stretched along its own flight: white first, then the colour of cooling steel.
+        const speed=Math.hypot(f.v.x,f.v.y,f.v.z)||1,long=s*.42+Math.min(2.8,speed*.062)*(.35+.65*t),wide=Math.min(.30,.05+s*.16)*(.4+.6*t);
+        sparkX.set(f.v.x/speed,f.v.y/speed,f.v.z/speed);sparkZ.subVectors(this.eyeCenter,tmp.set(f.p.x,f.p.y,f.p.z));
+        sparkY.crossVectors(sparkZ,sparkX);
+        if(sparkY.lengthSq()>1e-6){
+          sparkY.normalize();sparkZ.crossVectors(sparkX,sparkY);
+          effectColor.setHex(f.color).lerp(sparkWhite,Math.max(0,t-.45)*1.1).multiplyScalar(this.quality==='low'||xr?.4+.6*t:.35+2.6*t*t);
+          this.flares.add(f.p.x,f.p.y,f.p.z,long,wide,1,effectColor,chunkTurn.setFromRotationMatrix(sparkFrame.makeBasis(sparkX,sparkY,sparkZ)));
+        }
+      }
+      else if(f.kind==='smoke'){
+        const size=f.size*(1.75-t*1.05);f.seed??=(this.puffs=((this.puffs??0)+.61803)%1);
+        const n=this.vapor.n;this.vapor.add(f.p.x,f.p.y,f.p.z,f.flat?size*1.34:size,size*(f.flat??.88),puffCode(f.seed,1-t),f.color,this.facing);
+        this.vapor.over(n,f.deck);
+      }
       else if(f.kind==='beam'){
-        this.beams.line(f.p,f.end,f.size,f.color,'beam',t*(.52+.53*t));
+        const on=f.rider;
+        this.beams.line(f.p,on?{x:on.x+f.ride.x,y:on.y+f.ride.y,z:on.z+f.ride.z}:f.end,f.size*(.22+.78*Math.min(1,t*1.5)),f.color,'beam',Math.min(1,t*2.6)*(.62+.43*t));
       }else if(f.kind==='wave'){
         const diameter=f.size*(.18+Math.sqrt(1-t)*.82);
         effectColor.setHex(f.color).multiplyScalar(t*t*(this.lowMotion?.43:.87));
         this.waves.add(f.p.x,f.ground?f.p.y+.05:f.p.y,f.p.z,diameter,diameter,1,effectColor,f.ground?horizontalRing:this.facing);
       }
-      else this.flares.add(f.p.x,f.p.y,f.p.z,s,s,1,f.color,this.facing);
+      else if(run.stage.ravenLook){
+        // White at the heart and gone a few metres out. The ground gets real light instead of a coloured disc.
+        const n=this.flares.n,k=xr||this.quality==='low'?1:1+1.7*t;
+        this.flares.add(f.p.x,f.p.y,f.p.z,s*1.12,s*1.12,2,effectColor.setHex(f.color).lerp(sparkWhite,.22+.5*t).multiplyScalar(k),this.facing);
+        if(f.deck!=null)this.flares.over(n,f.deck);
+        fires.add(f.p.x,f.p.y+.5,f.p.z,f.color===hostileColor?blastLight:f.color===alliedColor?ownBlastLight:f.color,Math.min(15,2+f.size*.75)*t*(this.lowMotion?.4:1),10+f.size*1.3);
+      }
+      else{const n=this.flares.n;this.flares.add(f.p.x,f.p.y,f.p.z,s,s,1,f.color,this.facing);if(f.deck!=null)this.flares.over(n,f.deck);}
     }
     if(retreat){
       // Keep the departing boss readable through lingering impact and vapor effects.
@@ -1376,6 +1462,7 @@ export class BattleView{
         for(let i=0;i<bucket.n;i++)for(let axis=0;axis<8;axis++)data[i*16+axis]*=.54;
       }
     }
+    fires.end(xr||this.quality==='low'?2:this.quality==='auto'&&this.governor.tier<2?3:6);
     for(const bucket of this.effectBuckets)bucket.end();
     if(!run.stage.ravenLook)aimSun(this.sun,run.actor);
     if(!prepareOnly&&!this.selfTesting&&(xr?(xrDiagnostics.flags.size||xrDiagnostics.scale):this.quality==='auto'))this.gpu.begin();
@@ -1388,9 +1475,14 @@ export class BattleView{
       this.updateMeter(this.camera,this.scene,wallDt);
     }
     if(prepareOnly&&xr)return;
-    this.renderFrame(xr&&xrEyes.length>0);
+    this.drawBattle(xr&&xrEyes.length>0);
     if(xr&&liveGlass)this.recordHeadsetFrame(wallDt,run.actor.ab&&run.actor.speedMps>run.frame.speed);
     this.gpu.end();
+  }
+  drawBattle(eyesReady=false){
+    // Machines take the chapter's light only while the battle itself is drawn.
+    const close=openPlace(this.camera);
+    try{this.renderFrame(eyesReady);}finally{close();}
   }
   renderFrame(eyesReady=false){
     const r=this.renderer,amount=this.lowMotion?0:Math.max(this.assaultVisual??0,r.xr.isPresenting?0:Math.max(this.response.heat,this.impactBlur));
@@ -1428,7 +1520,7 @@ export class BattleView{
             }else hide(obj);
           }
         }
-        renderStereoScene(r,this.scene,this.camera,this.canvasPanels);
+        drawToned(this,()=>renderStereoScene(r,this.scene,this.camera,this.canvasPanels));
       }finally{
         for(const mesh of hidden)mesh.visible=true;
         this.stereoCalls=r.info.render.calls-before;r.info.autoReset=auto;r.xr.cameraAutoUpdate=updateEyes;
@@ -1436,6 +1528,7 @@ export class BattleView{
       return;
     }
     const b=this.governor.budget;
+    cutUniforms.cutSteps.value=b.filmMode==='direct'?1:Math.max(1,b.filmSamples);
     if(this.stage.sounding&&b.filmMode!=='direct'){
       this.fieldBatches.field.userData.preWater?.(r,this.scene,this.camera,this.run?.actor,
         this.quality==='high'||this.scale>.94,b);
@@ -1444,12 +1537,15 @@ export class BattleView{
       const dockSun=b.hbao?this.fieldBatches.field.userData.daylight:null;
       const fw=Math.round(r.domElement.width*b.scale),fh=Math.round(r.domElement.height*b.scale);
       const bloom=b.filmMode==='lite'?0:.19+response.heat*.042;
-      if(!projectFilm(r,this.scene,this.camera,{width:fw,height:fh,samples:b.filmSamples,dockSun,exposure:1.03,rush:amount,kickX:lateral,kickY:response.height,
-        hit:this.lowMotion?0:response.red,streak:.4+response.heat*.16,vignette:.31,bloom,silhouette:this.entranceOutline()}))r.render(this.scene,this.camera);
+      if(!projectFilm(r,this.scene,this.camera,{width:fw,height:fh,samples:b.filmSamples,dockSun,rich:b.filmMode==='full',lamps:this.fieldBatches.field.userData.lampField,exposure:1.03,rush:amount,kickX:lateral,kickY:response.height,
+        hit:this.lowMotion?0:response.red,streak:.4+response.heat*.16,vignette:.31,bloom,silhouette:this.entranceOutline(),
+        waves:this.lowMotion?null:this.wrecks.reactors.waves(this.camera)}))drawToned(this,()=>r.render(this.scene,this.camera));
     }else if(this.stage.sounding){
       this.fieldBatches.field.userData.preWater?.(r,this.scene,this.camera,this.run?.actor,false,b);
-      if(b.scale<.98&&this.film.target.width<r.domElement.width)this.film.drawScaled(r,this.scene,this.camera,amount);
-      else r.render(this.scene,this.camera);
+      drawToned(this,()=>{
+        if(b.scale<.98&&this.film.target.width<r.domElement.width)this.film.drawScaled(r,this.scene,this.camera,amount);
+        else r.render(this.scene,this.camera);
+      });
     }else if(this.stage.ravenLook||this.stage.setting?.nightFog!=null){
       if(amount>0)this.film.draw(r,this.scene,this.camera,this.optics,amount,true);
       else if(b.scale<.98&&this.film.target.width<r.domElement.width)this.film.drawScaled(r,this.scene,this.camera,0);
@@ -1458,6 +1554,15 @@ export class BattleView{
     else if(this.quality!=='low'||amount>0)this.film.draw(r,this.scene,this.camera,this.optics,amount,this.quality==='low');
     else r.render(this.scene,this.camera);
     this.combiner.drawFlat(r);
+  }
+  /** A kerb or a deck lip lifts the body within one step of the simulation. Draw the climb over the next tenth. */
+  easeStep(r,b,dt){
+    const climbed=b.y-(r.stoodAt??b.y)-Math.max(0,b.vy??0)*dt;r.stoodAt=b.y;
+    if(climbed>.3&&climbed<2.6&&dt>0)r.behind=Math.min(2.6,(r.behind??0)+climbed);
+    if(!r.behind)return;
+    r.behind*=Math.exp(-15*dt);
+    if(r.behind<.02)r.behind=0;
+    r.root.position.y-=r.behind;
   }
   // A boss cut opens on an outline: the hull stays dark until its theme lands. Flat view only.
   entranceOutline(){
@@ -1484,8 +1589,8 @@ export class BattleView{
     return [modeTag,value('최근 비행',flight),value('AB',boost)].filter(Boolean).join('    |    ');
   }
   clearAssault(){
-    const hadBlur=this.assault.amount>0;this.assault.reset();this.assaultVisual=0;this.driveJets.clear();this.slipstream.mesh.visible=false;
-    if(hadBlur&&!this.renderer.xr.isPresenting)this.renderFrame();
+    const hadBlur=this.assault.amount>0;this.assault.reset();this.assaultVisual=0;this.driveJets.clear();fires.clear();this.slipstream.mesh.visible=false;
+    if(hadBlur&&!this.renderer.xr.isPresenting)this.drawBattle();
   }
   courseBearing(anchor){return cameraBearing(this.camera,anchor);}
   lockMarks(run,xr,chassis){

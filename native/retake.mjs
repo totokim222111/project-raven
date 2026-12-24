@@ -24,9 +24,9 @@ const emulsion=/*glsl*/`
   uniform float phase,invert;
   void main(){
     if(abs(field.x)>42.82||abs(field.y-29.22)>20.28)discard;
-    float line=.62+.38*sin(phase*21.+field.y*6.44);
-    float arc=step(.986,sin(.915*field.y+phase*5.));
-    vec3 body=vec3(.077,.052,.061)+light*vec3(.092,.081,.087)*line+arc*.053;
+    // Printed, not scanned: the lamp breathes over the whole figure, and only a soft band of thin emulsion drifts down it.
+    float band=.93+.07*sin(field.y*.46+phase*2.3),breath=.96+.04*sin(phase*17.);
+    vec3 body=vec3(.070,.048,.055)+light*light*vec3(.128,.108,.110)*band*breath;
     gl_FragColor=vec4(mix(body,vec3(.84,.698,.57)-body,invert),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

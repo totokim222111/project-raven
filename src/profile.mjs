@@ -278,6 +278,10 @@ export function loadProfile(db){
   if(Number.isInteger(p.loopCount)&&p.loopCount>0)a.loopCount=Math.min(3,p.loopCount);
   if(Number.isInteger(p.trainingNotice)&&p.trainingNotice>=1&&p.trainingNotice<=6)a.trainingNotice=p.trainingNotice;
   if(Array.isArray(p.guideRead))a.guideRead=[...new Set(p.guideRead.filter(k=>typeof k==='string'&&/^(class-[1-6]|bench-intro|tune-intro)$/.test(k)))];
+  if(Array.isArray(p.skipped)){
+    const passed=[...new Set(p.skipped.filter(n=>Number.isInteger(n)&&n>=1&&n<30&&a.clearedStages.includes(n)))];
+    if(passed.length)a.skipped=passed;
+  }
   if(Array.isArray(p.rewardedLegs))a.rewardedLegs=[...new Set(p.rewardedLegs.filter(n=>Number.isInteger(n)&&n>=1&&n<=30))];
   for(const k of ['hangarTheme','wingmanPartner'])if(typeof p[k]==='string')a[k]=p[k];
   for(const k of ['passives','overclockSlots'])for(const flag of Object.keys(a[k]))a[k][flag]=p[k]?.[flag]===true;
@@ -530,13 +534,22 @@ function evaluate(run,contractId,base,par,bonus,goals){
 }
 // Extra training funds are paid only for forward progress on the new
 // voyage. Replays and switching a previous branch must not farm the grant.
+// SKIP-1: a passed chapter counts as cleared for every gate (shop, training, bench, mail) but was never won,
+// so its first real win is still the first clear.
+export const passedBy=(p,id)=>!!p.skipped?.includes(id);
+export const unflown=(p,id)=>!p.contracts[id]?.clears||passedBy(p,id)&&!p.contracts[id].best;
 export function crossingReward(p,id){
-  if(!p.contracts[id]?.clears)return registry[id-1]?.campaignB??0;
-  if(!p.voyage||p.loopCount<2||p.voyage.includes(id)||p.rewardedLegs?.includes(id))return 0;
+  if(unflown(p,id))return registry[id-1]?.campaignB??0;
+  if(!p.voyage||p.loopCount<2||p.voyage.includes(id)&&!passedBy(p,id)||p.rewardedLegs?.includes(id))return 0;
   if(id>1&&!p.voyage.includes(id-1))return 0;
   // Each new voyage adds 600 B from chapters, 600 from its new opponents.
   return voyageBench?20:p.loopCount===2?70:100;
 }
+const dropPass=(p,id)=>{
+  if(!passedBy(p,id))return;
+  p.skipped=p.skipped.filter(n=>n!==id);
+  if(!p.skipped.length)delete p.skipped;
+};
 export function settle(p,r){
   if(typeof r.id!=='string'||!r.id||p.history.includes(r.id))return false;
   if(r.trainingId){
@@ -567,12 +580,13 @@ export function settle(p,r){
   }
   const id=r.contractId??1;
   if(!Number.isInteger(id)||id<1||id>30||!chapterOpen(p,id))return false;
-  const def=chapterDef(id),log=p.contracts[id]??=record(),first=!log.clears;
+  const def=chapterDef(id),log=p.contracts[id]??=record(),first=unflown(p,id);
   const reward=crossingReward(p,id);
-  p.history.push(r.id);log.clears++;p.credits+=r.net;p.b+=reward;
+  p.history.push(r.id);log.clears=first?1:log.clears+1;p.credits+=r.net;p.b+=reward;
   if(first&&voyageBench&&id<=6)p.trainingNotice=id;
-  if(first)p.clearedStages.push(id);
+  if(first){if(!p.clearedStages.includes(id))p.clearedStages.push(id);}
   else if(reward)(p.rewardedLegs??=[]).push(id);
+  dropPass(p,id);
   applyUnlocks(p,def,r);
   // Per-contract records (chapter 1 blackbox/relic, chapter 2 servers/workshop) keep the best outcome.
   for(const [key,from] of Object.entries(def?.record??{}))log[key]||=!!r[from];
@@ -675,12 +689,29 @@ export function finishCrossing(p,n,route,decision){
   }else if(p.voyage&&!p.voyage.includes(n))p.voyage.push(n);
   return true;
 }
+// SKIP-1: move past a chapter without a win. Nothing is paid and no record is written. The finale is always flown.
+export function passCrossing(p,n,route,decision){
+  if(!Number.isInteger(n)||n<1||n>29||!chapterOpen(p,n)||voyageClears(p).includes(n))return false;
+  const log=p.contracts[n]??=record(),first=!log.clears,known=p.clearedStages.includes(n);
+  if(!known)p.clearedStages.push(n);
+  if(!finishCrossing(p,n,route,decision)){
+    if(!known)p.clearedStages=p.clearedStages.filter(id=>id!==n);
+    return false;
+  }
+  log.clears=Math.max(1,log.clears);
+  if(first&&voyageBench&&n<=6)p.trainingNotice=n;
+  p.skipped=[...new Set([...(p.skipped??[]),n])];
+  applyUnlocks(p,chapterDef(n));
+  return true;
+}
 export function completeEnding(p,ending=resolveEndingRoute(p)){
   if(!campaignEndings.includes(ending))return false;
   if(ending==='true-agi'&&!trueEndingEligible(p))return false;
   p.endingsUnlocked??=[];
   if(!p.endingsUnlocked.includes(ending))p.endingsUnlocked.push(ending);
   p.rewardedLegs=[];
+  // Chapters passed on this voyage and won on an earlier one are plain clears again.
+  for(const id of [...(p.skipped??[])])if(p.contracts[id]?.best)dropPass(p,id);
   p.loopCount=Math.min(3,Math.max((p.loopCount??1)+1,p.endingsUnlocked.length+1));
   // Reset per-loop slot decisions for the new loop while preserving endings, gear, CR, B, and arena progress.
   p.altBranchesCleared=(p.altBranchesCleared??[]).filter(c=>!decisionById.has(c));

@@ -1,5 +1,6 @@
 import {patina} from './patina.mjs';
 import * as T from 'three';
+import {joinHaze} from '../render/place-light.mjs';
 
 // Cast iron, blued spring steel, nickel, oiled bronze and cut brass.
 // Linear values above 1 are small exposed embers, kept in the same batch.
@@ -10,7 +11,7 @@ export function alloy(low,zone){
   const mat=new T.MeshStandardMaterial({vertexColors:true,metalness:.61,roughness:.33});
   mat.onBeforeCompile=s=>{
     s.vertexShader='varying vec3 work;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwork=position;');
-    s.fragmentShader='varying vec3 work;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    s.fragmentShader=joinHaze(s)+'varying vec3 work;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
       vec3 V=normalize(vViewPosition),R=reflect(-V,normal)*mat3(viewMatrix);
       float fres=pow(1.-clamp(dot(V,normal),0.,1.),3.);
       float rim=max(0.,dot(R,normalize(vec3(-.52,.32,-.79))));
@@ -21,6 +22,7 @@ export function alloy(low,zone){
       vec3 port=vec3(.28,.33,.48)*ceiling*(.29+grate*.37)+vec3(1.,.51,.21)*(.37*pow(rim,9.)+1.74*pow(rim,84.));
       outgoingLight+=grain*((.29+finish*1.6+fres*.73)*port+fres*vec3(.14,.097,.077));
       if(max(finish.r,finish.b)>1.)outgoingLight=finish;
+      outgoingLight=farHaze(outgoingLight,vViewPosition,.72);
       #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey=()=>low?'machined-mobile':'machined-desktop';

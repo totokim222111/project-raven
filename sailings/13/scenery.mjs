@@ -23,14 +23,12 @@ export function build(root,env,plan,b,l,low,rng,kit){
   b.box(0,.55,-22,22,1.1,22,silver);
   b.box(0,1.15,-22,16,0.35,16,greyBtn);
   stencil(root,'⏻',0,1.38,-22,8.5,8.5,{plate:null,tone:'#cfd8e3',glow:1.4,flat:true});
-  l.add(0,8,-22,cyan,8.5,6.0);
 
   // Curved glass-dome arch ribs around the circular snowy hall
   for(const [x,z,h] of [[-52,-54,28],[52,-54,28],[-52,12,26],[52,12,26]]){
     b.box(x,h*.5,z,10,h,10,frost);
-    b.box(x,h+1,z,11,1.4,11,silver);
     b.beam(x,h,z,x*.35,h+18,-22,2.2,silver,0,2.2);
-    if(!low)l.add(x,h*.8,z,magenta,5.8,4.2);
+    b.box(x,h*.8,z,10.4,.62,10.4,magenta,2.6);
   }
   // Overhead dome oculus ring
   const segs=low?10:20;
@@ -41,11 +39,10 @@ export function build(root,env,plan,b,l,low,rng,kit){
 
   // Northern server archive bulkhead
   b.box(0,11,-84,48,22,10,frost);
-  b.box(0,22.5,-84,50,1.2,10.8,silver);
   b.box(0,14,-78.6,26,3.0,.4,dark);
   stencil(root,'북부 중립 허브　·　중앙 로그아웃 단상',0,14,-78.3,22,1.5,{plate:null,tone:'#bfe8ff',glow:2.4});
 
-  for(const [x,z,ry] of [[-20,52,PI*.5],[20,52,-PI*.5],[-60,-20,0],[60,-20,PI]]){
+  for(const [x,z,ry] of [[-17.6,52,PI*.5],[17.6,52,-PI*.5],[-60,-20,0],[60,-20,PI]]){
     kit.add('floodlight_mast',x,0,z,{ry});
   }
   for(const [x,z] of [[-18,64],[18,64],[-18,46],[18,46]]){

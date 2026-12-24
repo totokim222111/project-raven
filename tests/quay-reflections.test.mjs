@@ -41,8 +41,10 @@ test('Quay | the mobile batch limits bevels and preserves span and footprint',()
 test('Quay | thirty episode probe atlases and two shadow resolutions ship with the return line',()=>{
   for(let episode=1;episode<=30;episode++){
     const id=String(episode).padStart(2,'0');
-    for(const [name,w,h] of [['radiance'+id,512,256],['exposure'+id,2048,2048],['exposure'+id+'-m',1024,1024]]){
-      const bin=fs.readFileSync(new URL('../dist/assets/flight/tide/'+name+'.webp',import.meta.url));
+    // Ten probes share one released sheet; tools/audit_release.py compares every cell with its source, pixel for pixel.
+    for(const [name,w,h,home='../dist/'] of [['radiance'+id,512,256,'../'],['probes'+Math.floor((episode-1)/10),1024,1280],
+      ['exposure'+id,2048,2048],['exposure'+id+'-m',1024,1024]]){
+      const bin=fs.readFileSync(new URL(home+'assets/flight/tide/'+name+'.webp',import.meta.url));
       assert.equal(bin.toString('ascii',12,16),'VP8L',name);
       const bits=bin.readUInt32LE(21);
       assert.equal((bits&16383)+1,w,name);

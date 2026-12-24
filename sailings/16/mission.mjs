@@ -131,7 +131,7 @@ export function operation(){
     briefUnits:[{id:JEPA_ID,type:'jepa'}],
     bounties:{jepa:70000},
     enemies:{
-      jepa:pilotSpec('제파 · 월드 모델 구체',jepaModel,42000,3200,[4,2.4,.85,2.4],{customDuel:true,speed:22,range:74,radius:11,center:12})
+      jepa:pilotSpec('제파 · 월드 모델 구체',jepaModel,42000,3200,[4,2.4,.85,2.4],{customDuel:true,fieldModel:true,speed:22,range:74,radius:11,center:12})
     },
     steps:[
       {...delay(3.0,'극지 백색 칼데라 진입'),observe:true},

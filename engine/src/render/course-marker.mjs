@@ -4,7 +4,7 @@ import {mountInstrument,ravenScanner,scanner} from './cockpit-interior.mjs';
 import {placeCourseCallout,projectBearing,rangeLabel} from '../engine/navigation.mjs';
 import {displayMeters} from '../engine/space.mjs';
 import {drawRadar,radarInkKey} from '../ui/course-hud.mjs';
-import {courseCaption,courseColor,courseGlyph} from '../ui/aux-optics.mjs';
+import {courseColor,courseGlyph} from '../ui/aux-optics.mjs';
 import {cockpitLayout,radioFootprint,visorDepth} from '../ui/visor-layout.mjs';
 
 const local=new T.Vector3();
@@ -59,6 +59,15 @@ const fixed=cockpitLayout.footprints.filter(({kind})=>kind!=='ally'&&kind!=='ene
   .map(({rect})=>reservation(rect));
 const neighbor=Object.fromEntries(['enemy','ally'].map(kind=>[kind,reservation(radioFootprint(cockpitLayout,kind))]));
 
+// The reading hangs in the open, often against a white sky: gold on white needs the same broad dark edge as the rest of
+// the headset glass (sight-glass.mjs), and the coloured glow must not paint over it.
+function reading(c,text,x,y,size,color,max){
+  c.save();c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  c.shadowColor='rgba(1,6,10,.9)';c.shadowBlur=size*.16;c.lineWidth=size*.22;
+  c.strokeStyle='rgba(2,9,14,.88)';c.strokeText(text,x,y,max);
+  c.shadowBlur=0;c.fillStyle=color;c.fillText(text,x,y,max);c.restore();
+}
+
 export class CockpitCourse{
   constructor(combiner,cabin){
     Object.assign(this,canvasPlane(atlasW*atlasScale,atlasH*atlasScale,1,1));
@@ -86,18 +95,18 @@ export class CockpitCourse{
     const c=this.canvas.getContext('2d'),color=courseColor(contact.kind);
     c.setTransform(atlasScale,0,0,atlasScale,0,0);c.clearRect(0,0,atlasW,atlasH);
     c.font='700 54px "Gulf Instruments",system-ui,sans-serif';
-    courseCaption(c,rangeLabel(metres),readingW/2,30,color,readingW-12);
+    reading(c,rangeLabel(metres),readingW/2,32,54,color,readingW-24);
     c.font='650 40px system-ui,sans-serif';
     // HUD-TOP: a boss already named in the top column keeps only its range here.
-    const name=contact.kind==='boss'?(pin.rear?'후방':''):(pin.rear?'후방 · ':'')+contact.name,max=readingW-12;
+    const name=contact.kind==='boss'?(pin.rear?'후방':''):(pin.rear?'후방 · ':'')+contact.name,max=readingW-24;
     if(!name);
-    else if(c.measureText(name).width<=max)courseCaption(c,name,readingW/2,95,'#fff2c6',max);
+    else if(c.measureText(name).width<=max)reading(c,name,readingW/2,95,40,'#fff2c6',max);
     else {
       const words=name.split(' ');
       let first=words.shift();
       while(words.length>1&&c.measureText(first+' '+words[0]).width<=max)first+=' '+words.shift();
-      courseCaption(c,first,readingW/2,86,'#fff2c6',max);
-      courseCaption(c,words.join(' '),readingW/2,132,'#fff2c6',max);
+      reading(c,first,readingW/2,86,40,'#fff2c6',max);
+      reading(c,words.join(' '),readingW/2,132,40,'#fff2c6',max);
     }
     courseGlyph(c,iconX+40,40,contact.kind,pin.edge?0:null,46,color);
     // Each tap sees a dark optical edge behind the gold even over bright fog.

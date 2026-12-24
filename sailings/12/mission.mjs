@@ -1,6 +1,6 @@
 import {barrier,flight,hull,station,wave,delay,control} from '../routing.mjs';
 import {pilotSpec} from '../rival-flight.mjs';
-import {advanceFeet,releaseFront,advanceFront,frontReadout} from '../footfall.mjs';
+import {tread,advanceFeet,releaseFront,advanceFront,frontReadout} from '../footfall.mjs';
 import {followBearing} from '../c01-hull.mjs';
 import {outlet,worldLink,foreTilt,magnification} from '../widow-layout.mjs';
 import {openBoss} from '../boss-combat.mjs';
@@ -122,13 +122,13 @@ function pilot(r,u,dt){
   // Giant Incinerator C-01 slow menacing rotation, stride, and 2-phase combat
   if(u.gait==null)u.yaw=Math.PI;
   const face=bearing(u,r.actor);
-  u.yaw=wrap(u.yaw+clamp(wrap(face-u.yaw),-.65*dt,.65*dt));
+  const turn=clamp(wrap(face-u.yaw),-.65*dt,.65*dt);u.yaw=wrap(u.yaw+turn);
   const dist=horizontal(u,r.actor);
   const walk=u.stagger>0||u.duelCombat?.attack?0:dist>62?5.2:dist<30?-2.4:1.6;
   u.vx=Math.sin(u.yaw)*walk;u.vz=-Math.cos(u.yaw)*walk;
   u.x=clamp(u.x+u.vx*dt,-42,42);u.z=clamp(u.z+u.vz*dt,-68,14);
   u.y=0;u.grounded=true;
-  u.gait=(u.gait??0)+Math.abs(walk)*dt/12;
+  tread(u,walk,turn,dt,{cycle:12,span:70,pace:64});
 
   // Detect freshly broken leg joints -> massive stagger + shock damage to C-01!
   s.brokenLegs??=new Set();

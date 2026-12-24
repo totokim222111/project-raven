@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {stencil} from '../tide-surface.mjs';
-import {prepareJepaKit} from '../jepa-kit.mjs';
+import {loadWorldModel} from '../world-model.mjs';
+import {JEPA_ID} from './mission.mjs';
 
 const {PI}=Math;
-const snow=0xbfc9d6,ice=0x6f8ba6,concrete=0x485463,gold=0xffd27a,cyan=0x78e8ff,ink=0x1b2430;
+const snow=0xbfc9d6,ice=0x6f8ba6,concrete=0x485463,cyan=0x78e8ff,ink=0x1b2430;
 
 export function weather(){
   return {
@@ -22,15 +23,13 @@ export function build(root,env,plan,b,l,low,rng,kit){
   // Ruined polar cooling towers & glacial pillars framing the white caldera
   for(const [x,z,h] of [[-56,-56,24],[56,-56,24],[-54,14,20],[54,14,20]]){
     b.tube(x,h*.5,z,5.6,h,concrete,low?8:14,0,4.2,true);
-    b.box(x,h+1,z,9.0,1.2,9.0,snow);
-    b.box(x,h*.65,z,10.2,.7,10.2,cyan,2.8);
-    if(!low)l.add(x,h*.7,z,gold,6.5,5.0);
+    b.tube(x,h*.65,z,5.4,.42,cyan,low?10:24,2.8,5.4,false);
+    if(!low)l.add(x,h*.65,z,cyan,8.4,2.0);
   }
   b.box(0,15,-90,46,30,12,concrete);
   b.box(0,30.6,-90,48,1.4,12.8,snow);
   b.box(0,16,-83.6,26,3.0,.4,ink);
   stencil(root,'극지 백색 칼데라　·　제파 관측 구역',0,16,-83.3,22,1.5,{plate:null,tone:'#ffe49c',glow:2.4});
-  l.add(0,22,-40,gold,12,9);
 
   // Subtle floor trajectory grid lines in glowing ice-cyan
   for(const x of [-32,0,32]){
@@ -40,14 +39,27 @@ export function build(root,env,plan,b,l,low,rng,kit){
     b.beam(-58,.15,z,58,.15,z,.25,ice,2.0,.25);
   }
 
-  for(const [x,z,ry] of [[-20,56,PI*.5],[20,56,-PI*.5]]){
+  for(const [x,z,ry] of [[-18.8,56,PI*.5],[18.8,56,-PI*.5]]){
     kit.add('floodlight_mast',x,0,z,{ry});
   }
 
+  // The sphere is drawn here, at the size the rules hit. Skipped while the solids are baked in Node.
+  let jepa=null,preparing=null,closed=false;
   const prevPrepare=root.userData.prepareEquipment;
   root.userData.prepareEquipment=async(isCompact,renderer)=>{
-    await Promise.all([prevPrepare?.(isCompact,renderer),typeof window!=='undefined'?prepareJepaKit():null]);
+    await prevPrepare?.(isCompact,renderer);
+    if(typeof window==='undefined')return;
+    preparing??=(async()=>{
+      try{
+        const model=await loadWorldModel({low});
+        if(closed){model.dispose();return;}
+        jepa=model;root.add(jepa.group);jepa.prepare(renderer);
+      }catch(err){console.warn('JEPA model load failed',err);}
+    })();
+    await preparing;
   };
+  const prevRetire=root.userData.retireLandscape;
+  root.userData.retireLandscape=()=>{closed=true;jepa?.dispose();jepa=null;prevRetire?.();};
 
-  return ()=>{};
+  return (run,t)=>jepa?.update(run.units?.find(u=>u.id===JEPA_ID),run,t);
 }

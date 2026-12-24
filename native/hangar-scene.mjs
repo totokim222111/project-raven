@@ -1,4 +1,6 @@
-import {serviceFrame,steelBay} from './dockyard.mjs';
+import {serviceFrame} from './dockyard.mjs';
+import {dressHeadset} from './hall-headset.mjs';
+import {bayLight,dropBayLight} from './bay-light.mjs';
 import {xrSpecPages} from './parts-bench.mjs';
 import * as T from 'three';
 import {Batch} from '../render/geometry.mjs';
@@ -10,8 +12,9 @@ import {isPilot,canFitPilot,preparePilots,makePilot} from '../render/rival-rig.m
 import {moduleShape} from '../render/raven-workshop.mjs';
 import {ravenStations} from '../engine/hangar-floor.mjs';
 import {hullDesigns} from '../content/campaign/hulls.mjs';
-import {RavenHangarFinish,ravenContactShadow} from '../render/raven-hangar-finish.mjs';
+import {RavenHangarFinish} from '../render/raven-hangar-finish.mjs';
 import {renderStereoScene,warmStereoScene} from '../render/xr-resources.mjs';
+import {drawPlain,hallAir} from '../render/plain-tone.mjs';
 import {cannonStance} from '../engine/firing-stance.mjs';
 import {Sound} from '../engine/audio.mjs';
 import {playPatch} from '../engine/sound-bank.mjs';
@@ -84,12 +87,7 @@ function shade(bay){
   bay.room.uniforms.cradlePose={value:new T.Vector4(-1,0,0,-6.55)};
   bay.room.uniforms.frontPad={value:new T.Vector4(.65,-.16,.29,.46)};
   bay.room.uniforms.rearPad={value:new T.Vector4(0,0,-1,0)};
-  const contact='uniform float contactAlpha; uniform vec4 cradlePose,frontPad,rearPad;\n';
-  assign(bay.room,'fragmentShader',contact+'uniform float deckClock,berthLit;\n'+bay.room.fragmentShader.replace(
-    'gl_FragColor=vec4(c,1.);',
-    `${steelBay}
-     ${ravenContactShadow}
-     gl_FragColor=vec4(c,1.);`));
+  dressHeadset(bay.room);
   const armor=bay.armor;
   armor.uniforms.neck={value:new T.Vector3()};
   armor.uniforms.yaw={value:0};
@@ -651,6 +649,7 @@ function buildStage(bay){
   map.name='operations-map';
   map.material.side=T.DoubleSide;map.material.forceSinglePass=true;
   map.material.transparent=true;map.material.depthWrite=false;map.material.blending=T.AdditiveBlending;
+  map.material.userData.glass=true;
   own(arenaFace.material);own(map.material);
   const markers=new T.Mesh(new T.PlaneGeometry(1.85,1.03),own(lightMaterial(
     `uniform float clock,aim;uniform vec2 target;void main(){
@@ -1463,7 +1462,11 @@ function drawFlat(bay,renderer,outfit,aspect,reduced,stamp,card){
   if(area==='roam'&&(!launch||launch.phase==='fold'))paintFlatWorkshop(bay,hangar,card,stamp,reduced);
   else hideWorkshop(bay);
   placePads(bay,hull);
-  renderer.render(bay.scene,bay.camera);
+  const lens=launch||walking?0:focusSlot?4.4:arena?1.7:card.screen==='operations'?-2.5:2.5;
+  if(!bayLight(bay).draw(renderer,{stamp,hull,reduced,seated:!!launch&&launch.pose.orbit==null,screen:launch?(launch.pose.orbit!=null?'turn':'launch'):area==='roam'?'roam':arena?'arena':card.screen,
+    sortie:launch?.pose.seated&&launch.pose.orbit==null?{door:launch.pose.door??0,sky:state.runway.sky.palette}:null,
+    aperture:lens,focus:lens?bay.camera.position.distanceTo(focusSlot?state.look:tmp.copy(hull.root.position).setY(2.3)):0}))
+    drawPlain(renderer,hallAir,()=>renderer.render(bay.scene,bay.camera));
 }
 
 export function advanceFlatHangar(stamp){
@@ -1659,7 +1662,7 @@ export function installHangarScene(hangar,play,finish){
           }
           w.highlight(this.pointers,state.frame.stamp/1000);
           placePads(this,hull);
-          return renderStereoScene(renderer,this.scene,this.camera,null,true);
+          return drawPlain(renderer,hallAir,()=>renderStereoScene(renderer,this.scene,this.camera,null,true));
         }
         state.specAxisReady=false;
         showPlaceholderChip(state,card,null);
@@ -1691,7 +1694,7 @@ export function installHangarScene(hangar,play,finish){
       paintRunway(state.runway,this.hulls[0],launch,stamp);
       launchCamera(this,state,launch,card.outfit,true);
       state.stage.userData.launchPhase=launch.phase;
-      return renderStereoScene(renderer,this.scene,this.camera,null,true);
+      return drawPlain(renderer,hallAir,()=>renderStereoScene(renderer,this.scene,this.camera,null,true));
     }
     finally{state.frame=null;}
   };
@@ -1774,6 +1777,7 @@ export function installHangarScene(hangar,play,finish){
   p.dispose=function(){
     if(flat?.bay===this)flat=null;
     if(deckBay===this){deckBay=deckRenderer=null;}
+    dropBayLight(this);
     const state=live.get(this);
     if(state){
       state.runway.detail?.dispose();

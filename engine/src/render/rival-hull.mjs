@@ -4,6 +4,7 @@
 import * as T from 'three';
 import {hullCatalog,hullOf} from './rival-catalog.mjs';
 import {restJoints,stanceOf} from './rival-stance.mjs';
+import {placeShader,placeUniforms} from './place-light.mjs';
 
 const blend=/*glsl*/`
 attribute vec4 sort;
@@ -39,6 +40,9 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
 const fragment=/*glsl*/`
+#ifndef FAR
+${placeShader}
+#endif
 uniform sampler2D skin;
 #ifndef FAR
 uniform sampler2D relief,surface;
@@ -52,17 +56,21 @@ varying vec2 st;
 varying vec4 baked;
 varying vec2 lit;
 float sat(float v){return clamp(v,0.,1.);}
+float speck(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+float ash(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(speck(i),speck(i+vec2(1.,0.)),f.x),mix(speck(i+vec2(0.,1.)),speck(i+1.),f.x),f.y);}
 void main(){
   vec3 toward=cameraPosition-P;
   float depth=length(toward);vec3 V=toward/max(depth,.01),n=normalize(N);
-  float open=baked.x,light=baked.y,low=baked.z;
+  float open=baked.x,light=baked.y,low=baked.z,away=smoothstep(14.,60.,depth);
   vec3 base=texture2D(skin,st).rgb;
   #ifdef FAR
   float rough=.62,metal=.25,glass=smoothstep(.55,.9,max(base.r,max(base.g,base.b)))*smoothstep(.5,.8,1.-min(base.r,min(base.g,base.b))/max(.02,max(base.r,max(base.g,base.b))));
   #else
   vec3 cast_=texture2D(relief,st).rgb,made=texture2D(surface,st).rgb;
   float rough=cast_.b,metal=made.g,glass=made.b;
-  vec2 bump=cast_.rg*2.-1.;
+  // Far off the plates decide, not their scratches: those fall between the pixels and only glitter.
+  vec2 bump=(cast_.rg*2.-1.)*(1.-.75*away);
   vec3 rx=dFdx(P),ry=dFdy(P);vec2 sx=dFdx(st),sy=dFdy(st);
   vec3 b=cross(ry,n),c=cross(n,rx),tx=b*sx.x+c*sy.x,ty=b*sx.y+c*sy.y;
   float k=max(dot(tx,tx),dot(ty,ty));
@@ -76,8 +84,17 @@ void main(){
   if(coat.a>0.)base=mix(base,coat.rgb*grey*5.2,coat.a*(1.-smoothstep(.42,.72,tone))*(1.-metal*.6));
   metal*=.86;
   float crusted=smoothstep(.45,.75,tone)*(1.-metal);
-  float char_=smoothstep(.15,.95,damage+(1.-open)*.45-.14)*damage;
-  base*=1.-.74*char_;
+  // damage 0..1 burns the coat, 1..2 lets the fire in it die down. Soot lies in patches, thickest in the recesses.
+  float burnt=min(damage,1.),cooled=sat(damage-1.),grit=.5;
+  float char_=smoothstep(.15,.95,burnt+(1.-open)*.45-.14)*burnt;
+  #ifndef FAR
+  if(burnt>.25){
+    float broad=ash(st*26.);grit=ash(st*117.+7.)*.62+ash(st*263.)*.38;
+    char_=smoothstep(.30,.74,burnt*.62+(1.-open)*.30+(broad-.5)*.85+(grit-.5)*.30)*burnt;
+    rough=mix(rough,.88,char_*.8);metal*=1.-.55*char_;
+  }
+  #endif
+  base*=1.-.80*char_;
   // Wet armour: darker coat, tighter highlight.
   float film=wet*(.35+.65*max(0.,n.y))*(1.-.6*crusted);
   base*=1.-.24*film*(1.-metal);
@@ -94,19 +111,52 @@ void main(){
   float f=1.-vh,f2=f*f;vec3 F=F0+(1.-F0)*f2*f2*f;
   float e=1.-nv,e2=e*e;vec3 sheen=F0+(max(vec3(1.-rough),F0)-F0)*e2*e2*e;
   float ao=mix(.10,1.,open),crease=mix(.30,1.,open),sun=mix(.06,1.,light);
+  bool field=false;
+  #ifndef FAR
+  field=placeOn>.5;
+  if(field){
+    vec2 shelter=placeShelter(P,normalize(N));
+    ao*=shelter.x;sun*=shelter.y*fleetShade(P,normalize(N));
+  }
+  #endif
   vec3 R=reflect(-V,n);
   float skyline=smoothstep(-.16,.26,R.y);
   vec3 ground=vec3(.105,.094,.086)*waterLight+skyLight*.055;
   vec3 dome=mix(ground*.55,skyLight*(.42+.34*smoothstep(.2,.9,R.y)),skyline)
     +waterLight*pow(sat(dot(R,sunDir)),mix(26.,3.,rough))*.62*(1.-rough*.55)*sun;
   vec3 ambient=mix(ground*1.5,skyLight*.80+.04,up);
+  #ifndef FAR
+  if(field){
+    // Half painter's sky, half what really stands around the machine.
+    ambient=mix(ambient,placeAmbient(n)*1.30,.62);
+    dome=mix(dome,placeLook(R,.7+rough*4.2,P)*1.15+waterLight*pow(sat(dot(R,sunDir)),mix(30.,4.,rough))*.5*sun,.78*placeReady);
+  }
+  #endif
   vec3 skinned=base*(1.-metal);
   vec3 rgb=skinned*ambient*ao+base*metal*ambient*ao*.42;
-  rgb+=waterLight*(skinned*1.08+min(vec3(5.),F*lobe*mask))*nl*2.5*crease*sun;
+  rgb+=waterLight*(skinned*1.08+min(vec3(mix(5.,1.4,away)),F*lobe*mask))*nl*2.5*crease*sun;
   rgb+=sheen*dome*crease*(1.02-.62*rough);
   float rim=smoothstep(.46,.98,e)*(.35+.65*sat(1.-raw));
   rgb+=(skyLight*.12+.012)*rim*crease*(1.+smoothstep(26.,90.,depth)*.9);
-  rgb+=trimLight*rim*(.018+.17*telegraph);
+  // Under a dark sky a hull seen against the light is a hole in the picture. What the wet air and the floods throw back
+  // gives it a body, more of it with the distance, until the haze takes over.
+  float dim=1.-smoothstep(.16,.44,dot(skyLight,vec3(.30,.55,.15)));
+  if(dim>0.){
+    float soft=sat(dot(n,normalize(V+vec3(0.,1.15,0.)))*.74+.26);
+    vec3 tint=mix(vec3(1.),skyLight/max(.03,dot(skyLight,vec3(.30,.55,.15))),.6);
+    rgb+=tint*dim*soft*soft*(.24+.36*away)*max(skinned+base*metal*.45,vec3(.058,.061,.068)*away)*mix(.40,1.,open);
+  }
+  // Rain on the plates and the sun behind them: a clear layer over the coat and a warm outline.
+  if(field){
+    float cf=.028+.90*e2*e2*e;
+    rgb+=film*crease*dome*cf*1.2;
+    rgb+=waterLight*.55*sat(.35-.65*dot(V,sunDir))*(.25+.75*sun)*rim*(.05+skinned*1.4+F0*.8)*crease;
+  }
+  #ifndef FAR
+  if(field)rgb+=placeLampLight(P,n,V,skinned+base*metal*.33,F0,sheen,rough)*mix(.4,1.,ao);
+  #endif
+  // The outline that warns of an attack belongs to the outer plates, not to the faces inside a joint.
+  rgb+=trimLight*rim*(.018+.17*telegraph)*mix(.10,1.,smoothstep(.06,.50,open));
   // An entrance is lit like a portrait: one key from the open side, one kicker from behind.
   if(keyLight.w>0.){
     vec3 K=keyLight.xyz,B=normalize(vec3(-K.x-V.x*1.6,.55,-K.z-V.z*1.6)),HK=normalize(K+V);
@@ -118,13 +168,21 @@ void main(){
   // Lamps throw their own colour on the plates around them.
   float spill=lit.x*lit.x*lit.y;
   rgb+=lampColor*spill*(skinned*1.9+.012+sheen*.3)*(1.+.8*telegraph)*(1.-glass);
-  float heat=smoothstep(.55,.05,open)*smoothstep(.55,.95,damage);
-  rgb+=vec3(1.,.21,.020)*heat*(.8+.5*sin(clock*9.+low*31.));
+  // Fire shows only where the plates part: in the joints and the deepest seams, broken up like embers.
+  float alight=smoothstep(.55,.95,burnt),heat=smoothstep(.40,.04,open)*alight*(1.-cooled)*(1.-cooled)*smoothstep(.30,.78,grit+.22*(1.-open)+.10*sin(clock*7.+low*31.));
+  rgb+=mix(vec3(.62,.050,.004),vec3(1.7,.52,.10),heat)*heat*1.15;
+  // What is left of it: coals in the seams that breathe and go out one by one.
+  #ifndef FAR
+  if(cooled>0.){
+    float coal=smoothstep(.60,.82,grit+.10*sin(clock*1.7+low*23.+st.x*61.)-.16*sat(damage-2.))*smoothstep(.34,.08,open)*alight*cooled;
+    rgb+=mix(vec3(.50,.045,.004),vec3(1.5,.42,.07),coal*coal)*coal*(1.-.72*sat(damage-2.))*.9;
+  }
+  #endif
   rgb+=rangeLight*rim*vec3(.86,.68,.36)*.34;
   // Lamp glass. The filament is nearly white, the glass around it carries the colour.
   float level=mix(1.,lit.y,step(.02,lit.x))*(1.+.9*telegraph);
   if(damage>.5)level*=.55+.45*step(.35,fract(sin(floor(clock*15.)+floor(low*9.))*43.7));
-  vec3 filament=(lampColor+vec3(.42)*glass*glass*glass)*(.16+2.5*glass)*(.12+.88*level);
+  vec3 filament=(lampColor+vec3(.42)*glass*glass*glass)*(.16+2.5*glass)*(.12+.88*level)*(1.-.985*cooled);
   rgb=mix(rgb,filament,smoothstep(.10,.55,glass));
   float fog=1.-exp(-max(0.,depth-11.)*seaMist*(.58+.62*exp(-.04*max(P.y,0.))));
   rgb=mix(rgb,air*(.93+.28*up),min(.93,fog)*(1.-.45*rangeLight)*(1.-.55*glass));
@@ -183,8 +241,10 @@ export function parseHull(data){
   const h=new DataView(data);
   if(h.getUint32(0,false)!==0x52564831)throw Error('boss hull');
   const bytes=h.getUint32(4,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(data,8,bytes))),start=8+bytes;
-  const n=head.vertices,m=head.indices;
-  if(n>65535||m%3||data.byteLength!==start+24*n+2*m)throw Error('boss hull size');
+  const n=head.vertices,m=head.indices,sizes=head.sheets??[];
+  let end=start+24*n+2*m;
+  const pictures=sizes.map(size=>new Uint8Array(data,(end+=size)-size,size));
+  if(n>65535||m%3||data.byteLength!==end)throw Error('boss hull size');
   const shorts=new T.InterleavedBuffer(new Int16Array(data,start,n*12),12);
   const bytes8=new T.InterleavedBuffer(new Uint8Array(data,start,n*24),24);
   const g=new T.BufferGeometry();
@@ -197,7 +257,7 @@ export function parseHull(data){
   g.boundingSphere=new T.Sphere(new T.Vector3(),head.reach*2);
   g.boundingBox=new T.Box3(new T.Vector3(-1,-1,-1),new T.Vector3(1,1,1));
   g.name='rival-'+head.id;g.userData.partStart=n;
-  return {head,geometry:g,lamps:lampGeometry(head)};
+  return {head,geometry:g,lamps:lampGeometry(head),pictures};
 }
 function lampGeometry(head){
   const rows=head.lamps??[];if(!rows.length)return null;
@@ -210,25 +270,48 @@ function lampGeometry(head){
   g.instanceCount=rows.length;g.boundingSphere=new T.Sphere(new T.Vector3(),4);
   return g;
 }
+// The outermost vertices of every joint, seven axes both ways: a wreck comes to rest on them.
+const axes=[[1,0,0],[0,1,0],[0,0,1],[.577,.577,.577],[.577,.577,-.577],[.577,-.577,.577],[-.577,.577,.577]];
+function outermost({head,geometry}){
+  const shorts=geometry.attributes.position.data.array,bytes=geometry.attributes.sort.data.array,n=head.vertices;
+  const best=new Float32Array(27*14).fill(-1e9),who=new Int32Array(27*14).fill(-1);
+  for(let i=0;i<n;i++){
+    const row=bytes[i*24+16]*14,x=shorts[i*12],y=shorts[i*12+1],z=shorts[i*12+2];
+    for(let k=0;k<7;k++){
+      const a=axes[k],d=a[0]*x+a[1]*y+a[2]*z;
+      if(d>best[row+k*2]){best[row+k*2]=d;who[row+k*2]=i;}
+      if(-d>best[row+k*2+1]){best[row+k*2+1]=-d;who[row+k*2+1]=i;}
+    }
+  }
+  const joint=[...Array(27).keys()].filter(j=>who[j*14]>=0),points=new Float32Array(joint.length*42),size=head.reach/32700;
+  joint.forEach((j,row)=>{for(let k=0;k<14;k++)for(let c=0;c<3;c++)points[row*42+k*3+c]=shorts[who[j*14+k]*12+c]*size;});
+  return {joint,points};
+}
 const once=(key,load)=>{
   if(!pending.has(key))pending.set(key,load().catch(error=>{pending.delete(key);throw error;}));
   return pending.get(key);
 };
-async function sheet(name,color,detail){
-  const t=await new T.TextureLoader().loadAsync(new URL(name+'.webp',folder).href);
-  t.flipY=false;t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=detail?8:4;t.minFilter=T.LinearMipmapLinearFilter;
-  t.name='rival-'+name;t.needsUpdate=true;
-  return t;
+// The release carries a level's pictures behind its geometry. Fresh from the packer they still lie beside it.
+async function sheet(name,bytes,color,detail){
+  const url=bytes?URL.createObjectURL(new Blob([bytes],{type:'image/webp'})):new URL(name+'.webp',folder).href;
+  try{
+    const t=await new T.TextureLoader().loadAsync(url);
+    t.flipY=false;t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=detail?8:4;t.minFilter=T.LinearMipmapLinearFilter;
+    t.name='rival-'+name;t.needsUpdate=true;
+    return t;
+  }finally{if(bytes)URL.revokeObjectURL(url);}
 }
 export async function prepareHulls(models,hi=true){
   const ids=new Set(models.map(hullOf).filter(Boolean)),jobs=[];
   for(const id of ids)for(const tier of hi?['hangar','flight','patrol']:['flight','patrol'])
     jobs.push(once(id+'/'+tier,async()=>{
-      const name=id+'-'+tierLevel[tier],far=tier==='patrol';
-      const [data,skin,relief,surface]=await Promise.all([
-        fetch(new URL(name+'.bin',folder)).then(r=>{if(!r.ok)throw Error('boss hull '+id+' '+r.status);return r.arrayBuffer();}),
-        sheet(name+'-a',true,tier==='hangar'),far?null:sheet(name+'-b',false,tier==='hangar'),far?null:sheet(name+'-c',false,false)]);
-      files.set(id+'/'+tier,{...parseHull(data),skin,relief,surface});
+      const name=id+'-'+tierLevel[tier],near=tier==='hangar';
+      const response=await fetch(new URL(name+'.bin',folder));
+      if(!response.ok)throw Error('boss hull '+id+' '+response.status);
+      const {pictures,...hull}=parseHull(await response.arrayBuffer());
+      const [skin,relief=null,surface=null]=await Promise.all((tier==='patrol'?'a':'abc').split('').map((k,i)=>
+        sheet(name+'-'+k,pictures[i],i===0,near&&i<2)));
+      files.set(id+'/'+tier,{...hull,skin,relief,surface,...(tier==='flight'&&{footing:outermost(hull)})});
     }));
   // One machine that fails to load must not send the others back to their kits.
   const failed=(await Promise.allSettled(jobs)).find(job=>job.status==='rejected');
@@ -263,7 +346,7 @@ export function wearHull(rig,model,rim=0xee6448){
     if(!styles.has(tier)){
       const file=files.get(row.hull+'/'+tier);
       const material=new T.ShaderMaterial({name:'sortie-pilot-'+model+'-'+tier,vertexShader:vertex,fragmentShader:fragment,defines:tier==='patrol'?{FAR:1}:{},
-        uniforms:{...shared,keyLight:hullKey,reach:{value:file.head.reach*32767/32700},skin:{value:file.skin},relief:{value:file.relief},surface:{value:file.surface},
+        uniforms:{...placeUniforms,...shared,keyLight:hullKey,reach:{value:file.head.reach*32767/32700},skin:{value:file.skin},relief:{value:file.relief},surface:{value:file.surface},
           skyLight:place.skyLight,sunDir:place.sunDir,waterLight:place.waterLight,air:place.air,wet:place.wet,seaMist:place.fog}});
       const lamps=file.lamps?new T.ShaderMaterial({name:'sortie-pilot-lamps-'+tier,vertexShader:glareVertex,fragmentShader:glareFragment,
         uniforms:shared,transparent:true,depthWrite:false,blending:T.AdditiveBlending}):null;
@@ -290,11 +373,12 @@ export function wearHull(rig,model,rim=0xee6448){
     const s=rig.signal,clock=(rig.motor?.age??0)+(s?.clock??0);
     shared.telegraph.value=s?.lamp??0;shared.rangeLight.value=rig.rangeLight??0;
     shared.damage.value=s?.damage??0;shared.clock.value=clock;
-    const rows=head.lamps??[];
-    for(let i=0;i<rows.length;i++)levels[i]=rows[i][8]?.08+1.15*beat(clock,rows[i][9]):1+.05*Math.sin(clock*2.3+i*1.7);
+    const rows=head.lamps??[],power=1-(s?.dark??0);
+    for(let i=0;i<rows.length;i++)levels[i]=(rows[i][8]?.08+1.15*beat(clock,rows[i][9]):1+.05*Math.sin(clock*2.3+i*1.7))*power;
   };
   const dispose=air.dispose;
   air.dispose=()=>{dispose?.();for(const s of styles.values()){s.material.dispose();s.lamps?.dispose();}styles.clear();};
   air.combined=active;air.levels=styles;air.hull=row.hull;
+  air.joints=joints;air.footing=files.get(row.hull+'/flight').footing;
   return air;
 }

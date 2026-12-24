@@ -109,6 +109,8 @@ export function hangarEntry(hangar,current,fitted){
       }
       if(home)hangar.roam?.paint();
     },
+    // What stands outside the door is the sky of the field that has just been prepared.
+    launchOutside(view){if(hangar.launch.active)hangar.launch.active.sky=view?.scene?.getObjectByName('salt-clouds')??null;},
     // The field is ready: the door may open once the briefing has run.
     releaseLaunch(){hangar.launch.release();},
     launchSeated(){return hangar.launch.active?.seated??Promise.resolve();},

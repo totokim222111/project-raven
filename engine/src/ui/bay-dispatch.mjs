@@ -28,6 +28,7 @@ export function bayDispatch(state){
       outcome:report.won?'won':'lost',image:report.image,message:report.message,lines:detail?report.details:report.summary,
       settlement:report.settlement,reportDetail:detail,
       buttons:[...(!report.won||roster[report.episode]?[back('격납고로')]:[]),button('settings',detail?'정산 요약':report.settlement?'전투 기록':'보수 상세'),
+        ...(state.skipChapter?[button('skip-chapter','이 장 건너뛰기')]:[]),
         ...(!report.won&&state.adjustFailure?[button('adjust-failure','기체 조정 후 재개')]:[]),
         ...(report.won||state.retry?[button('restart',report.won?'재출격':'처음부터')]:[]),button('confirm',action)],footer:action};
   }

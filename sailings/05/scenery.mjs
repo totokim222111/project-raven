@@ -102,7 +102,7 @@ function barge(b,l,o,low){
       if(!low)b.box(x+k*w*.08,h-.46,z-d*.115,.931,.968,.153,k%4?0x31404a:beacon,k%4?0:2.48);
     }
     b.box(side,7.34,z,.135,.145,d*.88,ivory);
-    l.add(side,6.66,z+d*.474,beacon,2.846);
+    b.box(side,6.66,z+d*.468,.34,.40,.34,beacon,5.4);l.add(side,6.66,z+d*.474,beacon,2.846);
   }
 }
 
@@ -386,7 +386,7 @@ export function landfall(root,env,plan,b,l,low,rng,kit=null){
     b.beam(x,50,-39,x-37,82.23,-39,1.688,steel);
     b.line(x-37,82.23,-39,x-32,31.24,-39,.129,.64,pitch,2);
     b.box(x-32,30.28,-39,1.824,2.14,2.11,copper);
-    l.add(x-37,82.34,-39,red,3.43,2.784,true);
+    b.box(x-37,82.7,-39,.52,.74,.52,red,6.2);l.add(x-37,82.7,-39,red,3.43,2.784,true);
   }
   const first=lightsBetween(root,env,v,p),second=lightsBetween(root,env,a,end);
   const dock=new Plates(),flame=new Lenses();

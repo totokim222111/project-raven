@@ -49,7 +49,11 @@ const roster=[
   ['rival-doseon-prime','crown','hd-07 cr-16 ar-10 qd-02 tps-24','pl-05 jb-11 lr-05 fm-03',0xf2e8cb,0x34272b,0xff5531],
   ['rival-deepseek','fins','hd-06 cr-15 ar-09 lg-09 tps-18','lz-02 pl-07 msl-14 sh-04',0x2f4552,0x23303a,0x3fd8ff],
   ['rival-jepa','crown','ecm-01 cr-16 ar-09 lg-11 tps-24','pl-05 jb-11 lr-05 fm-03',0xdbe7f5,0x343852,0x62ffda],
-  ['rival-gpt-astra63','sail','ecm-01 cr-16 ar-10 lg-11 tps-24','pl-05 jb-11 lr-05 fm-03',0xf4f9ff,0x466384,0x90fff8]
+  ['rival-gpt-astra63','sail','ecm-01 cr-16 ar-10 lg-11 tps-24','pl-05 jb-11 lr-05 fm-03',0xf4f9ff,0x466384,0x90fff8],
+  // Line machines: only their stance and weight are read. A chapter whose hull will not load draws the common walker.
+  ['line-customs','bastion','hd-04 cr-18 ar-06 qd-02 tps-22','bz-05 gs-01 grn-04 sh-08',0x565c44,0x34363a,0xa8ff2e],
+  ['line-hauler','breaker','hd-04 cr-14 ar-08 qd-02 tps-14','bz-05 tr-03 msl-10 sh-05',0xa35a2c,0x54565a,0x5bff3a],
+  ['line-battery','bastion','hd-04 cr-18 ar-10 qd-02 tps-22','gt-01 gs-01 grn-04 sh-08',0x4a4e56,0x303236,0x3f9bff]
 ];
 export const pilotFrames=new Map();
 for(const [model,motif,armor,loadout,armorColor,trim,sensor] of roster){

@@ -3,6 +3,8 @@ import {airlight,marineLayer,nightHaze,nightHarbor} from './airlight.mjs';
 import {fieldLight} from './environment-light.mjs';
 import {spillShader,spillUniforms} from './optics.mjs';
 import {pace} from './frame-budget.mjs';
+import {placeShader,placeUniforms,setPlace} from './place-light.mjs';
+import {plateShader,plateSheet} from './field-surface.mjs';
 
 
 const atlasSize=1024,aoRow=512;
@@ -163,12 +165,13 @@ export const finishVariation=`
     vec2 tile=plane*.70+vec2(.271,.369);
     vec2 uv=(fract(tile)*510.+1.)/vec2(1024.,512.);
     vec3 variation=textureGrad(finish,uv,dFdx(tile)*vec2(.5,1.),dFdy(tile)*vec2(.5,1.)).rgb;
-    float ao=mix(.32,1.,pow(ambient,1.35));
+    float ao=mix(.32,1.,pow(clamp(ambient,0.,1.),1.35));
 `;
 
 export const finishBevel=`
         float xy=min(edge.x,edge.y),zw=min(edge.z,edge.w);
-        float distanceToEdge=min(xy,zw)*512.;
+        // A border pixel is shaded at its centre, which may lie outside the triangle. Measure from where it is covered.
+        float edgeReach=min(xy,zw)*512.,edgePixel=fwidth(edgeReach),distanceToEdge=max(edgeReach,edgePixel*.25);
         vec4 edgeAxis=xy<=zw?(edge.x<=edge.y?vec4(1,0,0,0):vec4(0,1,0,0)):
           (edge.z<=edge.w?vec4(0,0,1,0):vec4(0,0,0,1));
         vec3 right=cross(dFdy(P),n),up=cross(n,dFdx(P));
@@ -179,7 +182,7 @@ export const finishBevel=`
 
 // Dielectric paint, work-hardened edges and rubbed exposed metal share the same linear light rig.
 // The atlas and bevel distances are baked. There is no screen-space noise on the armor.
-export const finishLighting=`
+export const finishCoat=`
     vec2 grainST=plane*vec2(1.81,2.73)+vec2(.054,.121);
     vec3 grain=textureGrad(finish,(fract(grainST)*510.+1.)/vec2(1024.,512.),
         dFdx(grainST)*vec2(.5,1.),dFdy(grainST)*vec2(.5,1.)).rgb;
@@ -189,6 +192,8 @@ export const finishLighting=`
     color=mix(color,vec3(.205,.224,.233),chip*.88);
     metal=mix(mix(metal,.88,chip),.018,rubber);
     rough=mix(clamp(rough+.22*dirt+.14*seam-.13*chip+.22*(variation.r-.52)+.14*(grain.g-.55),.22,.77),.86,rubber);
+`;
+export const finishLighting=finishCoat+`
     float key=smoothstep(-.21,.78,face);
     float occl=clamp(ao*ao*1.20,.19,1.);
     vec3 sourceHalf=normalize(v+direction);
@@ -278,7 +283,7 @@ export function prepareFinishGeometry(geometry,weaponAO=null){
 const finishVertex=`
   attribute float finishAO;
   varying vec3 P,N,Q,L;
-  varying float ambient;
+  centroid varying float ambient;
   #ifdef WEAPON
     varying vec2 printUV;
   #else
@@ -339,7 +344,7 @@ const response=`
   vec3 color=mix(paintColor*mix(.58,.78,rubber),paintColor,painted);
   float bevelLight=bevel*(.10+.90*smoothstep(-.16,.70,dot(n,direction)));
   float face=dot(n,direction),facing=clamp(dot(n,v),0.,1.);
-  float fresnel=pow(1.-facing,4.);
+  float fresnel=pow(max(0.,1.-facing),4.);
 `;
 
 const surfaceDetail=`
@@ -347,20 +352,47 @@ const surfaceDetail=`
     float chip=bevel*smoothstep(.65,.79,variation.g)*(1.-rubber);
     float seam=0.;
   #else
-    float chip=(1.-smoothstep(.72,1.65,distanceToEdge))*smoothstep(.49,.65,variation.g)*painted;
-    float antialias=min(.5,fwidth(distanceToEdge));
-    float seam=(1.-smoothstep(.10,.36+antialias,distanceToEdge))*smoothstep(.11,.38,variation.r)*painted*.52;
+    // The seam is a third of a bevel wide. Once a pixel is wider it takes its share of the pixel, not all of it:
+    // at full strength only the samples just outside a triangle hit it, and every plate looked stitched.
+    float seamPixel=edgePixel,antialias=min(.5,seamPixel);
+    float chip=(1.-smoothstep(.72,1.65,distanceToEdge))*smoothstep(.49,.65,variation.g)*painted/(1.+max(0.,seamPixel-1.)*.45);
+    float seam=(1.-smoothstep(.10,.36+antialias,distanceToEdge))*smoothstep(.11,.38,variation.r)*painted*.52*min(1.,.30/max(.30,seamPixel));
   #endif
   bevelLight+=bevel*smoothstep(.42,.7,variation.r)*.14;
   float lower=1.-smoothstep(-.9,.8,Q.y);
   float dirt=(.12*lower+.16*(1.-ambient))*smoothstep(.30,.72,variation.b);
 `;
 
+// Armour without a print of its own borrows the drawn panels of the frames. A printed weapon keeps them faint.
+export const combatPlates=`
+          #ifndef BOSS_ATLAS
+          {
+            // Mounts and housings are blackened steel: rolled plate, rubbed corners, an oily sheen. Only true black stays a hole.
+            float black=rubber*smoothstep(.0125,.019,luminance);
+            color=mix(color,vec3(.036,.039,.044)*mix(.66,1.34,mottling),black);
+            color=mix(color,vec3(.17,.18,.19),black*bevel*smoothstep(.40,.62,variation.g)*.75);
+            metal=mix(metal,.60,black);rough=mix(rough,clamp(.47+.46*(variation.r-.52)+.20*(grain.g-.5)+.2*dirt,.26,.74),black);
+            float solid=1.-rubber*(1.-.92*black);
+            #ifdef WEAPON
+              vec2 pv=plane*.35+vec2(.31,.17);float worn=.62*solid;
+            #else
+              vec2 pv=plane*.78+vec2(.13,.07);float worn=solid;
+            #endif
+            vec2 dh;vec4 marks;plateMarks(pv,marks,dh);marks*=worn;
+            color=mix(color,color*.80+vec3(.003),marks.y*.8);
+            color=mix(color,vec3(.013,.012,.011),marks.x*.80);
+            color=mix(color,vec3(.40,.37,.31),marks.z*.55);
+            ao*=1.-.55*marks.x;rough=clamp(rough+.16*marks.x+.05*marks.y,.13,.86);
+            n=slope(n,pv,dh*worn);
+          }
+          #endif
+`;
+
 // Broad bands remain visible before the atlas detail drops out. Derivatives
 // soften edges in each eye without switching material at a distance threshold.
 const combatBevel=finishBevel.replace(
   'float bevel=(1.-smoothstep(.11,1.,distanceToEdge))*painted;',
-  `float footprint=max(fwidth(distanceToEdge),.01);
+  `float footprint=max(edgePixel,.01);
    float bevel=(1.-smoothstep(.10,1.+min(.75,footprint*.5),distanceToEdge))
      *painted/(1.+max(0.,footprint-1.)*.45);`);
 
@@ -376,14 +408,15 @@ const bossEdge=`
 `;
 
 function combatFragment(){
-  return airlight+spillShader+`
+  return airlight+spillShader+placeShader+`
+    varying vec3 P,N,Q,L;
+    `+plateShader+`
     uniform sampler2D finish;
     uniform samplerCube gantry;
     uniform vec3 finishRim;
     uniform vec3 fieldSun;
     uniform float rimStyle;
-    varying vec3 P,N,Q,L;
-    varying float ambient;
+    centroid varying float ambient;
     #ifdef WEAPON
       uniform sampler2D factory;
       varying vec2 printUV;
@@ -424,20 +457,36 @@ function combatFragment(){
       #endif
       ${response}
       bevelLight*=mix(.91,1.58,midRange);
+      bool field=placeOn>.5;
       #ifdef LOW_FINISH
         float ao=.54+.46*ambient;
+        if(field)color=placeRadiance(P,baseN,n,v,color*.86,metal,rough+.08,ao);
+        else{
         vec3 lit=color*(.62+.38*face)*ao;
         lit+=textureLod(gantry,reflect(-v,n),mix(2.7,4.1,rubber)).rgb*(.11+.09*fresnel)*(1.-.90*rubber)*ao;
         lit+=bevelLight*.16;
+        color=lit;
+        }
+        vec3 lit=color;
       #else
         {
         ${finishVariation}
         ${surfaceDetail}
         rough=mix(rough,max(.40,rough),midRange*.72);
         chip*=1.-midRange*.70;
+        if(field){
+          // The chapter lights the plate. Rain keeps running down it while the weather lasts.
+          ${finishCoat}
+          ${combatPlates}
+          float drop=smoothstep(.60,.74,textureGrad(finish,(fract(vec2(plane.x*2.9,plane.y*.44+placeClock*.13))*510.+1.)/vec2(1024.,512.),
+            dFdx(plane)*vec2(1.4,.44),dFdy(plane)*vec2(1.4,.44)).r)*placeWet*(1.-baseN.y*baseN.y);
+          rough=mix(rough,.17,drop*.7*(1.-rubber));
+          color=placeRadiance(P,baseN,n,v,color*(.84-.10*drop),metal,rough,ao);
+        }else{
         ${finishLighting}
         ${finishShoulder}
         color=lit;
+        }
         }
         vec3 lit=color;
       #endif
@@ -456,12 +505,15 @@ function combatFragment(){
           float nv=dot(baseN,v),shine=dot(baseN,normalize(sun+v));
           enamel*=mix(.62,1.,smoothstep(.025,.14,abs(nv)));
           enamel+=vec3(.064,.096,.112)*pow(1.-clamp(nv,0.,1.),3.)+vec3(.18,.16,.12)*smoothstep(.93,.981,shine);
-          lit=mix(lit,enamel,factoryLight);
+          lit=mix(lit,field?paintColor*2.1:enamel,factoryLight);
         }
       #endif
       #if !defined(PLAYER_PAINT) && !defined(WEAPON)
         ${hostileEdge}
-        if(rimStyle==1.){
+        if(field){
+          float rim=rimStyle==2.?pow(turn,2.4):smoothstep(.30,.95,turn);
+          lit=mix(lit,lit*.7+finishRim*.55,rim*.42);
+        }else if(rimStyle==1.){
           ${bossEdge}
         }else{
           float rim=rimStyle==2.?pow(turn,2.4):.86*smoothstep(.08,.88,turn*turn*turn);
@@ -482,16 +534,19 @@ function combatFragment(){
         if(dot(pulseColor[0]+pulseColor[1],vec3(1.))+beamStart.w>0.)
           lit+=reflectedPulse(P,baseN,v,paintColor,farHull?.20:.26)*(1.-lamp);
       #endif
+      if(field)lit=placeHaze(lit,P,range,.5+.5*n.y,farHull?.86:1.);
+      else{
       float fog=fogDepth(cameraPosition,P,farHull?.00106:.00195,farHull?32.:26.);
       vec3 haze=farHull?vec3(.32,.39,.47):vec3(.314,.417,.397);
       lit=mix(lit,mix(haze,seaScatter(-v),max(nightHarbor,marineLayer)),min(farHull?.96:.94,fog));
+      }
       gl_FragColor=vec4(lit,1.);
       #include <colorspace_fragment>
     }`;
 }
 
 export function combatMaterial(asset,{factory=null,player=false,low=false,distant=false,bossColor,atlas=null}={}){
-  const uniforms={marineLayer,nightHaze,nightHarbor,...spillUniforms,fieldSun:fieldLight.fieldSun,finish:{value:asset.finish},gantry:{value:asset.cube},
+  const uniforms={marineLayer,nightHaze,nightHarbor,...spillUniforms,...placeUniforms,fieldSun:fieldLight.fieldSun,finish:{value:asset.finish},gantry:{value:asset.cube},plating:{value:low?null:plateSheet()},
     finishRim:{value:new T.Color()},rimStyle:{value:0}};
   uniforms.finishRim.value.setRGB(0,0,0);
   if(!player&&!factory){
@@ -510,7 +565,7 @@ export function combatMaterial(asset,{factory=null,player=false,low=false,distan
     defines.PLAYER_PAINT=1;
     for(const key of ['armorPaint','trimPaint','sensorPaint'])uniforms[key]={value:new T.Color()};
   }
-  if(low)defines.LOW_FINISH=1;
+  if(low)defines.LOW_FINISH=defines.PLACE_LITE=1;
   // BOSS-MECH-1: a hull dressed from a dedicated GLB hands its atlas here (hull paths only, never with a factory print).
   if(atlas&&!factory){defines.BOSS_ATLAS=1;uniforms.bossAtlas={value:atlas};}
   const material=new T.ShaderMaterial({name:factory?'sortie-weapon-finish':'sortie-armor-finish',defines,uniforms,
@@ -558,17 +613,10 @@ export function finishCockpit(hull,asset){
   material.name='sortie-cockpit-finish';
   material.toneMapped=false;
   material.uniforms={...source.uniforms,gantry:{value:asset.cube}};
+  // The mech's own reflection room sharpens what the plain finish only guesses.
   material.fragmentShader=material.fragmentShader.replace('uniform sampler2D livery,illumination;',
-    'uniform sampler2D livery,illumination;uniform samplerCube gantry;').replace('gl_FragColor=vec4(lit,1.);',`
-      float metalPanel=smoothstep(.28,.69,metal)*(1.-step(1.01,finishType.y));
-      vec3 direction=(vec4(reflect(-viewDir,nv),0.)*viewMatrix).xyz;
-      vec3 env=textureLod(gantry,direction,2.1).rgb;
-      float cavity=.22+.78*ao*ao;
-      float edge=smoothstep(.14,.72,fresnel)*(.35+.65*glint);
-      vec3 steel=base*light*cavity*.57;
-      steel+=(env*(.10+.53*edge)+vec3(.18,.21,.22)*edge)*cavity;
-      lit=mix(lit,steel,metalPanel);
-      gl_FragColor=vec4(lit,1.);`);
+    'uniform sampler2D livery,illumination;uniform samplerCube gantry;').replace('/*room*/',
+    'seen=mix(seen,textureLod(gantry,wr,3.4-2.2*gloss).rgb*(.35+.9*dome),.55);');
   hull.userData.flatFinish=source;
   hull.material=material;
 }
@@ -579,11 +627,11 @@ export function finishSkinnedMaterial(material,asset,profile='armor'){
   material.onBeforeCompile=shader=>{
     before.call(material,shader);
     Object.assign(shader.uniforms,{finish:{value:asset.finish},gantry:{value:asset.cube}});
-    shader.vertexShader=`attribute float finishAO;varying vec3 Q,L;varying float ambient;\n`+shader.vertexShader;
+    shader.vertexShader=`attribute float finishAO;varying vec3 Q,L;centroid varying float ambient;\n`+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
       Q=position;L=normal;ambient=finishAO;
       #include <project_vertex>`);
-    shader.fragmentShader=`#define RAVEN_COMBAT_FINISH\nuniform sampler2D finish;uniform samplerCube gantry;varying vec3 Q,L;varying float ambient;\n`+shader.fragmentShader;
+    shader.fragmentShader=`#define RAVEN_COMBAT_FINISH\nuniform sampler2D finish;uniform samplerCube gantry;varying vec3 Q,L;centroid varying float ambient;\n`+shader.fragmentShader;
     const exposure=profile==='incinerator'?`
       lit=totalDiffuse*.92+min(lit*.07,vec3(.009));
       float steelPeak=max(lit.r,max(lit.g,lit.b));
@@ -651,6 +699,7 @@ export async function prepareSortieFinish(view,frame,models,needed){
     Promise.allSettled(needed)
   ]);
   if(view.stage!==stage||view.run!==run)return;
+  setPlace(view.fieldBatches.field);
   traffic.finish=finish;
   await traffic.preparePilots?.(stage,renderer,!view.flightBudget&&view.quality!=='low',view.fieldBatches.field);
   await pace();

@@ -62,6 +62,20 @@ export function dispatchCopy(c,branches=[]){
   const choices=branches.filter(b=>offers[b.id]).map(b=>({label:b.code,value:offers[b.id],offer:b.id}));
   return {text,voice,choices};
 }
+// RECAP-1: the last cleared chapter in two or three lines, by the decision or the route the pilot flew.
+export function recapLines(c,branch){
+  const text=log.recaps?.[c?.number];
+  if(!text||Array.isArray(text))return text??null;
+  const key=c.routes?Object.keys(c.routes).find(route=>c.routes[route]===branch):branch?.id;
+  return text[key]??null;
+}
+const heading=(c,branch)=>(c.routes||c.branches?.length?branch?.title:null)??c.displayTitle??c.title;
+export function recapCard(c,branch,next,nextBranch,row){
+  return {notice:true,recap:true,image:c.briefingArt,title:heading(c,branch),
+    kicker:'지난 이야기　·　제'+c.act+'막',message:recapLines(c,branch).join('\n'),
+    facts:next?[{label:'다음 의뢰',value:String(next.number).padStart(2,'0')+'　'+(next.branches?.length?next.displayTitle??next.title:heading(next,nextBranch))}]:[],
+    buttons:[{action:'act1/orders',label:'브리핑 확인',selected:row===0},{action:'act1/close',label:'격납고로',selected:row===1}]};
+}
 export function arrivals(c,branch,branches,row){
   const {text,voice,choices}=dispatchCopy(c,branches),{level,goal}=approach(c,branch);
   const why=situation(c,branch);

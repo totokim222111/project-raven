@@ -2,8 +2,9 @@ import * as T from 'three';
 import {uploadActive} from './instances.mjs';
 import {exhaustIrradiance} from './armor-finish.mjs';
 import {terrainHeight} from '../engine/space.mjs';
+import {fires} from './fire-light.mjs';
 
-const axis=new T.Vector3(0,0,1),socket=new T.Vector3();
+const axis=new T.Vector3(0,0,1),socket=new T.Vector3(),fireAt=new T.Vector3();
 const outlet=new T.Vector3(),stream=new T.Vector3(),wake=new T.Vector3(),need=new T.Vector3(),wind=new T.Vector3(),orientation=new T.Quaternion(),form=new T.Object3D();
 const clamp=T.MathUtils.clamp,layers=3;
 
@@ -73,7 +74,9 @@ void main(){
   if(r2>=1.)discard;
   float eyeDistance=distance(seated>.5?cabinEye:cameraPosition,P);
   float safe=smoothstep(.76,1.52,eyeDistance)*smoothstep(terrain.x+.012,terrain.x+.10,P.y);
-  float density=exp(-2.4*r2)*(1.-smoothstep(.60,1.,r2)),hostile=terrain.y;
+  // Looked at from behind, the slices of the core stack up into one white disc. There only its middle is white hot.
+  float needle=layer>1.5&&seated<.5?mix(2.4,8.5,smoothstep(.45,.95,axial)):2.4;
+  float density=exp(-needle*r2)*(1.-smoothstep(.60,1.,r2)),hostile=terrain.y;
   // Standing shock cells, brightest just outside the bell.
   float knot=.5+.5*cos(reach*cells-.7),diamond=knot*knot*knot*exp(-reach*.075);
   // Rolling gas tears the envelope into tongues toward the tail.
@@ -97,13 +100,13 @@ void main(){
     }
   }else if(layer>1.5){
     color=mix(burn,white,.56+.44*max(diamond,1.-u*1.4));
-    gain=.60*(.34+1.0*diamond)*(1.-smoothstep(.12,1.,u));
+    gain=.60*(.30+1.15*diamond)*(1.-smoothstep(.16,1.,u));
   }else if(layer>.5){
     color=mix(edge,burn,clamp(.92-.74*u+.34*diamond+.16*roll,0.,1.));
-    gain=.30*torn*(.66+.62*diamond)*exp(-2.3*u)*(1.-smoothstep(.55,1.,u));
+    gain=.40*torn*(.66+.70*diamond)*exp(-1.7*u)*(1.-smoothstep(.62,1.,u));
   }else{
     color=mix(edge,burn,.22*(1.-u)+.10*roll+.08);
-    gain=.085*mix(torn,1.,.35)*exp(-1.7*u)*(1.-smoothstep(.40,1.,u));
+    gain=.125*mix(torn,1.,.35)*exp(-1.35*u)*(1.-smoothstep(.45,1.,u));
   }
   float opacity=(1.-exp(-density*gain*(.22+power*2.05)))*safe*mix(1.,.42,axial);
   if(opacity<.0025)discard;
@@ -236,7 +239,7 @@ export class AssaultExhaust{
     if(demand>.01)wake.copy(need).multiplyScalar(-1/demand);else wake.set(0,-1,0);
     drive.power=!driven?0:Math.max(body.ab?1:quick?.94:0,.15*T.MathUtils.smoothstep(speed,.045,2.1)+.85*clamp(demand/(portSpeed*1.22+11),0,1)**.8)*reserve;
     const floor=player?(body.abFloor??terrainHeight(body,run.stage)):terrainHeight(body,run.stage);
-    let best=0;
+    let best=0,heart=0;fireAt.set(0,0,0);
     for(const port of ports){
       outlet.copy(axis).transformDirection(port.matrixWorld);
       port.userData.driveAlignment=outlet.dot(wake);
@@ -269,6 +272,7 @@ export class AssaultExhaust{
       drive.length=Math.max(drive.length,length);
       const i=this.emitters.length;this.emitters.push(port);drive.count++;
       socket.setFromMatrixPosition(port.matrixWorld);orientation.setFromRotationMatrix(port.matrixWorld);
+      const share=pressure*data.throatRadius;heart+=share;fireAt.addScaledVector(socket,share).addScaledVector(stream,share*length*.30);
       form.position.copy(socket);form.quaternion.copy(orientation);form.scale.set(radius,radius,length);form.updateMatrix();
       const {thrust,surface}=this.flow.geometry.attributes;
       for(let k=0;k<this.shells;k++){
@@ -291,6 +295,12 @@ export class AssaultExhaust{
       form.scale.set(width,1,width*(1.15+.35*(1-Math.abs(stream.y))));form.updateMatrix();
       const n=this.wash.count++;this.wash.setMatrixAt(n,form.matrix);
       this.wash.geometry.attributes.irradiance.setXY(n,Math.min(1,fade*pressure)*(reduced?.5:.80),player?0:1);
+    }
+    if(heart>0){
+      // The bells of one machine are one lamp behind its back.
+      fireAt.multiplyScalar(1/heart);
+      const glow=Math.min(1.25,heart*(player?.62:.50)/unitScale)*(reduced?.6:1);
+      fires.add(fireAt.x,fireAt.y,fireAt.z,player?0x6fbcff:0xff9445,.25+2.3*glow,8+9*glow);
     }
     if(player){this.mode=drive.mode;this.length=drive.length;this.playerSockets=drive.count;}
   }

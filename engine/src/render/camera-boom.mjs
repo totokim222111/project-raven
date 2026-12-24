@@ -11,7 +11,8 @@ import {boxEntry,clamp,ease,forSolidsAlong,solidEntry} from '../engine/space.mjs
 import {reliefEntry} from '../content/campaign/relief.mjs';
 
 export const ARM_PAD=.7,ARM_SOFT=1.6,ARM_MIN=3.6;
-const LIFTS=[0,5,10];
+const BESIDE=2.4;
+const LIFTS=[0,2.5,5,10];
 const from={x:0,y:0,z:0},to={x:0,y:0,z:0},lifted={x:0,y:0,z:0},local0={x:0,y:0,z:0},local1={x:0,y:0,z:0};
 const both=[1,1];
 
@@ -21,11 +22,15 @@ const both=[1,1];
  * along this segment (ignored). */
 export function armClear(stage,a,b,soft=ARM_SOFT,hard=ARM_PAD,out=both){
   const ground=Math.min(1,reliefEntry(a,b,stage.relief),stage.groundEntry?.(a,b)??Infinity);
+  const length=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
   let s=ground,h=ground;
   forSolidsAlong(stage,a,b,Math.max(soft,hard),r=>{
     if(r.source.camera===false)return;// MERGE-COLLIDE9: a collider marked camera:false blocks bodies and shots only
     let t=solidEntry(a,b,r,soft);
     if(t===Infinity||t>=s&&t>=h)return;
+    // A wall the frame already stands beside is within the wide probe from the first step. It is in the way only when
+    // the arm really meets it; otherwise strafing along any wall folded the camera onto the frame's head.
+    if(t*length<BESIDE&&solidEntry(a,b,r,hard)===Infinity)return;
     if(t>0){if(t<s)s=t;if(t>=h)return;}
     t=solidEntry(a,b,r,hard);
     if(t===0){t=solidEntry(a,b,r,0);if(t===0)return;}
@@ -119,6 +124,72 @@ export class SpringArm{
       position.x=pivot.x+(position.x-pivot.x)*t;
       position.y=pivot.y+(position.y-pivot.y)*t;
       position.z=pivot.z+(position.z-pivot.z)*t;
+    }
+    return position;
+  }
+}
+
+/** The chase seat of a view that can leave out what stands between the camera and the frame (render/cutaway.mjs).
+ * It never folds: a wall at the frame's shoulder moves the camera in over the head, a wall at its back brings it no
+ * nearer than SEAT_NEAR, and the opening shows the frame through the rest. Floors, hills and the authored camera
+ * walls still hold it, with the same hard clamp as the arm. */
+export const SEAT_NEAR=6.4;
+const THIN=3.4;
+const S={x:0,y:0,z:0},E={x:0,y:0,z:0},H={x:0,y:0,z:0},open={};
+const under=(r,a)=>r.h<=a.y+1.35;
+const groundOnly=stage=>{open.relief=stage.relief;open.cameraWalls=stage.cameraWalls;open.groundEntry=stage.groundEntry?.bind(stage);return open;};
+function reach(stage,a,from,to,thin){
+  let h=1;const length=Math.hypot(to.x-from.x,to.y-from.y,to.z-from.z);
+  if(length<.05)return 1;
+  forSolidsAlong(stage,from,to,ARM_PAD,r=>{
+    if(r.source.camera===false||under(r,a))return;
+    let t=solidEntry(from,to,r,ARM_PAD);
+    if(t===0){t=solidEntry(from,to,r,0);if(t===0)return;}
+    if(t>=h)return;
+    if(thin){const back=solidEntry(to,from,r,ARM_PAD);if(back>0&&back<=1&&(1-back-t)*length<THIN)return;}
+    h=t;
+  });
+  return h;
+}
+export class ChaseSeat{
+  constructor(){this.side=1;this.back=1;this.fresh=true;}
+  /** a: the frame; yaw, pitch: where the player aims; goal: the shoulder seat, `behind` metres back. Moves goal. */
+  aim(stage,a,yaw,side,height,behind,pitch,goal,dt,snap=false){
+    if(snap)this.fresh=true;
+    const fresh=this.fresh;this.fresh=false;
+    const s=Math.sin(yaw),c=Math.cos(yaw),slope=Math.cos(pitch);
+    H.x=a.x;H.y=a.y+height;H.z=a.z;S.x=a.x+side*c;S.y=H.y;S.z=a.z+side*s;
+    const wide=reach(stage,a,H,S,false),room=wide>=1?1:Math.max(0,wide-.12);
+    this.side=fresh?room:Math.min(this.side+(room-this.side)*ease(room<this.side?14:3,dt),wide);
+    // With no room at the shoulder the camera looks over the head instead, so the frame never covers its own target.
+    const over=(1-this.side)*2.3;
+    S.x=a.x+side*this.side*c;S.y=a.y+height+over;S.z=a.z+side*this.side*s;
+    E.x=S.x-s*behind*slope;E.y=S.y-Math.sin(pitch)*behind;E.z=S.z+c*behind*slope;
+    const free=reach(stage,a,S,E,true),near=Math.min(1,SEAT_NEAR/behind);
+    const want=free>=1?1:Math.max(near,free-.35/behind);
+    this.back=fresh?want:this.back+(want-this.back)*ease(want<this.back?10:2.6,dt);
+    // Where the wall leaves room for the short seat the camera stays out of it, but it never crosses the whole
+    // distance in one frame: the opening covers the few frames in between.
+    const hold=Math.max(near,free-.05/behind);
+    if(free<1&&this.back>hold)this.back=fresh?hold:Math.max(hold,this.back-42*dt/behind);
+    goal.x=S.x+(E.x-S.x)*this.back;goal.y=S.y+(E.y-S.y)*this.back;goal.z=S.z+(E.z-S.z)*this.back;
+    // The roof or deck under the frame: ride over it instead of dipping through.
+    forSolidsAlong(stage,S,goal,ARM_PAD,r=>{
+      if(r.source.camera===false||!under(r,a)||r.h+.8<=goal.y)return;
+      if(solidEntry(S,goal,r,ARM_PAD)!==Infinity)goal.y=r.h+.8;
+    });
+    return goal;
+  }
+  settle(stage,a,pivot,position){
+    if(stage.cameraFloor){
+      const floor=stage.cameraFloor(position.x,position.z,a);
+      if(floor!=null)position.y=Math.max(position.y,floor+1.2);
+    }
+    const h=armClear(groundOnly(stage),pivot,position,ARM_PAD,ARM_PAD)[1];
+    if(h<1){
+      const length=Math.hypot(position.x-pivot.x,position.y-pivot.y,position.z-pivot.z);
+      const t=Math.max(0,length>0?(h*length-.3)/length:0);
+      for(const k of ['x','y','z'])position[k]=pivot[k]+(position[k]-pivot[k])*t;
     }
     return position;
   }

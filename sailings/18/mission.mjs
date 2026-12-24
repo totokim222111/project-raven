@@ -1,8 +1,8 @@
-import {advanceFeet,releaseFront,advanceFront,frontReadout} from '../footfall.mjs';
+import {tread,advanceFeet,releaseFront,advanceFront,frontReadout} from '../footfall.mjs';
 import {legPose} from '../camel-layout.mjs';
 export const SCALE=.405;
 import {barrier,flight,hull,station,delay} from '../routing.mjs';
-import {pilotSpec} from '../rival-flight.mjs';
+import {clearWay,pilotSpec} from '../rival-flight.mjs';
 import {openBoss} from '../boss-combat.mjs';
 import {enemies} from '../../content/stages.mjs';
 import {bearing,center,clamp,distance,horizontal,wrap} from '../../engine/space.mjs';
@@ -80,7 +80,7 @@ function pilot(r,u,dt){
     const tx=anchor.x+Math.sin(u.orbitAngle)*50,tz=anchor.z+Math.cos(u.orbitAngle)*50;
     u.vx=clamp((tx-u.x)*1.8,-24,24);u.vz=clamp((tz-u.z)*1.8,-24,24);
     u.x+=u.vx*dt;u.z+=u.vz*dt;
-    u.y=clamp((u.y??18)+(20+Math.sin(r.time*1.3+offset)*4-(u.y??18))*Math.min(1,dt*3),8,38);
+    u.y=clamp((u.y??18)+(clearWay(r,u,20+Math.sin(r.time*1.3+offset)*4,{aside:false}).y-(u.y??18))*Math.min(1,dt*3),8,46);
     u.yaw=bearing(u,anchor);
     if(boss){
       u.supportAt??=(r.time+2.2);
@@ -112,13 +112,13 @@ function pilot(r,u,dt){
 
   if(u.gait==null)u.yaw=2.68;
   const face=bearing(u,r.actor);
-  u.yaw=wrap(u.yaw+clamp(wrap(face-u.yaw),-.58*dt,.58*dt));
+  const turn=clamp(wrap(face-u.yaw),-.58*dt,.58*dt);u.yaw=wrap(u.yaw+turn);
   const dist=horizontal(u,r.actor);
   const walk=u.stagger>0||u.duelCombat?.attack?0:dist>66?5.4:dist<34?-2.0:1.8;
   u.vx=Math.sin(u.yaw)*walk;u.vz=-Math.cos(u.yaw)*walk;
   u.x=clamp(u.x+u.vx*dt,-44,44);u.z=clamp(u.z+u.vz*dt,-70,12);
   u.y=0;u.grounded=true;
-  u.gait=(u.gait??0)+Math.abs(walk)*dt*.08;
+  tread(u,walk,turn,dt,{cycle:12.5,span:19,pace:24});
 
   // Destructible suspension legs -> massive shock damage + stagger + core hatch exposure!
   s.brokenLegs??=new Set();

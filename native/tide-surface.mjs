@@ -1,7 +1,13 @@
 // Salt, scale, ochre and signal glass. Metres in world space. Vertex colours are linear.
 import * as T from 'three';
 import {boardLight} from './court-material.mjs';
+import {facade} from './facade.mjs';
+import {cloudscape,skyTone,headsUniform} from './cloudscape.mjs';
 import {berthFinish,brine,movingShadows} from './quay-skin.mjs';
+import {lampShader} from '../render/lamp-chart.mjs';
+import {cutUniforms,cutChunk,cutTest,lensUniforms} from '../render/cutaway.mjs';
+import {placeUniforms} from '../render/place-light.mjs';
+import {fireShaderBy,fireUniforms} from '../render/fire-light.mjs';
 const V=()=>new T.Vector3(),a=V(),b=V(),c=V(),u=V(),v=V(),n=V(),p=V(),s=V(),rgb=new T.Color();
 const PI=Math.PI;
 export function sequence(seed=3105){
@@ -18,6 +24,8 @@ export function fieldMap(){
 }
 // One indexed draw for an entire rigid subassembly, including its lights. The
 // basis accepts a slant and a taper, so the profile survives even on headset.
+// Members slimmer than this, and nine times as long as they are thick, are drawn as wires.
+const SLIM=.45;
 export class Plates{
   constructor(detail=-1){
     this.detail=detail;this.bevels=detail>0?480:58;
@@ -103,6 +111,17 @@ export class Plates{
     const si=Math.sin(turn),co=Math.cos(turn),xx=w*co,zz=-w*si,dx=d*si,dz=d*co;
     const radius=mode<=1&&taper>.38?this.edgeSize(w*Math.min(1,taper),h,d):0;
     if(radius)return this.bevel(x,y,z,[xx,0,zz],[0,h,0],[dx,0,dz],radius,tint,mode,lean,taper);
+    if(mode>=0&&mode<=1&&!lean&&taper===1){
+      // A post or a rail.
+      const long=Math.max(w,h,d);
+      if((h===long?Math.max(w,d):w===long?Math.max(h,d):Math.max(w,h))<Math.min(SLIM,long/9)){
+        const X=[xx,0,zz],Y=[0,h,0],Z=[dx,0,dz],[C,P,S]=h===long?[Y,X,Z]:w===long?[X,Z,Y]:[Z,Y,X];
+        this.wire(x,y,z,...P,...S,...C,tint,mode);
+        this.face(x+C[0]*.5,y+C[1]*.5,z+C[2]*.5,...S,...P,tint,mode);
+        this.face(x-C[0]*.5,y-C[1]*.5,z-C[2]*.5,...P,...S,tint,mode);
+        return this;
+      }
+    }
     const fh=lean*.5,f=(taper-1)*.5,off=(1+taper)*.25;
     this.face(x+dx*.5,y,z+dz*.5,xx,0,zz,lean,h,0,tint,mode,taper);
     this.face(x-dx*.5,y,z-dz*.5,-xx,0,-zz,lean,h,0,tint,mode,taper);
@@ -122,6 +141,13 @@ export class Plates{
     a.addScaledVector(b,.5);
     const radius=mode<=1?this.edgeSize(width,b.length(),depth):0;
     if(radius)return this.bevel(a.x,a.y,a.z,p.toArray(),b.toArray(),s.toArray(),radius,tint,mode);
+    const thick=Math.max(width,depth);
+    if(mode>=0&&mode<=1&&thick<Math.min(SLIM,b.length()/9)){
+      this.wire(a.x,a.y,a.z,p.x,p.y,p.z,s.x,s.y,s.z,b.x,b.y,b.z,tint,mode);
+      if(thick>=.18)for(const m of [1,-1])
+        this.face(a.x+b.x*m*.5,a.y+b.y*m*.5,a.z+b.z*m*.5,-p.x*m,-p.y*m,-p.z*m,s.x,s.y,s.z,tint,mode);
+      return this;
+    }
     for(const m of [1,-1]){
       this.face(a.x+s.x*m*.5,a.y+s.y*m*.5,a.z+s.z*m*.5,p.x*m,p.y*m,p.z*m,b.x,b.y,b.z,tint,mode);
       this.face(a.x-p.x*m*.5,a.y-p.y*m*.5,a.z-p.z*m*.5,s.x*m,s.y*m,s.z*m,b.x,b.y,b.z,tint,mode);
@@ -132,7 +158,23 @@ export class Plates{
     }
     return this;
   }
+  // A slim member, a rail or a wire: eight corners and no end plates. Its width is handed on as a negative number. The shader
+  // reads from it how far a corner lies from the middle, and from there it never draws the member narrower than the eye can
+  // follow. p, s and c: its full width, depth and length as vectors.
+  wire(x,y,z,px,py,pz,sx,sy,sz,cx,cy,cz,tint,mode=0){
+    if((sy*pz-sz*py)*cx+(sz*px-sx*pz)*cy+(sx*py-sy*px)*cz<0)[px,py,pz,sx,sy,sz]=[sx,sy,sz,px,py,pz];
+    const {r,g,b}=rgb.set(tint),k=this.vertices.length/3,R=Math.hypot(px+sx,py+sy,pz+sz)*.5,L=Math.hypot(cx,cy,cz);
+    for(let j=0;j<4;j++){
+      const e=j===0||j===3?.5:-.5,f=j<2?.5:-.5,qx=px*f+sx*e,qy=py*f+sy*e,qz=pz*f+sz*e;
+      n.set(qx/R,qy/R,qz/R);
+      for(const h of [-.5,.5])this.point(x+qx+cx*h,y+qy+cy*h,z+qz+cz*h,r,g,b,mode,(j&1)*R*Math.SQRT2,(h+.5)*L,-2*R,L);
+      const i=k+2*j,o=k+2*((j+1)%4);
+      this.index.push(i,o,o+1,i,o+1,i+1);
+    }
+    return this;
+  }
   line(ax,ay,az,bx,by,bz,width,sag,tint,steps=12){
+    if(width>=.3)return this.rope(ax,ay,az,bx,by,bz,width,sag,tint,steps);
     let x=ax,y=ay,z=az;
     for(let i=1;i<=steps;i++){
       const t=i/steps,X=ax+(bx-ax)*t,Y=ay+(by-ay)*t-4*sag*t*(1-t),Z=az+(bz-az)*t;
@@ -140,9 +182,36 @@ export class Plates{
     }
     return this;
   }
+  // A heavy cable is round. One skin, for no more triangles than the square bar it replaces; surveyed as the line it is.
+  // Its negative length says that it is round (see wire). tip: its width at the far end.
+  rope(ax,ay,az,bx,by,bz,width,sag,tint,steps,tip=width,mode=0){
+    const {r,g,b}=rgb.set(tint),sides=this.detail>0?8:6,row=sides+1,first=this.vertices.length/3;
+    const at=i=>{const t=i/steps;return [ax+(bx-ax)*t,ay+(by-ay)*t-4*sag*t*(1-t),az+(bz-az)*t];};
+    const L=Math.hypot(bx-ax,by-ay,bz-az);let run=0;
+    for(let i=0;i<=steps;i++){
+      const q=at(i),lo=at(Math.max(0,i-1)),hi=at(Math.min(steps,i+1));
+      if(i)run+=Math.hypot(q[0]-lo[0],q[1]-lo[1],q[2]-lo[2]);
+      const c=new T.Vector3(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]).normalize();
+      const e=new T.Vector3(...(Math.abs(c.y)>.9?[1,0,0]:[0,1,0])).cross(c).normalize(),f=new T.Vector3().crossVectors(c,e);
+      const R=(width+(tip-width)*i/steps)*.5;
+      for(let j=0;j<=sides;j++){
+        const a=j*2*PI/sides,si=Math.sin(a),co=Math.cos(a);
+        n.set(e.x*co+f.x*si,e.y*co+f.y*si,e.z*co+f.z*si);
+        this.point(q[0]+n.x*R,q[1]+n.y*R,q[2]+n.z*R,r,g,b,mode,.06,run,-2*R,-L);
+        if(i<steps&&j<sides){const k=first+i*row+j;this.index.push(k,k+1,k+row+1,k,k+row+1,k+row);}
+      }
+    }
+    return this;
+  }
   tube(x,y,z,rad,h,tint,segments=12,mode=0,end=rad,cap=true){
     const fillet=cap&&mode<=1&&this.detail>=0&&this.bevels>0&&Math.min(rad,end)>(this.detail?.69:4)&&h>(this.detail?.41:3)?
       Math.min(.31,.16*h,.096*Math.min(rad,end)):0;
+    // A mast, a lamp post, an aerial: a round bar with two caps.
+    const pole=!fillet&&mode>=0&&mode<=1&&Math.max(rad,end)<=SLIM*.5&&h>rad*14&&end>rad*.3;
+    if(pole){
+      segments=this.detail>0?8:6;
+      this.rope(x,y-h*.5,z,x,y+h*.5,z,rad*2,0,tint,1,end*2,mode);
+    }
     if(fillet){
       this.bevels-=this.detail?2:5;
       segments=Math.max(segments,this.detail?Math.min(40,12+Math.floor(rad*2)):12);
@@ -151,9 +220,11 @@ export class Plates{
       const q=(i+.5)*2*PI/segments,si=Math.sin(q),co=Math.cos(q),l=Math.cos(PI/segments);
       const w=rad*2*Math.sin(PI/segments),d=(rad+end)*l*.5;
       const halfAngle=Math.sin(PI/segments);
-      const wallStart=this.normals.length;
-      this.face(x+d*si,y,z+d*co,w*co,0,-w*si,(end-rad)*l*si,h-2*fillet,(end-rad)*l*co,tint,mode,end/rad);
-      if(fillet){
+      const wallStart=this.normals.length,sheet=this.tex.length;
+      if(pole)rgb.set(tint);
+      else this.face(x+d*si,y,z+d*co,w*co,0,-w*si,(end-rad)*l*si,h-2*fillet,(end-rad)*l*co,tint,mode,end/rad);
+      // Anything with enough sides is meant to be round, so it is lit as round.
+      if(!pole&&(fillet||mode<=1&&segments>=10)){
         const slope=(rad-end)*l/(h-2*fillet);
         const f=1/Math.sqrt(1+slope*slope);
         for(let j=0;j<4;j++){
@@ -162,11 +233,18 @@ export class Plates{
           this.normals[id+1]=f*slope;
           this.normals[id+2]=f*(co*l-sign*si*halfAngle);
         }
+      }
+      const wrap=(from,W)=>{for(let j=from;j<this.tex.length;j+=4){this.tex[j]+=i*W;this.tex[j+2]=segments*W;}};
+      // One sheet round the whole drum, closed by a single upright weld. A joint at every facet makes a barrel of it.
+      const drum=!pole&&mode>-.5&&mode<=1&&segments>=8;
+      if(drum)wrap(sheet,w);
+      if(fillet){
         for(const side of [-1,1]){
-          const R=side>0?end:rad,L=side>0?R:R-fillet;
+          const R=side>0?end:rad,L=side>0?R:R-fillet,ring=this.tex.length;
           const mid=(R-fillet*.5)*l,W=2*halfAngle*L;
           this.face(x+mid*si,y+side*(h-fillet)*.5,z+mid*co,W*co,0,-W*si,
             -side*fillet*l*si,fillet,-side*fillet*l*co,tint,mode,(L-side*fillet)/L);
+          if(drum)wrap(ring,W);
         }
       }
       // Two true triangles use the same triangle budget as the old
@@ -177,12 +255,33 @@ export class Plates{
           const R=(side>0?end:rad)-fillet;
           if(R<=0)continue;
           const x0=x+R*l*si,z0=z+R*l*co,Y=y+side*h*.5,d=R*half*side;
-          const k=this.vertices.length/3;
+          const k=this.vertices.length/3,H=mode>1&&mode<50?-R*l:R*l;
           n.set(0,side,0);
-          this.point(x0-d*co,Y,z0+d*si,r,g,b,mode,0,0,R*2*half,R*l);
-          this.point(x0+d*co,Y,z0-d*si,r,g,b,mode,R*2*half,0,R*2*half,R*l);
-          this.point(x,Y,z,r,g,b,mode,R*half,R*l,R*2*half,R*l);
+          this.point(x0-d*co,Y,z0+d*si,r,g,b,mode,0,0,R*2*half,H);
+          this.point(x0+d*co,Y,z0-d*si,r,g,b,mode,R*2*half,0,R*2*half,H);
+          this.point(x,Y,z,r,g,b,mode,R*half,R*l,R*2*half,H);
           this.index.push(k,k+1,k+2);
+        }
+      }
+    }
+    return this;
+  }
+  // A turned body: one skin over rings of [radius,height], bottom to top, lit as the curve it stands for.
+  turned(x,z,profile,tint,segments=24,mode=0){
+    const {r,g,b}=rgb.set(tint),last=profile.length-1,row=segments+1,first=this.vertices.length/3;
+    let run=0;const along=profile.map((q,i)=>run+=i?Math.hypot(q[0]-profile[i-1][0],q[1]-profile[i-1][1]):0);
+    const round=2*PI*Math.max(...profile.map(q=>q[0]));
+    for(let i=0;i<=last;i++){
+      const lo=profile[Math.max(0,i-1)],hi=profile[Math.min(last,i+1)],[R,Y]=profile[i];
+      const dr=hi[0]-lo[0],dy=hi[1]-lo[1],q=Math.hypot(dr,dy)||1;
+      for(let j=0;j<=segments;j++){
+        const t=j*2*PI/segments,si=Math.sin(t),co=Math.cos(t);
+        if(R>0)n.set(si*dy/q,-dr/q,co*dy/q);else n.set(0,Math.sign(-dr)||1,0);
+        this.point(x+R*si,Y,z+R*co,r,g,b,mode,round*j/segments,along[i],round,run);
+        if(i<last&&j<segments){
+          const k=first+i*row+j;
+          this.index.push(k,k+1,k+row+1);
+          if(profile[i+1][0]>0)this.index.push(k,k+row+1,k+row);
         }
       }
     }
@@ -196,27 +295,75 @@ export class Plates{
     const mesh=new T.Mesh(g,material);mesh.name=name;parent.add(mesh);return mesh;
   }
 }
-const common=/*glsl*/`
+// Everything that stands in a chapter's air is written on this: its light, its haze, its small helpers.
+export const airShader=/*glsl*/`
 uniform sampler2D field;
 #ifdef LAUNCH_LANE
 uniform vec3 launchLane;
 #endif
 uniform vec3 waterLight,air,skyLight,sunDir,portLight,lantern,spot;
-uniform float time,fog,signal,wet,flash;
+uniform float time,fog,signal,wet,flash,downpour,sunMist;
 varying vec3 wp;
 float sat(float x){return clamp(x,.0,1.);}
 float pow3(float x){float v=max(.0,x);return v*v*v;}
 float pow4(float x){float v=max(.0,x);v*=v;return v*v;}
 float pow8(float x){float v=max(.0,x);v*=v;v*=v;return v*v;}
 float pow9(float x){float v=max(.0,x);float v2=v*v,v4=v2*v2;return v4*v4*v;}
+float power(float x,float e){return pow(max(.0,x),e);}
+#ifdef CLOUDSCAPE
+`+skyTone+/*glsl*/`
+#ifdef VEIL_VERTEX
+varying vec3 veilSky;
+#endif
+#endif
+#ifdef GIANT
+// The train of chapter 20 lies between the harbour and the sun. bulk: height and z of its axis, how thick it is, how much of
+// it is there. What is left of the light that comes to p from the direction way.
+uniform vec4 bulk;
+float daylight(vec3 p,vec3 way){
+  vec2 q=bulk.xy-p.yz,w=way.yz/max(length(way.yz),.0001);float s=dot(q,w),off=sqrt(max(0.,dot(q,q)-s*s));
+  return 1.-bulk.w*step(0.,s)*(1.-smoothstep(bulk.z*.90,bulk.z*1.03+.01,off));
+}
+#else
+float daylight(vec3 p,vec3 way){return 1.;}
+#endif
 vec3 haze(vec3 rgb,vec3 dir,float depth,float height){
   float local=exp(-max(0.,height)*.040);
   float optical=max(.0,depth-7.)*fog;
   float weight=1.-exp(-optical*(.65+local*.81));
-  float scatter=pow9(dot(dir,sunDir));
-  return mix(rgb,air*(.83+local*.34)+waterLight*scatter*.68,weight);
+  float scatter=pow9(dot(dir,sunDir))*sunMist;
+  vec3 veil=air*(.83+local*.34);
+  #ifdef CLOUDSCAPE
+    // Air in front of a tower takes the tone of the sky behind it. One haze colour for all heights turns whatever
+    // stands above the horizon into a pale cut-out against darker cloud.
+    if(dir.y>.015){
+      float low=exp(-dir.y*6.5);
+      #ifdef VEIL_VERTEX
+        veil=mix(veilSky,veil,low);
+      #else
+        veil=mix(skyOver(dir,4.5),veil,low);
+      #endif
+      scatter*=.35+.65*low;
+    }
+  #endif
+  return mix(rgb,veil+waterLight*scatter,weight);
 }
-float power(float x,float e){return pow(max(.0,x),e);}
+#ifndef MOBILE
+// Raindrops on standing water: one ring to a cell, a new place each time it is spent.
+vec2 rings(vec2 p){
+  vec2 slope=vec2(0.);
+  for(int i=0;i<2;i++){
+    vec2 q=p*(2.3+1.1*float(i))+float(i)*17.3,id=floor(q);
+    float own=fract(52.98*fract(dot(id,vec2(.0671,.00584)*7.3))),turn=time*(1.15+.7*own)+own*9.;
+    vec3 h=fract(vec3(id.xyx+floor(turn)*3.17)*vec3(.1031,.1030,.0973));h+=dot(h,h.yzx+33.33);h=fract((h.xxy+h.yzz)*h.zyx);
+    float age=fract(turn);
+    vec2 r=fract(q)-.5-(h.xy-.5)*.42;
+    float d=length(r),w=(d-age*.40)*30.;
+    slope+=r/max(d,.02)*sin(w)*exp(-w*w*.16)*(1.-age)*(1.-age)*step(.25,h.z);
+  }
+  return slope;
+}
+#endif
 `;
 const whole=/*glsl*/`
 varying vec3 wp;
@@ -225,10 +372,23 @@ void main(){
   wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
 }
 `;
+// In the headset the sky behind a structure is read at its corners, not at every pixel.
+export const veilVertex=/*glsl*/`
+#ifdef VEIL_VERTEX
+uniform vec3 waterLight,air,skyLight,sunDir;
+float sat(float x){return clamp(x,.0,1.);}
+float power(float x,float e){return pow(max(.0,x),e);}
+float pow9(float x){float v=max(.0,x);float v2=v*v,v4=v2*v2;return v4*v4*v;}
+`+skyTone+/*glsl*/`
+varying vec3 veilSky;
+#endif
+`;
 const platesVertex=/*glsl*/`
 attribute vec4 plates,alloy;
-varying vec4 tile,metal;
+varying vec4 plate,metal;
 varying vec3 wp,normalW,rest;
+uniform float hair;
+`+veilVertex+/*glsl*/`
 void main(){
   #ifdef USE_INSTANCING
     mat4 m=modelMatrix*instanceMatrix;
@@ -246,8 +406,23 @@ void main(){
   #else
     metal=alloy;
   #endif
-  tile=plates;
+  plate=plates;
+  // A rail or a wire never gets narrower than a pixel and a half. It thins out instead (Plates.wire, Plates.rope).
+  if(plates.z<0.&&alloy.w>-.5){
+    #ifdef USE_INSTANCING
+      vec3 rim=mat3(m)*normal*(-.5*plates.z);
+    #else
+      vec3 rim=mat3(modelMatrix)*normal*(-.5*plates.z);
+    #endif
+    float away=max(.1,-(viewMatrix*vec4(w.xyz-rim,1.)).z);
+    float thin=clamp(length(rim)*.8/(.75*away*hair/projectionMatrix[1][1]),.04,1.);
+    w.xyz+=rim*(1./thin-1.);wp=w.xyz;
+    plate.z=-(floor((plates.w<0.?.12:-plates.z*.7071)*500.+.5)+thin*.98);
+  }
   gl_Position=projectionMatrix*viewMatrix*w;
+  #ifdef VEIL_VERTEX
+    vec3 ray=normalize(wp-cameraPosition);veilSky=ray.y>.0?skyOver(ray,4.5):air;
+  #endif
   #ifdef MOBILE
     // Insets and lamp faces can quantize to the same depth as the steel behind
     // them. Pull only emissive faces forward by up to four D24 units. Cap the
@@ -256,7 +431,7 @@ void main(){
   #endif
 }
 `;
-const platesFragment=common+brine+boardLight+/*glsl*/`
+const platesFragment=airShader+fireShaderBy('MOBILE')+brine+boardLight+/*glsl*/`
 #ifdef COLLARS
 uniform vec3 collarLight;
 #endif
@@ -280,10 +455,12 @@ vec3 portScene(vec3 r,float rough){
   return 4.*a*a*viewReady;
 }
 #endif
+#if defined(BERTH_LIGHT)||defined(LAMP_POOLS)
+uniform vec2 berthSpan;
+#endif
 #ifdef BERTH_LIGHT
 uniform sampler2D berthLight;
 uniform float berthBlend;
-uniform vec2 berthSpan;
 float receives(vec2 coord,float threshold){
   float height=dot(texture2D(berthLight,coord).rg,vec2(127.5,.498046875));
   return 1.-smoothstep(threshold,threshold+.28,height);
@@ -315,17 +492,43 @@ vec2 shelter(vec3 p,vec3 normal){
   return mix(vec2(1.),vec2(.255+.745*ao,.096+.904*light),blend);
 }
 #endif
-varying vec4 tile,metal;
+varying vec4 plate,metal;
 varying vec3 normalW,rest;
+vec4 tile;
+#ifdef LAMP_POOLS
+uniform sampler2D lampChart;uniform float lampGain;
+`+lampShader+/*glsl*/`
+#endif
+`+facade+/*glsl*/`
+#ifdef BREAKWATER
+`+cutChunk+/*glsl*/`
+#endif
 void main(){
+  #ifdef BREAKWATER
+  `+cutTest+/*glsl*/`
+  #endif
+  // The size of a face reaches every pixel with a different last digit. Rounded here, so that nothing decided by it can flicker.
+  tile=plate;
+  // A wire brings its width in thousandths and, after the point, how much of it there is where it is thinner than it is drawn.
+  float slim=1.;bool wire=plate.z<0.&&metal.w>-.5;
+  if(wire){slim=min(1.,fract(-plate.z)*1.0205);tile.z=floor(-plate.z)*.002;tile.w=abs(plate.w);}
+  tile.zw=floor(tile.zw*251.3+.5)/251.3;
   vec3 delta=wp-cameraPosition;
   float depth=length(delta);
   vec3 dir=delta/depth;
   vec3 m=metal.rgb,N=normalize(normalW);
+  // From near a square bar has four flat sides. Only a cable stays round.
+  if(wire&&plate.w>0.&&slim>.99){
+    // Seen dead along its edge a side has no slope to read. The normal of its corners stays then: an undefined one would
+    // turn the pixel black, and through the smaller copies of the mirror picture a whole patch of the wet deck with it.
+    vec3 flank=cross(dFdx(wp),dFdy(wp));float reach=dot(flank,flank);
+    if(reach>1e-18){N=flank*inversesqrt(reach);if(dot(N,dir)>0.)N=-N;}
+  }
   float mode=metal.w;
   if(mode>1.){
-    vec3 lit=m*(mode>20.?mix(.025,mode-20.,signal):mode);
-    if(mode>50.5&&mode<52.5){
+    vec3 lit;
+    if(mode<=50.5||mode>=52.5)lit=fitting(m,mode>20.?mix(.025,mode-20.,signal):mode,dir,N);
+    else{
       // Ribbed glass, gasket and individually spaced bulbs. Average the
       // small features into one light before they fall below a pixel.
       vec2 st=tile.xy/max(tile.zw,vec2(.001));
@@ -370,22 +573,40 @@ void main(){
     float bevel=min(gap.x,gap.y);
     float edge=1.-smoothstep(.0,.037,bevel);
     float rise=smoothstep(-.4,.92,N.y);
+    // A ship's side is sprayed paint over welded plate: smoother and far more even than any quay wall.
+    float even=mode>.6&&mode<=1.?1.:0.;
+    // .35: brickwork. It has courses, not panels.
+    float laid=abs(mode-.35)<.02?1.:0.;
     #ifdef BREAKWATER
     vec4 patina=texture2D(field,uv*.0127);
     vec2 finish=deckSkin(m,N,mode,tile,rest,dirt,patina,edge,depth,1.);
     #endif
-    float key=max(.0,dot(N,sunDir));
+    if(mode<-.5&&mode> -8.&&abs(normalW.y)<.47){
+      vec3 wall=normalize(normalW);
+      windowBay(m,wall,dir,mode,dirt);
+      #ifndef MOBILE
+        N=normalize(mix(N,wall,bayGlass));
+        #ifdef BREAKWATER
+          finish=mix(finish,vec2(.075,.0),bayGlass);
+        #endif
+      #endif
+    }
+    float key=max(.0,dot(N,sunDir)),level=0.;
     vec2 visibility=vec2(1.);
+    #ifdef BERTH_LIGHT
+      // A sun as low as these hardly warms a flat deck, and where it does not, nothing throws a shadow either. The eye reads
+      // the place by its shadows: the deck takes a little more sun than it should and pays for it with sky.
+      level=rise*rise;key=mix(key,max(key,.27+.55*key),level);
+    #endif
     #ifdef BERTH_LIGHT
       visibility=shelter(wp,N);
     #endif
     #ifdef BREAKWATER
     float occluder=movingShade(wp);
     visibility.y*=occluder;
-    visibility.x*=.74+.26*occluder;
+    visibility.x*=.62+.38*occluder;
     #endif
     key*=visibility.y;
-    float gloss=.0,paint=0.;
     vec3 lamp=lantern-wp;
     float distance2=dot(lamp,lamp);
     vec3 side=spot-wp;
@@ -393,8 +614,23 @@ void main(){
     vec3 R=reflect(dir,N);
     float fresnel=pow4(1.+dot(N,dir));
     float rib=.0;
-    float stain=dirt.b*(1.-.64*rise)+dirt.g*.34;
+    // The upright strokes of the noise sheet are where water ran down. Laid everywhere they turn steel into planks,
+    // so a wall keeps only the strongest of them, in the places that are dirty anyway.
+    float runs=mode< -30.?dirt.b:mix(.40+.58*smoothstep(.60,.90,dirt.b)*smoothstep(.40,.68,dirt.r),dirt.b,rise*rise);
+    float stain=runs*(1.-.64*rise)+dirt.g*.34;
     float grit=dirt.a;
+    #ifdef MOBILE
+      // The headset stands an arm's length above this floor. One closer look at the same sheet keeps it from reading as
+      // painted card, and the slabs it was cast in give the eye something to measure by.
+      float closer=texture2D(field,uv*.29).a;
+      grit=mix(dirt.a,closer,.58);m*=.80+.40*closer;
+      if(mode< -30.&&N.y>.92){
+        vec2 bed=vec2(6.2,7.4),slab=rest.xz/bed,px=fwidth(rest.xz),id=floor(slab),off=(.5-abs(fract(slab)-.5))*bed;
+        vec2 cut=(1.-smoothstep(vec2(.016),.016+px*1.2,off))*min(vec2(1.),.035/px);
+        float own=fract(dot(id,vec2(.6180,.3670))+.5*fract(id.x*.5));
+        m*=(.90+.20*own)*(1.-.42*max(cut.x,cut.y));
+      }
+    #endif
     #ifndef MOBILE
       vec4 small=texture2D(field,uv*.248);
       #ifdef BREAKWATER
@@ -409,31 +645,21 @@ void main(){
       float bolt=1.-smoothstep(.016,.027,length(vec2(min(gap.x,gap.y)-.087,mod(max(gap.x,gap.y)+.071,.533)-.266)));
       float pressed=1.-smoothstep(.005,.012,abs(min(gap.x,gap.y)-.109));
       rib=fine*(.53*bolt+.28*pressed+joint*.27*step(4.,tile.z));
-      stain=stain*.69+large.r*.34+small.b*.19+broken*.12;
-      grit=mix(dirt.a,small.a,.56);
-      m*=mix(.64,1.31,large.r);
-      m=mix(m,vec3(.099,.041,.022),broken*smoothstep(.44,.79,dirt.b)*(mode< -30.?.09:.41));
+      stain=(stain*.69+large.r*.34+(mode< -30.?small.b:small.g)*.19+broken*.12)*(1.-.34*even);
+      grit=mix(mix(dirt.a,small.a,.56),.5,even*.72);
+      m*=mix(mix(.64,1.31,large.r),mix(.90,1.09,large.r),even);
+      m=mix(m,vec3(.099,.041,.022),broken*smoothstep(.44,.79,dirt.b)*(mode< -30.?.09:.41-.33*even));
       #ifdef BREAKWATER
     rib*=mode< -30.?.05:.87;
     #endif
-    if(mode<-.5&&mode> -8.&&abs(normalW.y)<.47){
-      bool plant=mode< -3.;
-      vec2 spacing=plant?vec2(.54,.242):vec2(.41,.834);
-      vec2 path=tile.xy*spacing,room=floor(path),pane=fract(path);
-      float curtain=plant?step(.34,fract((room.y+.02)*.335+.12))*step(.19,fract((room.x+1.)*.143)):1.;
-      float anti=max(.01,min(.23,.67*fwidth(path.x)));
-      float frame=smoothstep(.047-anti,.071+anti,min(pane.x,1.-pane.x));
-      float high=plant?.61:.77;
-      frame*=smoothstep(.178,.244,pane.y)*(1.-smoothstep(high-.054,high,pane.y))*curtain;
-      vec4 suites=texture2D(field,(room+floor(tile.zw*.481)+.5)*.107);
-      float brightness=smoothstep(.527,.771,suites.g*.63+suites.b*.37+.064);
-      vec3 transom=mix(vec3(.032,.043,.045),skyLight*.119,sat(R.y+.45));
-      transom*=.57+1.18*suites.r;
-      float sash=smoothstep(.05,.117,abs(pane.x-.53));
-      float upper=smoothstep(.218,high,pane.y);
-      m=mix(m,transom*(.42+.58*sash),frame*.88);
-      m*=1.-.37*curtain*step(high,pane.y)*(1.-smoothstep(high,high+.073,pane.y));
-      paint=frame*brightness*(.48+.52*sash)*(.47+.53*upper)*(.57+1.51*suites.b);
+    #endif
+    #ifndef BREAKWATER
+    if(mode>-.5&&max(tile.z,tile.w)>5.){
+      // Panels and lengths: a joint every few metres, and no two pieces quite the same colour.
+      vec2 count=max(vec2(1.),floor(tile.zw/vec2(5.7,4.6)+.5)),q=tile.xy*count/tile.zw,span=tile.zw/count,id=floor(q);
+      float own=fract(dot(id,vec2(.6180,.3670))+dot(floor(tile.zw+.0005),vec2(.2310,.5470)));
+      vec2 off=(.5-abs(fract(q)-.5))*span,px=fwidth(tile.xy),cut2=(1.-smoothstep(vec2(.045),.045+px*1.3,off))*min(vec2(1.),.09/px)*step(vec2(1.5),count);
+      m*=mix((.84+.30*own)*(1.-.50*max(cut2.x,cut2.y)),(.95+.10*own)*(1.-.16*max(cut2.x,cut2.y)),max(even,laid));
     }
     #endif
     float pit=smoothstep(.46,.84,stain);
@@ -441,7 +667,11 @@ void main(){
     float streak=smoothstep(.63,.89,stain);
     float damp=wet*(.62+.38*rise)*smoothstep(.31,.71,dirt.r*.53+grit*.47);
     m*=1.28-.37*pit-.17*damp-.44*rib+.344*(grit-.5);
-    m=mix(m,vec3(.111,.053,.03),streak*.45*(1.-rise));
+    #ifdef BREAKWATER
+    m=mix(m,m*vec3(.62,.52,.45)+vec3(.010,.0045,.002),streak*.55*(1.-rise));
+    #else
+    m=mix(m,vec3(.111,.053,.03),streak*.32*(1.-rise));
+    #endif
     m+=vec3(.048,.055,.058)*edge*(.27+.89*grit);
     #ifdef FROST
       // Snow settles on the lee side of the ties and in the corners of
@@ -454,10 +684,16 @@ void main(){
       m=mix(m,vec3(.52,.634,.728)*(.57+grit*.55),frost);
       damp*=1.-frost;
     #endif
-    float fall=mix(.24,1.,smoothstep(-.85,1.5,wp.y))*(.55+rise*.6);
-    vec3 color=m*fall*(skyLight*(.25+.72*rise)+waterLight*key*1.7+flash*.25);
+    // Black paint, dirt and all, still scatters three parts in a hundred. Anything darker reads as a hole in the picture.
+    if(mode> -30.)m+=max(0.,.030-dot(m,vec3(.30,.55,.15)))*vec3(.92,1.01,1.11);
+    // Dark under the lip of the quay. The sea hides everything below that; where there is no sea, daylight comes back.
+    float fall=mix(.24,1.,max(smoothstep(-.85,1.5,wp.y),.76*smoothstep(-2.3,-7.5,wp.y)))*(.55+rise*.6);
+    vec3 color=m*fall*(skyLight*(.25+.72*rise)*(1.-level*(.08+.10*visibility.y))+waterLight*key*1.7+flash*.25);
     color*=visibility.x*mix(.635,1.,visibility.y);
-    float bend=power(dot(R,sunDir),mix(14.,120.,damp))*visibility.y;
+    #ifdef LAMP_POOLS
+    color+=(m*.92+.006)*fall*lampGain*lampPool(lampChart,berthSpan,wp,normalW,1.2)*mix(.5,1.,visibility.x);
+    #endif
+    float bend=power(dot(R,sunDir),mix(14.,120.,damp))*visibility.y*daylight(wp,R);
     float sky=pow3(R.y*.52+.52);
     float spec=(.008+.084*fresnel+.070*edge)*(.33+.67*grit);
     color+=spec*(.71+.73*damp)*visibility.x*(sky*skyLight*.88+waterLight*(bend*3.+.09));
@@ -471,6 +707,34 @@ void main(){
     }
     #ifdef BREAKWATER
     color=wetLight(color,N,dir,R,visibility.x,visibility.y,finish.x,finish.y,depth,edge);
+    // The chase camera brings a little light along. It fills only what is close and gets next to none of its own: the
+    // underside of a deck, and the inner faces an opened wall shows, where no lamp was ever meant to shine.
+    const vec3 eye=vec3(.30,.55,.15);
+    float had=dot(color,eye)/((dot(m,eye)+.004)*(dot(skyLight,eye)+.02));
+    float lack=max(0.,.52-had);
+    color+=(m+.006)*(skyLight+.08)*lack*lack*(2.3+.7*cutOn)*(.40+.60*abs(dot(N,dir)))*min(1.,190./(70.+depth*depth));
+    #endif
+    if(fireCount>0){
+      // Blasts, muzzles, engines and rounds in flight. A wet slab shows the fire itself in its mirror, so it scatters less.
+      #ifdef BREAKWATER
+        float matt=1.-.45*finish.y,rough=clamp(finish.x,.16,.92);
+      #else
+        float matt=1.-.25*damp,rough=.62-.30*damp;
+      #endif
+      color+=fireOn(wp,N,R,(m*1.35+.012)*fall*matt,vec3(.020+.26*fresnel+.050*damp),rough)*mix(.35,1.,visibility.x);
+    }
+    #if defined(QUAY_VIEW)&&!defined(BREAKWATER)
+    // The headset has no mirror. One look at the baked surroundings stands in for it: sharp in a puddle, smeared on damp slabs.
+    if(mode< -30.&&normalW.y>.92&&wet>.05){
+      // The slabs have sunk in places: a few broad pools with a wide damp shore, not specks everywhere.
+      vec2 low=texture2D(field,uv*.0127+vec2(.31,.77)).rg;
+      float hollow=low.r*.88+low.g*.12+(dirt.g-.5)*.045,nv=max(.03,-dir.y);
+      float soaked=wet*(.20+.56*smoothstep(.36,.66,hollow)),standing=wet*smoothstep(.585,.70,hollow);
+      vec3 bounce=normalize(vec3(dir.x+(dirt.r-.5)*.05,nv+.012,dir.z+(dirt.a-.5)*.05));
+      color*=(1.-.36*standing)*(1.-.30*soaked);
+      color=mix(color,portScene(bounce,mix(.62,.05,standing))*mix(.18,1.,visibility.x),
+        clamp(mix((.03+.55*power(1.-nv,3.2))*soaked,.03+.90*power(1.-nv,5.),standing),0.,.88));
+    }
     #endif
     #ifdef QUAY_VIEW
     // Keep the apron on its planar reflection. Rigid cast metal samples
@@ -488,6 +752,7 @@ void main(){
       bool optic=abs(mode+26.)<.1;
       if(optic)brushed=.085;
       #endif
+      brushed*=1.-.93*bayGlass;
       vec3 reflected=portScene(R,brushed);
       #ifdef OPTICAL
       if(optic){
@@ -495,7 +760,7 @@ void main(){
         color+=waterLight*pow(max(0.,dot(R,sunDir)),61.)*1.4;
       }
       #endif
-      float painted=mode<-.5&&mode> -8.?.36:1.;
+      float painted=mode<-.5&&mode> -8.?mix(.36,1.75,bayGlass):1.;
       color+=reflected*polished*painted*visibility.x*(.104+.51*glancing+.065*edge);
       float wrap=pow4(.5+.5*dot(N,sunDir));
       float sideLight=.03+.27*glancing+.028*edge;
@@ -520,9 +785,16 @@ void main(){
     #ifdef GO_BOARD
       color=underGlass(color,N,dir,R,visibility,mode,dirt,grit);
     #endif
-    color+=vec3(.25,.191,.118)*paint*(.4+.9*dirt.a);
+    color+=bayLight;
     gl_FragColor=vec4(haze(color,dir,depth,wp.y),1.);
   }
+  #ifdef BREAKWATER
+  gl_FragColor.a=cover;
+  if(cutSteps>1.5){gl_FragColor.a*=slim;slim=1.;}
+  #endif
+  // Without samples to leave out, the air behind a thin wire is mixed into it.
+  if(slim<.98)gl_FragColor.rgb=mix(haze(vec3(0.),dir,900.,wp.y),gl_FragColor.rgb,slim);
+  gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(6e4));
   #include <colorspace_fragment>
 }
 `;
@@ -536,7 +808,14 @@ void main(){
   gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;
 }
 `;
-const skyFragment=common+/*glsl*/`
+const skyFragment=airShader+`
+#ifdef CLOUDSCAPE
+`+cloudscape+/*glsl*/`
+void main(){
+  gl_FragColor=vec4(chapterSky(normalize(wp-cameraPosition)),1.);
+  #include <colorspace_fragment>
+}
+#else
 void main(){
   vec3 d=normalize(wp-cameraPosition);
   float h=sat(d.y+.045);
@@ -564,54 +843,118 @@ void main(){
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
 }
+#endif
 `;
-const tideFragment=common+/*glsl*/`
+const tideFragment=airShader+fireShaderBy('MOBILE')+`
+#ifdef CLOUDSCAPE
+`+cloudscape+`
+#endif
+`+/*glsl*/`
 uniform mat4 mirrorVP;
 uniform sampler2D lake;
 uniform float reflectance;
+#ifdef SHORES
+// The quays: centre and half size of each. The water knows how far it is from the nearest wall.
+uniform vec4 shores[SHORES];
+float offshore(vec2 p){
+  float best=1e3;
+  for(int i=0;i<SHORES;i++){vec2 q=abs(p-shores[i].xy)-shores[i].zw;best=min(best,length(max(q,0.))+min(max(q.x,q.y),0.));}
+  return best;
+}
+#endif
+// One train of waves: narrow crests, wide troughs. Where it is finer than a pixel it fades, and what it no longer tilts
+// is handed on in lost.
+vec2 train(vec2 p,vec2 way,float k,float steep,float bend,inout float crest,inout float lost){
+  float phase=dot(p,way)*k-time*2.1*sqrt(k)+bend,keep=1.-smoothstep(.8,2.4,fwidth(phase)),h=exp(sin(phase)-1.);
+  crest+=h*steep*keep;lost+=steep*steep*(1.-keep);
+  return way*(cos(phase)*h*steep*keep);
+}
 void main(){
   vec3 ray=wp-cameraPosition;float depth=length(ray);
   vec3 d=ray/depth;
   vec2 p=wp.xz;
+  // Gusts roughen the water in broad patches. From low down they draw the long dark streaks one sees out to the horizon.
+  vec4 wide=texture2D(field,p*vec2(.0023,.0058)+vec2(-time*.0011,.0016*time));
+  float gust=smoothstep(.34,.64,wide.r*.6+wide.g*.4);
   vec4 a=texture2D(field,p*vec2(.017,.036)+vec2(-time*.015,.009*time));
   vec4 b=texture2D(field,p*vec2(.048,.109)+vec2(.024*time,-.033*time));
-  vec2 swell=(a.rg-.50)*vec2(.13,.21)+(b.rg-.5)*vec2(.075,.12);
-  float chips=b.a;
+  vec2 swell=((a.rg-.50)*vec2(.13,.21)+(b.rg-.5)*vec2(.085,.14))*(.50+.85*gust);
+  float chips=b.a,crest=0.,lost=.0012+.0035*gust,bow=(a.r-.5)*3.4+(wide.g-.5)*13.;
+  swell+=train(p,vec2(.342,.940),.31,.115,bow,crest,lost)+train(p,vec2(-.194,.981),.63,.135,bow*1.7+1.3,crest,lost);
   #ifndef MOBILE
+    swell+=train(p,vec2(.588,.809),1.13,.13,bow*2.1+4.,crest,lost)+train(p,vec2(-.53,.848),2.05,.11,bow*2.9+(b.g-.5)*4.,crest,lost);
     vec4 c=texture2D(field,p*vec2(.139,.211)+vec2(-time*.035,.047*time));
-    swell+=(c.ra-.5)*vec2(.067,.114)*(1.-smoothstep(9.,108.,depth));
+    swell+=(c.ra-.5)*vec2(.125,.20)*(.50+.7*gust)*(1.-smoothstep(14.,120.,depth));
     chips=mix(chips,c.a,.73);
+    if(downpour>.01&&depth<44.)swell+=rings(p)*.17*downpour*(1.-smoothstep(16.,44.,depth));
   #endif
+  // Waves smaller than a pixel do not vanish, they widen the glint. Without this they sparkle.
+  vec2 tilt=fwidth(swell);
+  float hush=1./(1.+dot(tilt,tilt)*420.+lost*90.);
   vec3 n=normalize(vec3(swell.x,1.,swell.y));
-  vec3 r=reflect(d,n);
-  float fresnel=power(sat(1.+dot(n,d)),3.4);
-  vec3 base=skyLight*vec3(.009,.021,.031);
-  vec3 refl=mix(air,skyLight*.22,sat(r.y*2.));
-  #ifndef MOBILE
+  // Seen flat, only the sides of waves that lean towards the eye are left to see. They show the sky higher up, and less of it:
+  // that is why the sea ends darker than the sky above it.
+  float flat1=smoothstep(8.,150.,depth),chop=.35+.65*gust;
+  vec3 r=reflect(d,n),up=normalize(vec3(r.x,abs(r.y)+(.05+.15*chop)*flat1,r.z));
+  float facing=max(dot(n,-d),mix(.03,.10+.13*chop,flat1)),grip=1.-sat(facing),fresnel=.022+.978*grip*grip*grip*grip*grip;
+  float lee=1.,foam=0.;
+  #ifdef SHORES
+    // Under a quay wall the water is dark. It laps against the stone and leaves a broken seam of foam.
+    float off=offshore(p);
+    lee=smoothstep(-1.,8.5,off);
+    if(off<7.){
+      float lap=off-.30-.42*sin(time*.83+(a.g-.5)*9.+dot(p,vec2(.21,.17)));
+      foam=smoothstep(.95,.05,lap)*smoothstep(.34,.62,b.a*.55+a.b*.45)+.55*smoothstep(.30,.0,abs(lap-1.7-1.6*a.r))*smoothstep(.46,.66,b.r*.5+chips*.5);
+    }
+  #endif
+  vec3 base=(skyLight*vec3(.0085,.0200,.0265)+waterLight*vec3(.0040,.0065,.0055))*(.40+.60*lee);
+  // Light comes through the thin tops of the waves.
+  base+=(skyLight*vec3(.006,.022,.024)+waterLight*vec3(.010,.021,.015)*(.3+.7*power(dot(d,sunDir),3.)))*smoothstep(.10,.30,crest)*lee;
+  vec3 refl=mix(air,skyLight*.22,sat(up.y*2.));
+  #ifdef CLOUDSCAPE
+    // The real clouds, softened by the chop. The headset has no mirror, so this is what its water shows.
+    refl=mix(refl,skyOver(vec3(up.x,max(.02,up.y),up.z),2.6),cloudsReady);
+  #endif
+  float day=daylight(wp,r);
+  refl=mix(skyLight*.050+waterLight*.012,refl,day);
+  #ifdef MOBILE
+    refl*=.38+.62*lee;
+  #else
     if(reflectance>.0){
       vec4 t=mirrorVP*vec4(wp,1.);
       vec2 uv=t.xy/t.w*.5+.5;
-      uv+=(swell+vec2(.0,.017))*vec2(.17,.52)*(1.-.57*smoothstep(8.,135.,depth));
-      if(min(uv.x,uv.y)>.0&&max(uv.x,uv.y)<1.)refl=texture2D(lake,uv).rgb;
+      uv+=(swell+vec2(.0,.017))*vec2(.12,.36)*(1.-.47*smoothstep(8.,135.,depth));
+      uv.y-=(.012+.050*chop)*flat1;
+      if(min(uv.x,uv.y)>.0&&max(uv.x,uv.y)<1.){
+        float soft=1.1+1.5*smoothstep(20.,150.,depth);
+        refl=textureLod(lake,uv,soft).rgb*.5+(textureLod(lake,uv+vec2(0.,.014),soft).rgb+textureLod(lake,uv-vec2(0.,.014),soft).rgb)*.25;
+      }
     }
   #endif
   vec3 bulb=lantern-wp;
   float bulb2=dot(bulb,bulb);
-  vec3 color=mix(base,refl,.134+fresnel*.48);
-  color+=waterLight*(.43*power(dot(r,sunDir),47.)+.13*pow9(dot(r,sunDir)));
+  vec3 color=mix(base,refl,min(.92,.030+fresnel*1.12));
+  float gleam=mix(9.,64.,hush);
+  // The sun lies on the water as a broken road, not as a tan on the whole of it: what is spread wide is kept faint,
+  // and only the facets that lean the right way flash.
+  float road=max(0.,dot(r,sunDir)),facet=smoothstep(.50,.80,chips*.6+a.b*.4);
+  color+=waterLight*day*(.74*(gleam+2.)/49.*power(road,gleam)*mix(.34,1.,hush)*(.55+1.1*facet)+.035*pow9(road))*(.45+.55*lee);
   if(bulb2<9000.){
-    float glint=power(dot(r,bulb*inversesqrt(max(bulb2,.0001))),69.);
+    float tight=mix(9.,69.,hush),glint=(tight+2.)/71.*power(dot(r,bulb*inversesqrt(max(bulb2,.0001))),tight);
     vec3 copper=portLight*glint*79./(60.+bulb2);
     color+=copper*(.78+signal*1.75);
   }
-  color+=vec3(.14,.17,.19)*smoothstep(.84,.97,chips)*.38;
-  gl_FragColor=vec4(haze(color,d,depth*.65,.0),1.);
+  if(fireCount>0)color+=fireOn(wp,n,r,vec3(.010,.017,.021)+.05*smoothstep(.80,.97,chips),vec3(.10+.5*fresnel),mix(.72,.34,hush));
+  // Crests break where the wind is hardest.
+  foam=max(foam,smoothstep(.80,.97,chips+(crest-.16)*.55)*(.10+.75*gust)*hush);
+  color=mix(color,skyLight*.150+waterLight*.085,min(.62,foam));
+  gl_FragColor=vec4(haze(color,d,depth*.46,.0),1.);
   #include <colorspace_fragment>
 }
 `;
-const rainVertex=/*glsl*/`
+const rainVertex=fireShaderBy('MOBILE')+/*glsl*/`
 uniform float time;
-varying float light;
+varying float light;varying vec3 warm;
 void main(){
   vec3 w=position;
   float speed=19.+fract(w.x*.243)*11.;
@@ -621,15 +964,23 @@ void main(){
   pin.y+=uv.y;pin.x+=uv.y*3.6/speed;
   float depth=length(w);
   light=step(.18,pin.y)*smoothstep(.46,2.8,depth)*(1.-smoothstep(5.,18.,depth))*(1.-abs(uv.x)*.33);
+  #ifdef RAIN_ROOF
+  // Follow the drop back up the wind to the roof it had to pass.
+  vec3 entry=pin+vec3(max(0.,RAIN_ROOF-pin.y)*3.6/speed,0.,0.);
+  if(pin.y<RAIN_ROOF)light*=1.-RAIN_COVER(entry);
+  #endif
+  // A drop is a lens: it carries the light of whatever burns near it.
+  warm=fireIn(pin);
   vec4 mv=viewMatrix*vec4(pin,1.);
   mv.x+=uv.x*(.0023+.00029*depth);
   gl_Position=projectionMatrix*mv;
 }
 `;
 const rainFragment=/*glsl*/`
-varying float light;
+varying float light;varying vec3 warm;
 void main(){
-  gl_FragColor=vec4(.46,.59,.68,.137*light);
+  float glow=max(warm.r,max(warm.g,warm.b));
+  gl_FragColor=vec4(vec3(.46,.59,.68)+warm*.55,min(.55,.137*light*(1.+.8*glow)));
   #include <colorspace_fragment>
 }
 `;
@@ -666,7 +1017,11 @@ void main(){
   #include <colorspace_fragment>
 }
 `;
-function rainfall(root,uniforms,compact){
+// A roof over the whole field: `over` is its outline and `wells` its openings, each [x0,z0,x1,z1].
+const metre=v=>Number.isInteger(v)?v+'.':String(v);
+const inside=([x0,z0,x1,z1])=>`step(abs(p.x-(${metre((x0+x1)/2)})),${metre((x1-x0)/2)})*step(abs(p.z-(${metre((z0+z1)/2)})),${metre((z1-z0)/2)})`;
+const roofed=roof=>roof?{RAIN_ROOF:metre(roof.y),'RAIN_COVER(p)':`(${inside(roof.over)}*(1.-min(1.,${roof.wells.map(inside).join('+')||'0.'})))`}:{};
+function rainfall(root,uniforms,compact,roof=null){
   const snow=!!uniforms.frost?.value;
   const random=sequence(90),pos=[],tex=[],idx=[];
   for(let i=0;i<(compact?510:3990);i++){
@@ -676,27 +1031,31 @@ function rainfall(root,uniforms,compact){
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(tex,2));g.setIndex(idx);
-  const rain=new T.Mesh(g,new T.ShaderMaterial({vertexShader:snow?spindriftVertex:rainVertex,fragmentShader:snow?spindriftFragment:rainFragment,uniforms,transparent:true,depthWrite:false}));
+  const rain=new T.Mesh(g,new T.ShaderMaterial({vertexShader:snow?spindriftVertex:rainVertex,fragmentShader:snow?spindriftFragment:rainFragment,uniforms,defines:{...compact?{MOBILE:1}:{},...roofed(roof)},transparent:true,depthWrite:false}));
   rain.name=snow?'blowing snow':'slant-rain';rain.frustumCulled=false;rain.renderOrder=4;root.add(rain);return rain;
 }
 export function dockAir(root,compact=false,config={}){
-  const values={field:fieldMap(),time:0,signal:0,fog:.0082,wet:.86,flash:0,
+  // sunMist: how much the low air glows toward the sun. A chapter whose sun stands behind something huge has less of it.
+  const values={field:fieldMap(),time:0,signal:0,fog:.0082,wet:.86,flash:0,downpour:0,sunMist:.68,
     portLight:new T.Vector3(1.67,.475,.13),
     skyLight:new T.Vector3(.66,.803,.97),waterLight:new T.Vector3(.78,.615,.481),
     air:new T.Vector3(.165,.212,.257),sunDir:new T.Vector3(-.304,.195,-1.).normalize(),
     lantern:new T.Vector3(0,5,-17),spot:new T.Vector3(3,10,8),...config};
   const uniforms=Object.fromEntries(Object.entries(values).map(([key,value])=>[key,{value}]));
-  const defines=compact?{MOBILE:1}:{};
-  const shelf={...defines};
+  Object.assign(uniforms,fireUniforms,lensUniforms);
+  const defines={...compact?{MOBILE:1}:{},...config.bulk?{GIANT:1}:{}};
+  const shelf={...defines,...roofed(config.roof)};
   if(config.optical)shelf.OPTICAL=1;
   if(config.launchLane)shelf.LAUNCH_LANE=1;
   if(config.frost)shelf.FROST=1;
   if(config.lastPoint)shelf.GO_BOARD=1;
   if(config.berthLight)shelf.BERTH_LIGHT=1;
+  if(config.lampChart)shelf.LAMP_POOLS=1;
   if(config.harborView)shelf.QUAY_VIEW=1;
   if(config.collarLight)shelf.COLLARS=1;
+  if(config.clouds){shelf.CLOUDSCAPE=1;if(compact)shelf.VEIL_VERTEX=1;uniforms.billow=headsUniform;}
   const alloy=new T.ShaderMaterial({uniforms,defines:shelf,vertexShader:platesVertex,fragmentShader:platesFragment});
-  const sky=new T.Mesh(new T.SphereGeometry(580,32,14),new T.ShaderMaterial({uniforms,defines,
+  const sky=new T.Mesh(new T.SphereGeometry(580,32,14),new T.ShaderMaterial({uniforms,defines:config.clouds?{...defines,CLOUDSCAPE:1,...'clearing' in config?{CLEARING:1}:{}}:defines,
     side:T.BackSide,depthWrite:false,vertexShader:skyVertex,fragmentShader:skyFragment}));
   sky.name='salt-clouds';sky.frustumCulled=false;sky.renderOrder=2;root.add(sky);
   const wu={...uniforms,lake:{value:null},mirrorVP:{value:new T.Matrix4()},reflectance:{value:0}};
@@ -704,19 +1063,22 @@ export function dockAir(root,compact=false,config={}){
   const shadows=finish?movingShadows(uniforms):null;
   if(finish){
     shelf.BREAKWATER=1;
-    Object.assign(uniforms,{lake:wu.lake,mirrorVP:wu.mirrorVP,reflectance:wu.reflectance});
+    Object.assign(uniforms,{lake:wu.lake,mirrorVP:wu.mirrorVP,reflectance:wu.reflectance},cutUniforms);
+    alloy.alphaToCoverage=true;
     root.userData.prepareEquipment=berthFinish(uniforms);
   }
-  const water=new T.Mesh(new T.PlaneGeometry(1590,1590),new T.ShaderMaterial({uniforms:wu,defines,
+  if(config.shores)wu.shores=uniforms.shores;
+  const water=new T.Mesh(new T.PlaneGeometry(1590,1590),new T.ShaderMaterial({uniforms:wu,defines:{...sky.material.defines,...config.shores?{SHORES:config.shores.length}:{}},
     vertexShader:whole,fragmentShader:tideFragment}));
   water.rotation.x=-PI/2;water.name='floodplain';root.add(water);
-  const rain=rainfall(root,uniforms,compact);
+  const rain=rainfall(root,uniforms,compact,config.roof);
   const rainMax=rain.geometry.index.count;
   let reflection=null,mirror=null,reflectFrame=0;
   const f=new T.Vector3(),up=new T.Vector3(),surface=new T.Plane(),plane=new T.Vector4(),q=new T.Vector4();
   return {alloy,uniforms,water,sky,rain,shadows,
     tick(t,signal,at=null,flash=0){
       uniforms.time.value=t;uniforms.signal.value=signal;uniforms.flash.value=flash;
+      uniforms.downpour.value=rain.visible&&!uniforms.frost?.value?1:0;
     },
     setRainDensity(ratio=1){
       const clamped=Math.max(0,Math.min(1,ratio));
@@ -735,7 +1097,8 @@ export function dockAir(root,compact=false,config={}){
       reflectFrame++;
       const w=Math.max(128,Math.min(940,Math.ceil(renderer.domElement.width*scale))),h=Math.max(72,Math.round(w/camera.aspect));
       if(!reflection){
-        reflection=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace});
+        reflection=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,
+          generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
         mirror=new T.PerspectiveCamera();
       }
       reflection.setSize(w,h);
@@ -764,11 +1127,12 @@ export function dockAir(root,compact=false,config={}){
       }
       wu.mirrorVP.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
       wu.lake.value=null;wu.reflectance.value=0;
-      const target=renderer.getRenderTarget(),wet=rain.visible;
-      water.visible=rain.visible=false;
+      const target=renderer.getRenderTarget(),wet=rain.visible,cut=cutUniforms.cutOn.value,hair=lensUniforms.hair.value;
+      water.visible=rain.visible=false;cutUniforms.cutOn.value=0;lensUniforms.hair.value=2/h;root.userData.mirrorTrim?.(true);
       try{renderer.setRenderTarget(reflection);renderer.render(scene,mirror);}
       finally{
-        renderer.setRenderTarget(target);water.visible=true;rain.visible=wet;
+        root.userData.mirrorTrim?.(false);
+        renderer.setRenderTarget(target);water.visible=true;rain.visible=wet;cutUniforms.cutOn.value=cut;lensUniforms.hair.value=hair;
         wu.lake.value=reflection.texture;wu.reflectance.value=1;
       }
     },
@@ -808,13 +1172,27 @@ export class Lenses{
     }
     env.fixedLights=null;
   }
+  // The same lamps for the air pass: place, colour, strength, blinking or not.
+  field(){
+    const count=this.positions.length/12,data=new Float32Array(count*8);
+    for(let i=0;i<count;i++){
+      const k=i*12,w=Math.abs(this.extent[k]),h=Math.abs(this.extent[k+1]);
+      data.set([this.positions[k],this.positions[k+1],this.positions[k+2],this.radiance[k],this.radiance[k+1],this.radiance[k+2],
+        Math.min(6,Math.sqrt(w*h)),this.extent[k+2]],i*8);
+    }
+    return {data,count};
+  }
   mesh(parent,env,fixed=false){
     if(fixed&&env.fixedLights){env.fixedLights.push([parent,this]);return;}
     const geo=new T.BufferGeometry();
     for(const [name,array] of [['position',this.positions],['light',this.radiance],['extent',this.extent]])geo.setAttribute(name,new T.Float32BufferAttribute(array,3));
     geo.setIndex(this.index);
+    // A lamp on a wall that is left out of the picture goes dark with it.
     const mesh=new T.Mesh(geo,new T.ShaderMaterial({uniforms:env.uniforms,transparent:true,blending:T.AdditiveBlending,
-      depthWrite:false,vertexShader:/*glsl*/`
+      defines:env.uniforms.cutOn?{CUTAWAY:1}:{},depthWrite:false,vertexShader:/*glsl*/`
+      #ifdef CUTAWAY
+      `+cutChunk+/*glsl*/`
+      #endif
       attribute vec3 light,extent;
       varying vec3 power;
       varying vec2 off;
@@ -825,6 +1203,9 @@ export class Lenses{
         gl_Position=projectionMatrix*pt;
         off=sign(extent.xy);
         power=light*mix(1.,signal,extent.z)*(.32+.68*smoothstep(-170.,.0,pt.z));
+        #ifdef CUTAWAY
+        power*=1.-cutaway((modelMatrix*vec4(position,1.)).xyz);
+        #endif
       }`,fragmentShader:/*glsl*/`
       varying vec2 off;
       varying vec3 power;
@@ -837,19 +1218,49 @@ export class Lenses{
     mesh.name='mist-halos';mesh.renderOrder=3;parent.add(mesh);return mesh;
   }
 }
-export function stencil(parent,label,x,y,z,w,h,{tone='#e98a43',angle=0,glow=1,plate='#101417',weight=800}={}){
+// Lettering stands in the same air as the wall that carries it: painted signs take the chapter's daylight, and both kinds
+// sink into its haze with distance.
+function weatherInk(material,lit){
+  const {placeSky,placeKey,placeAir,placeFog}=placeUniforms;
+  material.defines={FIELD_INK:'',...lit?{INK_LIT:''}:{}};
+  material.customProgramCacheKey=()=>'field-ink'+(lit?'-lit':'');
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{placeSky,placeKey,placeAir,placeFog});
+    shader.vertexShader='varying vec3 inkAt;\n'+shader.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\ninkAt=(modelMatrix*vec4(transformed,1.)).xyz;');
+    shader.fragmentShader='varying vec3 inkAt;uniform vec3 placeSky,placeKey,placeAir;uniform float placeFog;\n'+
+      shader.fragmentShader.replace('#include <opaque_fragment>',`
+      float inkFog=min(.93,1.-exp(-max(0.,distance(cameraPosition,inkAt)-11.)*placeFog*(.58+.62*exp(-.04*max(inkAt.y,0.)))));
+      #ifndef INK_LIT
+        outgoingLight*=clamp(placeSky*.95+placeKey*.52+.09,vec3(.34),vec3(1.));
+      #endif
+      outgoingLight=mix(outgoingLight,placeAir*1.05,inkFog*(1.-.35*step(1.01,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)))));
+      #include <opaque_fragment>`);
+  };
+}
+export function stencil(parent,label,x,y,z,w,h,{tone='#e98a43',angle=0,glow=1,plate='#101417',weight=800,flat=false}={}){
   const c=document.createElement('canvas');c.width=768;c.height=Math.max(92,Math.round(768*h/w));
   const g=c.getContext('2d');
   if(plate){g.fillStyle=plate;g.fillRect(0,0,c.width,c.height);}
   g.textBaseline='middle';g.textAlign='center';g.fillStyle=tone;
   g.font=weight+' '+Math.round(c.height*.789)+'px "Raven KR","Malgun Gothic",sans-serif';
-  g.fillText(label,c.width*.5,c.height*.548,c.width*.92);
+  if(label==='\u23fb'){
+    // The power mark is drawn, not typed: few fonts carry it.
+    const r=c.height*.33,cx=c.width*.5,cy=c.height*.53;
+    g.strokeStyle=tone;g.lineWidth=c.height*.085;g.lineCap='round';
+    g.beginPath();g.arc(cx,cy,r,-Math.PI*.5+.62,Math.PI*1.5-.62);g.stroke();
+    g.beginPath();g.moveTo(cx,cy-r*1.18);g.lineTo(cx,cy-r*.12);g.stroke();
+  }else g.fillText(label,c.width*.5,c.height*.548,c.width*.92);
   if(glow>1){
+    // The cell lines belong to the lit letters. Without a plate there is nothing else to draw them on.
+    if(!plate)g.globalCompositeOperation='source-atop';
     g.fillStyle='#14131da8';
     for(let j=0;j<c.height;j+=7)g.fillRect(0,j,c.width,2);
     for(let j=0;j<c.width;j+=7)g.fillRect(j,0,2,c.height);
   }
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:!plate,depthWrite:!!plate}));
-  m.material.color.multiplyScalar(glow);m.position.set(x,y,z);m.rotation.y=angle;m.name='enamel '+label;parent.add(m);return m;
+  m.material.color.multiplyScalar(glow);m.position.set(x,y,z);weatherInk(m.material,glow>1);
+  if(flat){m.rotation.set(-PI*.5,0,angle);m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-2;}else m.rotation.y=angle;
+  m.name='enamel '+label;parent.add(m);return m;
 }

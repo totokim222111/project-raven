@@ -2,6 +2,8 @@ import {ephemeris} from './planetary.mjs';
 import * as T from 'three';
 import {stencil} from './tide-surface.mjs';
 import {buildLeviathan} from './leviathan.mjs';
+import {berthSign,mooredHull,portal,tuningRing} from './pier-steel.mjs';
+import {dressed} from './block-works.mjs';
 
 const black=0x151d2b,iron=0x344052,steel=0x728899,pale=0xacc1c9,hazard=0xc86d2e;
 const PI=Math.PI;
@@ -23,10 +25,13 @@ const light=[
 export function coastLight(n){
   const row=light[n-19],v=i=>new T.Vector3(...row.slice(i,i+3));
   return {collarLight:new T.Color(row[9]),skyLight:v(0),waterLight:v(3),air:v(6),fog:n===22||n===28?.0064:.0047,
-    portLight:v(3).multiplyScalar(1.5),wet:n===30?.45:.84,
+    // The Leviathan lies across the sun of chapter 20 and keeps the harbour air in its shadow.
+    portLight:v(3).multiplyScalar(1.5),wet:n===30?.45:.84,sunMist:n===20?.17:.68,...(n===20?{bulk:new T.Vector4(54,-299,141,0)}:{}),
     sunDir:new T.Vector3(n%2?-.46:.57,n===30?.12:.31,-1).normalize(),
-    lantern:new T.Vector3(0,11,-67),spot:new T.Vector3(0,8,-16)};
+    lantern:new T.Vector3(0,11,-67),spot:new T.Vector3(0,8,-16),...(n===22?{roof:archiveRoof}:{})};
 }
+// Chapter 22 is indoors. Rain comes in through the two open wells of its roof and nowhere else.
+const archiveRoof={y:58,over:[-64,-102.5,64,96.5],wells:[[-18,-90,18,-66],[-18,-54,18,-30]]};
 // Twin inspection rails and a glazed operating bridge. The bridge uses
 // the girder's existing vertical clearance across the two flight lanes.
 function inspectionGate(b,l,z,w,c,low){
@@ -34,7 +39,7 @@ function inspectionGate(b,l,z,w,c,low){
   for(const side of [-1,1]){
     const x=side*w*.5;
     b.box(x,19,z,5,38,6,iron);
-    b.box(x,4,z,9,8,9,black,0,0,0,.65);
+    b.box(x,4,z,9,8,9,0x626d73,0,0,0,.65);
     b.box(x,40,z,8,7,8,hazard);
     b.beam(x,24,z,x-side*16,40,z,2.6,steel);
     b.beam(x,19,z+1.7,x-side*17,40,z+1.7,.73,black);
@@ -93,29 +98,6 @@ function scanHead(b,l,x,y,z,c,low){
   l.add(x,y-.93,z,c,6.1,3.81);
 }
 
-function arch(b,x,z,width,height,c){
-  for(const e of [-1,1]){
-    const foot=x+e*width/2;
-    b.box(foot,height/2,z,5,height,6,iron);
-    b.box(foot,4,z,9,8,9,black,0,0,0,.65);
-    b.box(foot,height*.62,z+3.15,1,height*.56,.42,c,2.65);
-    b.beam(foot,height-16,z,x+e*(width/2-16),height,z,2.8,steel);
-    b.box(foot,height+3,z,7,4,7,hazard);
-  }
-  b.box(x,height,z,width+8,4,7,black);
-  b.box(x,height-.8,z+3.65,width-6,.36,.42,c,3.2);
-  for(let i=-4;i<=4;i++)b.box(x+i*width*.093,height+2.6,z,3,.93,5.8,steel);
-}
-function halo(b,x,y,z,r,c,low){
-  const count=low?24:44,da=2*PI/count;
-  for(let i=0;i<count;i++){
-    const a=i*da;
-    const member=(d,w,depth,t,mode=0)=>b.beam(x+d*Math.cos(a),y+d*Math.sin(a),z,x+d*Math.cos(a+da),y+d*Math.sin(a+da),z,w,t,mode,depth);
-    member(r,3,5.8,i%4?iron:pale);
-    if(i%6!==0)member(r-2.1,.46,2.4,c,3.6);
-    if(i%4===0)b.beam(x+r*Math.cos(a),y+r*Math.sin(a),z,x+(r+5)*Math.cos(a),y+(r+5)*Math.sin(a),z,1.8,steel);
-  }
-}
 function tower(b,x,z,h,c,low,l){
   const facets=low?12:40;
   b.tube(x,h*.5,z,11,h,0x46505e,facets,-21,6);
@@ -184,16 +166,6 @@ function tower(b,x,z,h,c,low,l){
     b.tube(x+3*j,h+5+m,z,.28,.73,c,6,4);
   }
 }
-function hull(b,x,z,h,c){
-  // A vessel moored parallel to the quay, with an open, sloped bow.
-  b.box(x,h*.5-2,z,21,h,112,iron,0,0,0,1.19);
-  b.box(x,h-1.35,z,25,1.4,116,pale);
-  b.box(x,h+5,z-17,16,12,36,steel);
-  b.box(x,h+14,z-14,20,6,18,black);
-  b.box(x,h+14,z-4.8,18,1.3,.75,c,2.8);
-  b.tube(x,h+26,z-14,1.3,23,iron,8);
-  for(let k=0;k<8;k++)b.box(x,h,z+8+5*k,15,.62,3.9,hazard);
-}
 // The back plates are the same solid pilings used by deck contact and trace.
 // Fit the transducers and lock gates to their faces in the existing alloy batch.
 function screenFace(b,l,o,n,c,low){
@@ -220,7 +192,12 @@ function screenFace(b,l,o,n,c,low){
     for(let i=0;i<5;i++){
       const y=h*(.19+i*.14);
       b.box(x,y,front+.26,w*.71,h*.117,.48,i%2?iron:0x4b4d50);
-      for(const e of [-1,1])b.beam(x+e*w*.12,y,front+.57,x+e*w*.21,y+h*.038,front+.57,.27,i===3?pale:hazard);
+      // Each leaf is braced from its foot in the middle to its upper corner, seated in a plate at both ends.
+      for(const e of [-1,1]){
+        const a=x+e*w*.055,q=x+e*w*.315,s=h*.043;
+        b.beam(a,y-s,front+.60,q,y+s,front+.60,.20,steel);
+        if(!low){b.box(a,y-s,front+.60,1.05,.80,.24,black);b.box(q,y+s,front+.60,1.05,.80,.24,i===3?pale:hazard);}
+      }
     }
     b.box(x,h*.89,front+.48,w*.82,.74,1.22,black);
     for(const e of [-1,1]){
@@ -265,6 +242,7 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
         l.add(x,y+.3,o.z+8.91,c,3.6,1.55);
       }
     }
+    if(dressed(n,o))continue;
     const front=o.z+o.d*.5;
     for(const side of [-1,1]){
       const col=o.x+side*o.w*.39;
@@ -284,11 +262,20 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
   }
   if(n===19){
     for(const x of [-93,93])tower(b,x,-12,68,c,low,l);
-    for(const z of [-31,28])for(const s of [-1,1]){
-      b.line(93*s,45,z*.25,35*s,5,z,.8,6,black,low?9:20);
-      b.line(93*s,42,z*.25,35*s,5,z,.18,6,c,low?9:20);
+    for(const z of [-33,32])for(const s of [-1,1]){
+      // The shore end: over a saddle, down into the dead-man, and along a trench to the junction that has to be held.
+      const x=41*s;
+      b.line(93*s,45,z*.25,x,3.75,z,.8,6,black,low?9:22);
+      b.line(93*s,42,z*.25,x,4.35,z,.18,6,c,low?9:22);
+      b.box(x+s*.8,.75,z,5,1.5,3.6,iron,0,0,0,.86);b.box(x+s*.8,1.56,z,3.7,.16,3.1,steel);
+      for(const e of [-1,1]){b.beam(x+s*2,1.5,z+e*1.05,x,3.3,z+e*.62,.36,steel);b.beam(x-s*1,1.5,z+e*1.05,x,3.3,z+e*.62,.36,steel);}
+      b.box(x,3.3,z,1.2,.5,1.9,hazard);b.box(x,4.2,z,.5,.24,1.3,steel);for(const e of [-1,1])b.box(x,3.8,z+e*.56,.5,.9,.16,steel);
+      b.line(x,3.75,z,x-s*2.1,1,z,.8,-.24,black,low?2:5);
+      b.box(x-s*2.3,.55,z,1.5,1.1,1.9,black);b.box(x-s*3.09,.62,z,.1,.4,.9,c,3);l.add(x-s*3.3,.7,z,c,2.6,1.6);
+      b.face(38*s-s*1.2,.036,z,3.4,0,0,0,0,-1.1,black);
+      for(let k=0;k<5;k++)b.face(38*s-s*1.2+(k-2)*.66,.044,z,.5,0,0,0,0,-.96,k%2?hazard:steel);
     }
-    arch(b,0,-92,48,30,c);
+    portal(b,l,0,-92,48,30,c,low);
   }else if(n===20){
     for(const e of [-1,1]){
       tower(b,e*134,-107,86,c,low,l);
@@ -318,10 +305,10 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
       }
     }
   }else if(n===21){
-    for(const side of [-1,1])halo(b,side*69,42,-72,28,c,low);
-    halo(b,0,56,-103,55,c,low);
+    for(const side of [-1,1])tuningRing(b,side*69,42,-72,28,c,low);
+    tuningRing(b,0,56,-103,55,c,low);
   }else if(n===22){
-    for(let z=-96;z<=94;z+=36)arch(b,0,z,126,56,c);
+    for(let z=-96;z<=94;z+=36)portal(b,l,0,z,126,56,c,low);
     // Aisles of sealed archive drawers. Open individual bays interrupt the light strips.
     for(const e of [-1,1]){
       for(let j=0;j<7;j++){
@@ -357,12 +344,13 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
         }
       }
     }
-    for(const x of [-52,-22,22,52])b.box(x,56.7,-3,1,.45,196,c,2.6);
+    // The strips stop short of every crosshead.
+    for(const x of [-52,-22,22,52])for(let k=0;k<6;k++){const a=-96+36*k+4.4,d=k<5?a+27.2:95;b.box(x,56.7,(a+d)/2,1,.45,d-a,c,2.6);}
     for(let i=0;i<10;i++)b.box(-45+i*10,18,-105,9,42,5,black);
   }else if(n===23||n===24){
-    for(const e of [-1,1])hull(b,e*98,e*33,12+(n-23)*10,c);
-    arch(b,0,-72,n===23?103:50,n===23?42:34,c);
-    if(n===24)arch(b,0,15,91,43,c);
+    for(const e of [-1,1])mooredHull(b,l,e*98,e*33,12+(n-23)*10,c,low);
+    portal(b,l,0,-72,n===23?103:50,n===23?42:34,c,low);
+    if(n===24)portal(b,l,0,15,91,43,c,low);
   }else if(n===25||n===26){
     tower(b,0,-116,n===25?166:120,c,low,l);
     if(n===25)for(const e of [-1,1]){
@@ -379,8 +367,8 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
       b.tube(x,108,-102,1.42,220,steel,8);
       b.tube(x,108,-100,.32,220,c,8,2.8);
     }
-    arch(b,0,-71,106,61,c);
-    if(n===26)halo(b,0,72,-108,43,c,low);
+    portal(b,l,0,-71,106,61,c,low);
+    if(n===26)tuningRing(b,0,72,-108,43,c,low);
   }else if(n===27){
     for(const [z,w] of [[-72,98],[-7,108],[61,103]])inspectionGate(b,l,z,w,c,low);
     for(const side of [-1,1]){
@@ -399,14 +387,14 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
       }
     }
   }else if(n===28){
-    for(let i=0;i<4;i++)hull(b,(i%2?1:-1)*(93+Math.floor(i/2)*22),i*33-52,14+i*5,c);
-    for(let i=0;i<3;i++)halo(b,0,44,-187-i*16,43-i*7,c,low);
+    for(let i=0;i<4;i++)mooredHull(b,l,(i%2?1:-1)*(93+Math.floor(i/2)*22),i*33-52,14+i*5,c,low);
+    for(let i=0;i<3;i++)tuningRing(b,0,44,-187-i*16,43-i*7,c,low);
   }else if(n===29){
-    for(let i=0;i<3;i++)halo(b,0,53,-91-i*12,47-i*13,c,low);
+    for(let i=0;i<3;i++)tuningRing(b,0,53,-91-i*12,47-i*13,c,low);
     for(const e of [-1,1])tower(b,e*94,-46,101,c,low,l);
     b.tube(0,47,-122,7,110,black,12);
   }else{
-    hull(b,-92,-51,17,c);hull(b,93,-25,12,c);
+    mooredHull(b,l,-92,-51,17,c,low);mooredHull(b,l,93,-25,12,c,low);
     // Shelter on the last pier. The open end frames the dawn and the ticket office.
     for(let j=0;j<6;j++){
       const z=69-j*13;
@@ -423,12 +411,11 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
       b.box(14*e,1,-8-i*16,.8,2,.8,iron);
       b.box(14*e,2,-8-i*16,.87,.3,.87,c,3);
     }
-    arch(b,0,-67,47,35,c);
+    portal(b,l,0,-67,47,35,c,low);
   }
   if(n!==20){
     const signZ=-84;
-    b.box(0,14,signZ,31,3.3,1,black);
-    for(const e of [-1,1])b.box(e*14.6,7,signZ,1.3,14,1.2,steel);
+    berthSign(b,l,signZ,c,low);
     stencil(root,n===30?'03 : 16　　/　　K – 17':n===29?'MANIFEST　/　0099':'BERTH　　'+n+'　　／　　K – 17',0,14,signZ+.54,27,2.1,{plate:null,tone:'#ffe3bb',glow:2.2});
   }
   // Actual hoist lamps rather than emissive particles on the objective.
@@ -437,7 +424,7 @@ export function buildCoast(root,env,plan,b,l,low,rng,kit){
   beacons.frustumCulled=false;moving.add(beacons);
   const m=new T.Matrix4(),lamp=new T.Vector3(1.2,6,.8);
   const oracle=n===21&&typeof window!=='undefined'?ephemeris(root,low):null;
-  const leviathan=n===20&&typeof window!=='undefined'?buildLeviathan(root,low):null;
+  const leviathan=n===20&&typeof window!=='undefined'?buildLeviathan(root,low,env.uniforms?.bulk?.value):null;
   return (r,t)=>{
     oracle?.(r,t);leviathan?.(r);
     for(let i=0;i<6;i++){

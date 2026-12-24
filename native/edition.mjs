@@ -13,10 +13,11 @@ import {hangarEntry} from './hangar-entry.mjs';
 import {preparationAtCut} from './hangar-launch.mjs';
 import {ContractSortie,outfit} from './sortie.mjs';
 import {markTutorial,setTutorialMode,tutorialFinished,trainingAvailable,trainingChapter,trainingReward,trainingIds} from './profile.mjs';
+import {openLogbook,entryLine,dayAway,skipStreak} from './logbook.mjs';
 import {defeatDiagnosis,recommendTraining,trainingResultRows,trainingRewardLabel,trainingStage,trainingSubject,trainingTitle} from './training.mjs';
 import {coachFor} from './tutorial.mjs';
 import {CoachHand} from './coach-hand.mjs';
-import {loadProfile,preserveBeforeMigration,saveKey,backupKey,pendingSaveKey,flightPrefix,campaignBackup,changeCampaign,recoverCampaign,arenaAvailable,arenaPurse,arenaWon,qwenRank,settle as pay,chapterDef,chapterOpen,earnedB,gradeCrossings,recordDecision,finishCrossing,voyageClears,limitBuild,crossingReward} from './profile.mjs';
+import {loadProfile,preserveBeforeMigration,saveKey,backupKey,pendingSaveKey,flightPrefix,campaignBackup,changeCampaign,recoverCampaign,arenaAvailable,arenaPurse,arenaWon,qwenRank,settle as pay,chapterDef,chapterOpen,earnedB,gradeCrossings,recordDecision,finishCrossing,passCrossing,unflown,voyageClears,limitBuild,crossingReward} from './profile.mjs';
 import {qwenArena} from './qwen-arena.mjs';
 import {sampleData} from './benchmark.mjs';
 import {arenaBuilders,generatedArena} from './arena-generator.mjs';
@@ -90,6 +91,9 @@ function open(source,testing=false,select=()=>{}){
     const saved=JSON.parse(source?.getItem(deckKey));
     vrDeck.fast=saved?.fast===true;vrDeck.vignette=saved?.vignette!==false;
   }catch{}
+  // Device notes (logbook.mjs). A day or more since the last one brings the story so far with the next arrival.
+  const book=openLogbook(source);
+  let noted=-Infinity;
   function persist(){
     try{
       if(!stillCurrent()||optionalRead(saveKey)!==activeSave)return false;
@@ -166,6 +170,14 @@ function open(source,testing=false,select=()=>{}){
     select(index);return true;
   },chooseDuel,source);
   const selectedBranches=new Map();
+  const visit=()=>{if(onVoyage&&!testing&&book.visit(Date.now())>=dayAway)hangar.pendingRecap=true;};
+  visit();
+  if(onVoyage&&typeof location!=='undefined'&&new URLSearchParams(location.search).has('recap'))hangar.pendingRecap=true;
+  // SKIP-1: only the chapter that holds the voyage up is counted; replays, the bench, training and the finale are not.
+  const streakOf=run=>{
+    const s=run?.stage,n=s?.episode;
+    return onVoyage&&!testing&&s?.sounding&&!s.trainingId&&!s.arenaRank&&!s.emplacementTest&&n<30&&!journey().includes(n)?n:0;
+  };
   hangar.missionData=id=>stagesByNumber.get(id);
   hangar.chooseBranch=(n,id)=>{if(id)selectedBranches.set(n,id);};
   hangar.arenaData=entry=>arenaStage(entry,arenaWon(p,entry.rank));
@@ -231,7 +243,7 @@ function open(source,testing=false,select=()=>{}){
         if(!source||!changeCampaign(source,checkpointKeys,expected,restore))return false;
       }catch{return false;}
       generation=optionalRead(backupKey);activeSave=optionalRead(saveKey);p=loadProfile(source);
-      hasMute=false;signature='';returnLines=[];returnRun=null;hangar.reset();return true;
+      hasMute=false;signature='';returnLines=[];returnRun=null;book.clearStreak();hangar.pendingRecap=false;hangar.reset();return true;
     },
     beginRetry(run){
       retryProfile=structuredClone(run.stage.loaner?p:{...p,...run.frame.build});
@@ -302,6 +314,22 @@ function open(source,testing=false,select=()=>{}){
       const run=new ContractSortie(s,frame,record,{...options,branch:options?.branch??selectedBranches.get(s.episode)??null,campaignProfile});
       runGenerations.set(run,generation);return run;
     },
+    // Offered on the defeat screen once the same chapter was lost five times running.
+    skipOffered:run=>run?.status==='lost'&&book.losses(streakOf(run)||-1)>=skipStreak,
+    skipChapter(profile,run){
+      if(!api.skipOffered(run)||!stillCurrent()||runGenerations.get(run)!==generation)return false;
+      const prior=p,n=run.stage.episode,saved=optionalRead(saveKey);
+      const latest=saved===activeSave?p:loadProfile(source),draft=structuredClone(latest);
+      if(!passCrossing(draft,n,run.route?.branch,run.route?.decision))return false;
+      const was=activeSave;activeSave=saved;p=draft;
+      if(!persist()){p=prior;activeSave=was;sync(profile);return false;}
+      book.clearStreak();returnRun=null;returnLines=[];
+      hangar.pendingNotice=n+1;
+      sync(profile);return saveFlight(storage,profile);
+    },
+    vrStep:step=>book.vrStep(step,Date.now()),
+    vrEnd:result=>book.vrEnd(result,Date.now()),
+    vrLine:()=>entryLine(book.vr),
     settle(profile,run){
       if(!stillCurrent()||runGenerations.has(run)&&runGenerations.get(run)!==generation)return false;
       const seen=[...(p.tutorial?.seen??[])];
@@ -309,7 +337,8 @@ function open(source,testing=false,select=()=>{}){
       // Steps seen in earlier sorties of this session (a loss writes nothing) and an unsaved choice join this save.
       for(const id of seen)markTutorial(p,id);
       if(tutorialChoice)setTutorialMode(p,tutorialChoice);
-      const r=run.ledger,first=!p.contracts[r.contractId]?.clears,saved=latest.history.includes(r.id);
+      const r=run.ledger,first=unflown(p,r.contractId),saved=latest.history.includes(r.id);
+      if(run.status==='won'&&streakOf(run))book.clearStreak();
       // Steps seen in this sortie survive the reload above and are saved with the win.
       for(const id of run.tutorial?.completed??[])markTutorial(p,id);
       if(run.tutorial?.stopped)setTutorialMode(p,'off');
@@ -419,7 +448,7 @@ function open(source,testing=false,select=()=>{}){
       const next=r.contractId+1;
       if(!run.stage.sounding&&next<=30&&!stagesByNumber.has(next))report.details.push(row(next+'장 의뢰','작전 준비 중'));
       report.summary.at(-1).value=fmt(r.net)+' CR';report.message=run.stage.radio.clear.slice(0,2).join('　');
-      const first=!p.contracts[r.contractId]?.clears;
+      const first=unflown(p,r.contractId);
       const announced=report.details.find(item=>item.label==='해금')?.value.split(' · ')??[];
       if(first){
       const courses=trainingIds.filter(id=>trainingChapter[id]===r.contractId&&!trainingAvailable(p,id));
@@ -447,6 +476,8 @@ function open(source,testing=false,select=()=>{}){
       for(const key of returnLines.splice(0))returnRun.radio(key);
     },
     failure(run){
+      const held=streakOf(run);
+      if(held)book.lost(held);
       if(run.recommendedTraining!==undefined&&p.training.recommended!==run.recommendedTraining){
         const previous=p.training.recommended;
         p.training.recommended=run.recommendedTraining;
@@ -480,6 +511,7 @@ function open(source,testing=false,select=()=>{}){
         mode==='intro'&&!run?.openingPaused||mode==='dock'&&run?.status!=='active'||channel?.retiring;
       const dt=radioStamp===null?0:Math.max(0,(stamp-radioStamp)/1000);
       radioStamp=stamp;
+      if(stamp-noted>60000){noted=stamp;visit();}
       if(advancing)channel?.advance(dt);
       if(failedRadio&&(!advancing||channel!==failedRadio))failedRadio.advance(dt);
       if(failedRadio&&!failedRadio.busy)failedRadio=null;

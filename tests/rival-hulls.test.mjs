@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,stat} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 process.env.RAVEN_SERIES='return';
 // Only names are read here; no picture has to load.
 const blank=()=>({addEventListener(){},removeEventListener(){},setAttribute(){},style:{}});
 globalThis.document??={createElementNS:blank,createElement:blank};
 const {stages}=await import('../dist/src/raven/missions.mjs');
 const {headline,entranceCamera,hushSeconds}=await import('../dist/src/raven/boss-hush.mjs');
-const {hullCatalog,emblemCell}=await import('../dist/src/render/rival-catalog.mjs');
+const {hullCatalog,emblemCell,lineHull}=await import('../dist/src/render/rival-catalog.mjs');
 const {pilotFrames}=await import('../dist/src/raven/adversaries.mjs');
 const {parseHull}=await import('../dist/src/render/rival-hull.mjs');
 const home=new URL('../dist/assets/flight/rivals/',import.meta.url),ids=[...new Set(Object.values(hullCatalog).map(row=>row.hull))];
@@ -17,12 +17,14 @@ test('Every named hull ships whole at three ranges, inside the headset budget',a
   for(const id of ids){
     let heavy=0;
     for(const level of [0,1,2]){
-      const data=await readFile(new URL(id+'-'+level+'.bin',home)),{head,geometry}=parseHull(data.buffer.slice(data.byteOffset,data.byteOffset+data.length));
+      const data=await readFile(new URL(id+'-'+level+'.bin',home)),{head,geometry,pictures}=parseHull(data.buffer.slice(data.byteOffset,data.byteOffset+data.length));
       assert.equal(head.id,id);assert.ok(head.indices/3<=most[level],id+' '+head.indices/3);
       const at=geometry.attributes.position;for(let i=0;i<at.count;i+=97)assert.ok([at.getX(i),at.getY(i),at.getZ(i)].every(v=>Math.abs(v)<=1),id);
       assert.ok(geometry.index.array.every(i=>i<at.count),id);
       if(!level)assert.ok(head.lamps.length>=1&&head.lamps.length<=14,id+' lamps '+head.lamps.length);
-      for(const part of level===2?['a']:['a','b','c'])heavy+=(await stat(new URL(id+'-'+level+'-'+part+'.webp',home))).size;
+      // Colour, relief and surface travel behind the mesh in the same file. The far level carries colour alone.
+      assert.equal(pictures.length,level===2?1:3,id);
+      for(const p of pictures)assert.deepEqual([p.subarray(0,4),p.subarray(8,12)].map(b=>String.fromCharCode(...b)),['RIFF','WEBP'],id+'-'+level);
       heavy+=data.length;
     }
     assert.ok(heavy<6e6,id+' '+heavy);
@@ -41,6 +43,18 @@ test('Every named pilot of the campaign brings a machine and a mark of its own',
     if(!spec||spec.giant||!spec.ace&&spec.model!=='rival-breakwater')continue;
     if(headline({...u,hp:1,faction:'enemy',spec,radius:u.radius??spec.radius}))assert.ok(hullCatalog[spec.model],s.episode+' '+spec.name+' '+spec.model);
   }
+});
+test('Every line machine that holds a gate wears its own hull, inside the space its rules let a round reach',()=>{
+  const worn=new Set();
+  for(const s of stages)for(const w of s.waves??[])for(const u of w.units){
+    const spec=s.enemies[u.type];
+    if(!spec?.boss||spec.model!=='bulwark'||spec.giant||spec.fieldModel)continue;
+    const own=lineHull(u.type,spec);
+    if(!(spec.speed>0)){assert.equal(own,null,s.episode+' '+spec.name);continue;}
+    assert.ok(own,s.episode+' '+spec.name);worn.add(own);
+    assert.ok(hullCatalog[own].stature<=2*(u.center??spec.center??5.1),own);
+  }
+  assert.deepEqual([...worn].sort(),['line-battery','line-customs','line-hauler']);
 });
 test('The entrance camera takes the other flank when a building stands in the way, and keeps it',()=>{
   const wall=entry=>({groundEntry:(a,b)=>entry(a,b)?.5:Infinity,solids:[],ramps:[],decks:[]});

@@ -49,8 +49,6 @@ def contract_view(source):
          b"life:this.run.stage.episode===8?.095:.11,max:this.run.stage.episode===8?.095:.11,size:3.8,color:e.color??0xffc188"),
         (b"this.optics.lightBeam(e.pos,e.end,diameter,color,life);",
          b"this.optics.lightBeam(e.pos,e.end,diameter,e.color??color,life);"),
-        (b"this.fx.push({kind:'flash',p:{...e.pos},life:.24,max:.24,color,size:visual*(xr?1.85:2.65)});",
-         b"const flashLife=this.run.stage.episode===8?.095:.24;this.fx.push({kind:'flash',p:{...e.pos},life:flashLife,max:flashLife,color,size:visual*(xr?1.85:2.65)});"),
         (b"if(run.time>=this.dustAt && a.grounded",
          b"if(run.stage.episode!==8&&run.time>=this.dustAt && a.grounded"),
         (b"const retreat=compactRavenEffects&&",
@@ -71,8 +69,8 @@ def contract_view(source):
          b"const ordnanceRun=run.stage.episode===8&&run.projectiles.some(p=>p.ink)?"+eol+
          b"      Object.assign(Object.create(run),{projectiles:run.projectiles.filter(p=>!p.ink)}):run;"+eol+
          b"    this.ordnance.update(this,ordnanceRun,this.quality==='low'||xr,this.lowMotion);"),
-        (b"const fov=(this.camera.aspect<1.5?69:62)+(this.assaultVisual??0)*8;",
-         b"const fov=(run.stage.mission?.cameraFov?.(run)||boss&&anchor.fov||(this.camera.aspect<1.5?69:62))+(this.assaultVisual??0)*8;"),
+        (b"const fov=(this.camera.aspect<1.5?69:62)+(this.assaultVisual??0)*8+squat*10;",
+         b"const fov=(run.stage.mission?.cameraFov?.(run)||boss&&anchor.fov||(this.camera.aspect<1.5?69:62))+(this.assaultVisual??0)*8+squat*10;"),
     )
     for original,replacement in changes:
         assert source.count(original)==1, original
@@ -416,6 +414,7 @@ function watchSteady(stamp){
       if(session)await flight.wait(steadyFrames(session.frameRate));
       readyMark(100,'출격 준비 완료');
       flight.readyAt=performance.now();
+      edition.launchOutside(view);
       edition.releaseLaunch();
       await flight.wait(launch);
       const delivered=edition.launchBriefed();
@@ -535,7 +534,8 @@ def build(dev=False):
     with tempfile.TemporaryDirectory(prefix="gulf-raven-", dir=ROOT) as tmp:
         dest=Path(tmp)/'site'
         shutil.copytree(GULF/'base',dest)
-        shutil.copytree(ROOT/'assets',dest/'assets')
+        # The ten-to-a-sheet probes ship; the single ones behind them stay for the tests.
+        shutil.copytree(ROOT/'assets',dest/'assets',ignore=shutil.ignore_patterns('radiance[0-9][0-9].webp'))
         # Everything already in the shipped ZIP is authoritative. Overlay only native
         # campaign integration points, so unrelated working-tree experiments stay out.
         connections = [
@@ -563,7 +563,7 @@ def build(dev=False):
             # TURRET-VISUAL: turret part rigs, world telegraphs, smoke ribbons and the projectile display hints.
             "render/turret-models", "render/turret-warnings", "render/smoke-ribbons", "render/ordnance", "render/plasma-shot", "render/bit-drones", "render/optics",
             # RIVAL-HULL: the named machines, their hinges, sockets and lamps.
-            "render/rival-catalog", "render/rival-stance", "render/rival-sockets", "render/rival-hull",
+            "render/rival-catalog", "render/rival-stance", "render/rival-sockets", "render/rival-hull", "render/place-light", "render/fire-light", "render/plain-tone", "render/instances", "render/air-dust", "render/burn-marks", "render/wreck-rest", "render/lamp-chart", "render/cutaway", "render/armor-scrap",
             # DISPLAY-SCALE: cockpit units (x3 m, km/h) in the frame sheet and the generated objective/feature text.
             "ui/frame-specs", "content/campaign/mission-rhythm", "content/campaign/support-plans",
             # MISSILE-2: launch mode table of the guided weapons (vertical / front).

@@ -442,6 +442,10 @@ export function crossingStage(d){
       const water=this.groundHeight();
       return a.y<=water?0:b.y>water?relief:Math.min(relief,(a.y-water)/(a.y-b.y));
     },
+    // Is this point over open water? A hull hovers there, but nothing can lie on it.
+    afloat(a,floor){
+      return floor<=(plan.floor?.(this,a)??-1.83)+.05&&!plan.decks.some(deck=>inside(a,deck));
+    },
     supportHeight(a){
       for(const deck of plan.decks)if(inside(a,deck)){
         const top=deck.y+(this.pressure?.height(a.x,a.z)??0);

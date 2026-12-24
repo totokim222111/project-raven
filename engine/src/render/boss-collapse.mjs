@@ -86,6 +86,8 @@ export function fractureHinges(rig,collapse){
 }
 
 export function separatedParts(rig,collapse){
+  // A hull is sawn at its joints and every piece is closed, so limbs can tear off: an arm, a back unit, the other forearm.
+  if(rig.hull)return collapse?.shed?[]:[rig.arms[1],rig.fins[0],rig.forearms[0]];
   const c=rig.campaign;
   if(collapse&&c){
     if(c.rings.length)return c.rings.slice(-2);

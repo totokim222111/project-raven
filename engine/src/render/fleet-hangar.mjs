@@ -1,5 +1,6 @@
 import {prepareCanvas} from './xr-budget.mjs';
 import {renderStereoScene} from './xr-resources.mjs';
+import {drawPlain,hallAir} from './plain-tone.mjs';
 import {pace} from './frame-budget.mjs';
 import * as T from 'three';
 import {berths,offices,stations,newWalk,nearbyStation,walkFloor,visitStation,moveRavenFloor,walkRavenFloor,ravenSnap} from '../engine/hangar-floor.mjs';
@@ -299,7 +300,7 @@ export class FleetHangar{
         const prepKey=(this.outfit?.id??'')+'|'+(p.equipment?.id??'')+'|'+(config.station??'')+'|'+this.hulls.length;
         const needPrep=this.stereoPrepKey!==prepKey;
         this.stereoPrepKey=prepKey;
-        renderStereoScene(renderer,this.scene,this.camera,null,needPrep);
+        drawPlain(renderer,hallAir,()=>renderStereoScene(renderer,this.scene,this.camera,null,needPrep));
         return;
       }
       if(w.module)w.module.visible=false;
@@ -387,7 +388,7 @@ export class FleetHangar{
     for(const [i,door] of this.hall.doors.entries())door.position.x=(i?1:-1)*(5.83+3.12*launch);
     if(renderer.xr.isPresenting)prepareCanvas(renderer,panel.texture);
     if(prepareOnly)return;
-    renderStereoScene(renderer,this.scene,this.camera,null,!!config);
+    drawPlain(renderer,hallAir,()=>renderStereoScene(renderer,this.scene,this.camera,null,!!config));
   }
   draw(renderer,p,dt,reduced,input){
     if(this.single){this.drawPlayerHangar(renderer,p,dt,reduced,input);return;}
@@ -435,7 +436,7 @@ export class FleetHangar{
     for(let i=0;i<2;i++)this.hall.doors[i].position.x=(i?1:-1)*(5.83+3.12*(reduced?Number(t>.5):t*t*(3-2*t)));
     this.warp=Math.max(0,(this.warp||0)-dt);
     if(xr.isPresenting&&card)prepareCanvas(renderer,panel.texture);
-    renderStereoScene(renderer,this.scene,this.camera);
+    drawPlain(renderer,hallAir,()=>renderStereoScene(renderer,this.scene,this.camera));
   }
   dispose(){
     this.closed=true;this.partDisplay?.removeFromParent();this.space?.removeEventListener?.('reset',this.resetTracking);

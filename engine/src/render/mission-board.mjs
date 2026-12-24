@@ -58,6 +58,17 @@ function wrap(ctx,value,width){
   return lines;
 }
 
+// A label in two lines: at its middle dot where both parts fit into `room`, else into about the same length.
+function halves(ctx,label,room=0){
+  const dot=label.split(' · ');
+  if(dot.length===2&&dot.every(t=>ctx.measureText(t).width<=room))return dot;
+  const words=label.split(' ');let best=[label],least=Infinity;
+  for(let i=1;i<words.length;i++){
+    const pair=[words.slice(0,i).join(' '),words.slice(i).join(' ')],w=Math.max(...pair.map(t=>ctx.measureText(t).width));
+    if(w<least){least=w;best=pair;}
+  }
+  return best;
+}
 function ellipsis(ctx,value,width){
   if(ctx.measureText(value).width<=width)return value;
   while(value&&ctx.measureText(value+'…').width>width)value=value.slice(0,-1);
@@ -191,19 +202,41 @@ export class MissionBoard{
     this.iconPaper.texture.needsUpdate=true;
   }
   drawButtons(items,y,h,accent,pad=margin,prompt){
-    const ctx=this.ctx,gap=12,w=(W-2*pad-(items.length-1)*gap)/items.length;
-    items.forEach(({action,label},i)=>{
-      const x=pad+i*(w+gap),over=action===this.left||action===this.right,primary=action==='confirm';
+    const ctx=this.ctx,gap=12,room=W-2*pad-(items.length-1)*gap,even=room/items.length,most=this.compact?53:38;
+    const cells=items.map(({action,label})=>{
+      const hint=prompt&&['confirm','back'].includes(action)&&interactionIcon({action},prompt.interactionDevice);
+      const iconWidth=hint&&hint.device!=='touch'?100:0;
+      return {action,label,hint,iconWidth,w:even,lines:[label],size:fit(ctx,label,most,25,even-18-iconWidth,680)};
+    });
+    // A row that would crush its longest label gives each button the room its own words need, all in one size, and
+    // breaks the long ones in two before the letters get small.
+    if(cells.some(c=>c.size<31)){
+      const spare=(size,two)=>{
+        ctx.font='680 '+size+'px '+type;let sum=0;
+        for(const c of cells){
+          c.size=size;c.lines=two&&ctx.measureText(c.label).width>size*5?halves(ctx,c.label):[c.label];
+          c.w=18+c.iconWidth+Math.max(...c.lines.map(t=>ctx.measureText(t).width));sum+=c.w;
+        }
+        return (room-sum)/cells.length;
+      };
+      let size=most,left=-1;
+      while(size>=31&&(left=spare(size,false))<0)size--;
+      if(left<0){size=Math.min(most,Math.floor(h/2.65));while((left=spare(size,true))<0&&size>22)size--;}
+      for(const c of cells)c.w+=left;
+    }
+    let x=pad;
+    for(const {action,hint,iconWidth,w,lines,size} of cells){
+      const over=action===this.left||action===this.right,primary=action==='confirm';
       this.regions.push({action,x,y:y/this.contentScale,w,h:h/this.contentScale});
       ctx.fillStyle=over?this.focusColor(action):primary?'#285956':'#203a42';ctx.fillRect(x,y,w,h);
       ctx.fillStyle=over?'#ecf3e9':primary?accent:'#67858a';ctx.fillRect(x,y+h-4,w,4);
-      const hint=prompt&&['confirm','back'].includes(action)&&interactionIcon({action},prompt.interactionDevice);
-      const iconWidth=hint&&hint.device!=='touch'?100:0;
       if(iconWidth)this.buttonIcons.push({x:x+9,y:y+(h-54)/2,hint});
       if(hint?.device==='touch'){ctx.strokeStyle='#F59E0B';ctx.lineWidth=3;ctx.strokeRect(x+3,y+3,w-6,h-6);}
-      const size=fit(ctx,label,this.compact?53:38,25,w-18-iconWidth,680);
-      ctx.textAlign='center';ctx.fillStyle=over?'#0a2830':'#edf6f3';ctx.fillText(label,x+(w+iconWidth)*.5,y+(h-size)*.44,w-18-iconWidth);ctx.textAlign='left';
-    });
+      ctx.font='680 '+size+'px '+type;ctx.textAlign='center';ctx.fillStyle=over?'#0a2830':'#edf6f3';
+      const lead=size*1.14;
+      lines.forEach((line,i)=>ctx.fillText(line,x+(w+iconWidth)*.5,y+(h-size-lead*(lines.length-1))*.44+lead*i,w-14-iconWidth));
+      ctx.textAlign='left';x+=w+gap;
+    }
   }
   drawHangar(p,left,right){
     const c=this.ctx,pad=43,inner=W-pad*2,edge=W-pad,accent='#f5a35b',ink='#edf5f1',muted='#b6ced0';
@@ -526,14 +559,19 @@ export class MissionBoard{
           ctx.fillStyle=featured?'#5b452f':'#2f4953';ctx.fillRect(x,rowY,wide,featured?2:1);
           if(featured){ctx.fillStyle='#211f1d';ctx.fillRect(x,rowY+2,wide,pitch-3);}
           const labelSize=label==='해금'?wide*.16:p.settlement.trace&&col===1?wide*.27:wide*.46;
-          fit(ctx,label,27*lineScale,20*lineScale,labelSize,620);ctx.fillStyle=featured?'#ffc490':'#aec6c9';ctx.fillText(label,x+7,rowY+8*lineScale);
+          // A long name may use whatever the figure beside it leaves free.
+          ctx.font='700 '+(featured?32:29)+'px '+type;
+          const nameRoom=reveal?labelSize:Math.max(labelSize,wide-ctx.measureText(value).width-34);
+          fit(ctx,label,27*lineScale,20*lineScale,nameRoom,620);ctx.fillStyle=featured?'#ffc490':'#aec6c9';ctx.fillText(label,x+7,rowY+8*lineScale);
           if(meter!=null){
             ctx.fillStyle='#38525a';ctx.fillRect(x+wide*.48,rowY+15,wide*.32,4);
             ctx.fillStyle='#83e5d8';ctx.fillRect(x+wide*.48,rowY+15,wide*.32*meter,4);
           }
-          fit(ctx,value,(featured?32:29)*lineScale,18*lineScale,wide-labelSize-18,700);
+          const size=fit(ctx,value,(featured?32:29)*lineScale,18*lineScale,wide-labelSize-18,700);
           ctx.fillStyle=featured||value.startsWith('−')?'#ffe3ac':'#f1f4f0';ctx.textAlign='right';
-          ctx.fillText(value,x+wide-7,rowY+6*lineScale,wide-labelSize-18);ctx.textAlign='left';
+          // Advice is a sentence: in two lines it stays as large as its label.
+          let pair=null;if(size<23&&!reveal&&pitch>=50){ctx.font='700 23px '+type;pair=halves(ctx,value,wide-labelSize-18);}
+          (pair??[value]).forEach((line,i)=>ctx.fillText(line,x+wide-7,rowY+(pair?3+26*i:6*lineScale),wide-labelSize-18));ctx.textAlign='left';
         });
       });
     }else rows.forEach((r,i)=>{

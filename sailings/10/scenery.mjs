@@ -40,11 +40,7 @@ export function build(root,env,plan,b,l,low,rng,kit){
   // Side bunkers & pier sheds matching mission colliders
   for(const s of [-1,1]){
     b.box(s*54,6,-8,14,12,22,hullTone);
-    b.box(s*54,12.5,-8,14.8,1.0,22.8,steel);
     b.box(s*38,12,-78,12,24,12,steel);
-    b.box(s*38,24.6,-78,13.5,1.2,13.5,rust);
-    b.box(s*38,26.2,-78,.7,1.4,.7,amber,4.2);
-    if(!low)l.add(s*38,26.4,-78,amber,5.5,3.8);
   }
   b.box(0,4,-12,16,8,10,hullTone);
 
@@ -52,7 +48,7 @@ export function build(root,env,plan,b,l,low,rng,kit){
   const cTints=[0x466d82,0xb4573a,0x557355,0xc68b40];
   for(const [i,[x,z,ry]] of [
     [-56,-36,0],[-20,-80,PI*.5],[22,-80,PI*.5],[56,-32,0],
-    [-28,-12,0],[28,-12,0],[-30,48,PI*.5],[30,48,PI*.5]
+    [-28,-12,0],[28,-12,0],[-30,34,PI*.5],[30,34,PI*.5]
   ].entries()){
     kit.add('container_40',x,0,z,{ry,tint:cTints[i%cTints.length]});
   }

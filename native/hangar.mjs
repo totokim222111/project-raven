@@ -7,12 +7,12 @@ import {displacedSlot,setTutorialMode,trainingAvailable,trainingChapter,training
 import {trainingPlace,trainingRewardLabel,trainingSubject,trainingSubjects} from './training.mjs';
 import {turretRangeChecks,turretRangeKinds,turretRangeRow} from './stage-turret-test.mjs';
 import {terms} from '../ui/control-terms.mjs';
-import {voyageClears,modelGrade,chapterDef,chapterPreview,arenaAvailable,arenaPurse,arenaWon,hiddenArenaUnlocked,isHiddenArenaRank,resolveEndingRoute,decisionOpen,bProgress,buildStats,guardrailChallenge,highwayChallenge,loadLoadout,qwenRank,repairCapacity,saveLoadout} from './profile.mjs';
+import {voyageClears,passedBy,modelGrade,chapterDef,chapterPreview,arenaAvailable,arenaPurse,arenaWon,hiddenArenaUnlocked,isHiddenArenaRank,resolveEndingRoute,decisionOpen,bProgress,buildStats,guardrailChallenge,highwayChallenge,loadLoadout,qwenRank,repairCapacity,saveLoadout} from './profile.mjs';
 import {originalPortrait} from './portraits.mjs';
 import {HangarLife,hangarNews,hangarStatus,upgradeSteps} from './hangar-life.mjs';
 import {benchLabel,benchGrade,standing,guideCard} from './benchmark.mjs';
 import {HangarLaunch,objectives,threats} from './hangar-launch.mjs';
-import {dispatchCopy,arrivals,approach,situation} from './port-call.mjs';
+import {dispatchCopy,arrivals,approach,situation,recapCard,recapLines} from './port-call.mjs';
 import {act1Card,act1Summary,mailbox,mailCard,mailTabs,markAct1Shown,markMailRead} from './hangar-mail.mjs';
 import {drawInteractionIcon} from '../ui/interaction-icon.mjs';
 import {bossShortName,bossTraits} from './boss-combat.mjs';
@@ -158,7 +158,7 @@ const traitLine=t=>({...line('',t.name,traitChips(t).map(([,text])=>text).join('
 export const iconMarkup=(key,kind='')=>!key?'':'<svg class="raven-icon '+kind+(key==='shield'?' raven-gold-shield':key==='whale'?' raven-whale':'')+'" aria-hidden="true" viewBox="0 0 20 20"><path d="'+(menuIcons[key]??menuIcons.operations)+'"/></svg>';
 const progressOf=p=>returnLine?voyageClears(p):p.clearedStages;
 export function contractStatus(p,c,available){
-  if(available(c.number))return progressOf(p).includes(c.number)?'재출격 가능':'출격 가능';
+  if(available(c.number))return !progressOf(p).includes(c.number)?'출격 가능':passedBy(p,c.number)?'건너뜀':'재출격 가능';
   // COMMON-0: which cleared chapters show this locked chapter's briefing is registry data (previewAfter).
   return chapterPreview(p,c.number)?'작전 준비 중':'미개방';
 }
@@ -223,6 +223,7 @@ export class Hangar{
       this.restoreTab('operations');
     }
     if(!returning)this.pendingNotice=null;
+    if(!returning&&this.recall())return;
     const summary=act1Summary(p,this.mailReader);
     if(summary.complete&&!summary.shown)this.open('act1',summary);
     else if(returnLine&&this.trainingNotice())return;
@@ -231,6 +232,13 @@ export class Hangar{
     else if(this.receiveNotice())return;
     else if(this.unified&&this.mode==='console'){this.restoreTab(this.lastTab);this.welcome();}
     else this.reset();
+  }
+  // RECAP-1: after a day or more away the story so far comes before the usual arrival.
+  recall(){
+    const p=this.profile(),n=Math.max(0,...progressOf(p)),c=contracts[n-1];
+    if(!this.pendingRecap||!returnLine||this.retry||!c||!recapLines(c,this.activeBranch(c,p,null)))return false;
+    this.open('act1',{recap:n});
+    return true;
   }
   trainingNotice(){
     const p=this.profile(),n=p.trainingNotice;
@@ -345,7 +353,7 @@ export class Hangar{
     const branch=locked?null:this.activeBranch(c,p,state);
     return {kind:'mission',title:branch?.title??c.displayTitle??c.title,kicker:branch?branch.code:'의뢰 '+orderNumber(c),image:contractArt(c),
       sponsor:branch?.client??clients(c.number),reward:c.baseCR?fmt(c.baseCR)+' CR':'',
-      status:locked?status:cleared?'첫 클리어 완료':'첫 클리어 전',
+      status:locked?status:cleared&&!passedBy(p,c.number)?'첫 클리어 완료':'첫 클리어 전',
       gate:locked?(status==='미개방'?contractGate(c):status):'',locked,...(branch?{branch}:{})};
   }
   walkMission(){
@@ -707,6 +715,10 @@ export class Hangar{
       bulletin:this.life.news??hangarNews(p)[0],silverhand:this.life.call};
     if(screen==='act1'){
       if(id.guide)return Object.assign(model,guideCard(id.guide,p,trainingSubjects.map(s=>({...s,unlock:trainingChapter[s.id]})),row));
+      if(id.recap){
+        const c=contracts[id.recap-1],next=contracts[id.recap];
+        return Object.assign(model,recapCard(c,this.activeBranch(c,p,null),next,this.activeBranch(next,p,null),row));
+      }
       if(id.notice){
         const c=contracts[id.notice-1];
         return Object.assign(model,arrivals(c,this.activeBranch(c,p),c.branches?.filter(b=>decisionOpen(p,b.id))??[],row));
@@ -1575,14 +1587,17 @@ export class Hangar{
         }
         env.cue('confirm');env.draw(true);return;
       }
-      if(id.notice){
+      if(id.notice||id.recap){
+        const n=id.notice??id.recap+1;
+        if(id.recap)this.pendingRecap=false;
         this.reset();
         if(action==='act1/orders'){
           this.mode='console';this.tabStates.delete('operations');
           const state=this.restoreTab('operations');
-          Object.assign(state,{act:contracts[id.notice-1].act,column:1,launchConfirm:false,recenter:true});
-          this.jump('orders/'+id.notice);this.operation(id.notice);
-        }else if(this.unified&&this.mode==='console')this.restoreTab(this.lastTab);
+          Object.assign(state,{act:contracts[n-1].act,column:1,launchConfirm:false,recenter:true});
+          this.jump('orders/'+n);this.operation(n);
+        }else if(id.recap)this.begin();
+        else if(this.unified&&this.mode==='console')this.restoreTab(this.lastTab);
         env.cue(action==='act1/orders'?'confirm':'hangarBack');env.draw(true);return;
       }
       const training=action==='act1/training',previous={act1Shown:p.act1Shown,actsShown:[...(p.actsShown??[])],introduced:p.training?.introduced};

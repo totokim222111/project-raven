@@ -1,9 +1,8 @@
-import {patina} from '../patina.mjs';
 import * as T from 'three';
 import {stencil} from '../tide-surface.mjs';
-import {buildCamel,poseCamel} from '../camel-kit.mjs';
-import {suspension} from '../planetary.mjs';
-import {legsOf} from '../camel-layout.mjs';
+import {loadFortress} from '../c02-armour.mjs';
+import {kneeling,kneelPads,legsOf} from '../camel-layout.mjs';
+import {colossi} from '../colossus.mjs';
 import {SCALE,C02_ID,C02_ORIGIN,C02_LEGS} from './mission.mjs';
 
 const {PI}=Math;
@@ -92,42 +91,34 @@ export function build(root,env,plan,b,l,low,rng,kit){
   iceLock(b,l,low);
   b.box(0,14,-87.3,30,3.0,.4,ink);
   stencil(root,'북부 설원 전선　·　C-02 다큰낙타 진격로',0,14,-87,26,1.5,{plate:null,tone:'#9ef4ff',glow:2.6});
-  l.add(0,12,-46,frostGlow,14,10);
 
-  for(const [x,z,ry] of [[-22,58,PI*.5],[22,58,-PI*.5],[-66,-22,0],[66,-22,PI]]){
+  for(const [x,z,ry] of [[-20.6,58,PI*.5],[20.6,58,-PI*.5],[-66,-22,0],[66,-22,PI]]){
     kit.add('floodlight_mast',x,0,z,{ry});
   }
-  for(const [x,z] of [[-22,52],[22,52],[-22,70],[22,70]]){
+  for(const [x,z] of [[-20.6,52],[20.6,52],[-20.6,70],[20.6,70]]){
     kit.add('barrier_jersey',x,0,z,{ry:0});
   }
 
-  // Attach real skinned C-02 Camel GLB at runtime (Node-safe: skipped during solid baking)
+  // C-02 arrives with the armour of the sortie (never while the solids are baked, which has no window).
   const shade=new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:'varying vec2 v; void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.012,.023,.035,.78*(1.-smoothstep(.18,1.,dot(v,v))));}'});
-  const feet=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shade,5);
+  const feet=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shade,5);
   feet.frustumCulled=false;feet.visible=false;root.add(feet);
-  const matrix=new T.Matrix4();
-  let drive=null,camel=null,closed=false,wreck=null;
+  const matrix=new T.Matrix4(),aim=new T.Vector3();
+  let camel=null,closed=false,wreck=null;
+  const cast={on:false,x:0,z:0,reach:34};colossi.add(cast);
   const prevPrepare=root.userData.prepareEquipment;
   root.userData.prepareEquipment=async(isCompact,renderer)=>{
     await prevPrepare?.(isCompact,renderer);
-    if(typeof window==='undefined')return;
-    if(!camel){
-      camel=buildCamel();
-      root.add(camel.root);
-      await camel.ready;
-      if(!closed){
-        drive=suspension(camel,low);
-        if(camel.glb)patina(camel.mesh.material,low,'ice','camel');
-      }
-      if(closed){root.remove(camel.root);camel=null;}
-    }
+    if(typeof window==='undefined'||camel)return;
+    const made=await loadFortress(low);
+    if(closed||camel){made.dispose();return;}
+    camel=made;root.add(camel.group);camel.prepare(renderer);
   };
   const prevRetire=root.userData.retireLandscape;
   root.userData.retireLandscape=()=>{
-    closed=true;drive?.dispose();
-    if(camel){root.remove(camel.root);camel=null;}
+    closed=true;colossi.delete(cast);camel?.dispose();camel=null;
     prevRetire?.();
   };
 
@@ -135,21 +126,20 @@ export function build(root,env,plan,b,l,low,rng,kit){
     if(!camel)return;
     const u=run.units?.find(v=>v.id===C02_ID);
     const live=Boolean(u&&u.hp>0&&!u.departed);
-    if(u&&u.hp<=0&&!wreck)wreck={x:u.x,z:u.z,yaw:u.yaw,at:t};
+    if(u&&u.hp<=0&&!wreck)wreck={x:u.x,z:u.z,yaw:u.yaw,crouch:u.crouch??0,at:t,pads:structuredClone(u.pads??null)};
     const broken=new Set(C02_LEGS.filter(q=>run.route?.brokenLegs?.has(q.id)||wreck).map(q=>q.key));
-    const collapse=wreck?Math.min(1,(t-wreck.at)/2.4):0;
+    const collapse=wreck?Math.min(1,(t-wreck.at)/2.4):0,fall=collapse*collapse*(3-2*collapse);
     const f={
       x:live?u.x:wreck?wreck.x:C02_ORIGIN.x,
       z:live?u.z:wreck?wreck.z:C02_ORIGIN.z,
       yaw:live?u.yaw:wreck?wreck.yaw:2.68,
-      pads:live?u.pads:null,
+      pads:live?u.pads:wreck?kneelPads(wreck.pads,fall):null,
       gait:live?(u.gait??0):0,
-      heave:0,crouch:live?(u.crouch??0):collapse*10,
+      heave:0,crouch:live?(u.crouch??0):wreck?wreck.crouch+(kneeling-wreck.crouch)*fall:0,
       broken,coreOpen:Boolean(live&&u.coreOpen),
-      coreRise:live&&u.coreOpen?3.2:0,collapse,
     };
     const legs=legsOf(f);
-    camel.root.scale.setScalar(SCALE);
+    cast.on=true;cast.x=f.x;cast.z=f.z;
     feet.visible=true;
     const cos=Math.cos(f.yaw),sin=Math.sin(f.yaw);
     for(const [i,{foot}] of legs.entries()){
@@ -158,9 +148,10 @@ export function build(root,env,plan,b,l,low,rng,kit){
     }
     feet.setMatrixAt(4,matrix.makeScale(49,1,52).setPosition(f.x+4,.063,f.z+6));
     feet.instanceMatrix.needsUpdate=true;
-    poseCamel(camel,f,legs,{shutter:f.coreOpen?1:0,hatch:f.coreOpen?1:0,coreRise:f.coreRise,collapse});
-    drive?.update(f,t,u);
-    camel.state.clock.value=t;
-    camel.state.frost.value=live&&u.duelCombat?.attack?.key==='blizzard'?.8:.18;
+    const pilot=run.actor;
+    if(pilot)aim.set(pilot.x,(pilot.y??0)+2.4,pilot.z);
+    camel.update(f,legs,t,u,{broken,collapse:fall,dead:Boolean(wreck),stoppedAt:wreck?.at,target:pilot?aim:null,
+      attack:live?u.duelCombat?.attack:null,picked:C02_LEGS.find(q=>q.id===run.target?.id)?.key,
+      crews:C02_LEGS.map(q=>run.units?.find(v=>v.id===q.id))});
   };
 }

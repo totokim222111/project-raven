@@ -94,7 +94,8 @@ function bakeNodeToAlloy(node){
       norm.push(n.x,n.y,n.z);
       const u=uvAttr?uvAttr.getX(i)-minU:0;
       const vv=uvAttr?uvAttr.getY(i)-minV:0;
-      plates.push(u,vv,spanU,spanV);
+      // Lit parts carry a sign instead of a face size: their span covers the whole model.
+      plates.push(u,vv,mode>1&&mode<50?-spanU:spanU,spanV);
       alloy.push(r,gCol,bCol,mode);
     }
     if(g.index){

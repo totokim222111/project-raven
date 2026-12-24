@@ -47,7 +47,8 @@ export function serviceFrame(b,z){
       for(let m=0;m<5;m++)box(b,i*2.042,2.421,zz-.205+m*.101,.524,.022,.064,dark);
       for(const x of [1.76,2.883])box(b,i*x,2.601,zz+.228,.032,.409,.032,steel);
       b.link([i*2.931,1.725,zz],[i*1.957,2.33,zz],.079,iron);
-      if(k===1)box(b,i*1.803,2.299,zz,.079,.043,.435,lamp,.72);
+      // Its lower edge stays above the sight line from the seat past the plate, or its side draws a hairline.
+      if(k===1)box(b,i*1.803,2.318,zz,.079,.043,.435,lamp,.72);
     }
     for(const x of [1.76,2.883])for(const h of [2.475,2.667,2.816])
       box(b,i*x,h,z-1.535,.036,.03,1.564,h===2.816?mark:light);
@@ -64,7 +65,8 @@ export function serviceFrame(b,z){
       box(b,i*3.02,2.339,zz,.836,.168,3.41,iron);
       for(const delta of [.045,.424,.582])box(b,i*2.666,2.455+delta,zz,.03,.032,3.355,delta===.582?mark:steel);
       for(const dz of [-1.58,-.6,.6,1.58])box(b,i*2.665,2.731,zz+dz,.039,.626,.039,iron);
-      box(b,i*2.787,2.244,zz,.157,.071,1.82,lamp,.83);
+      // Set into the soffit. Hanging lower, its side shows from the seat as a hairline along the whole walkway.
+      box(b,i*2.787,2.278,zz,.157,.071,1.82,lamp,.83);
       box(b,i*2.788,.464,zz,.06,.081,.606,mark,.7);
       box(b,i*3.12,3.475,zz+.229,.175,1.037,.103,lamp,.87);
       box(b,i*1.533,5.082,zz,3.107,.193,.33,iron);
@@ -100,52 +102,3 @@ export function serviceFrame(b,z){
   for(let i=0;i<17;i++)box(b,-1.31+.164*i,.155,z+1.078,.091,.059,.015,i%4?voids:light);
   for(let j=0;j<2;j++)box(b,j?-.52:.52,.217,z,.686,.04,1.664,steel);
 }
-export const steelBay=`
-  float well=exp(-.102*dot(P.xz-vec2(0.,-6.55),P.xz-vec2(0.,-6.55)));
-  float edgeLight=pow(max(.0,dot(r,normalize(vec3(-.36,.67,-.62)))),16.);
-  float rough=clamp(finish.g,.15,.86);
-  vec3 lampColor=mix(vec3(1.26,.613,.182),vec3(.905,1.100,1.226),step(.47,C.b));
-  vec3 graphite=mix(c,vec3(dot(c,vec3(.218,.686,.096))),.55);
-  c=graphite*mix(vec3(.151,.199,.231),vec3(.443,.475,.504),well);
-  c+=vec3(.076,.109,.15)*edgeLight*(.43+rough)*occlusion;
-  float heightLight=smoothstep(2.2,5.29,P.y);
-  c*=mix(.85,1.25,heightLight);
-  float reach=abs(abs(P.x)-2.462);
-  float flood=exp(-.91*reach*reach-.327*pow(abs(P.z+7.05),2.));
-  c+=vec3(.114,.165,.222)*flood*smoothstep(1.85,4.,P.y)*(.22+rough*.7);
-  if(P.y<.323&&n.y>.6){
-    vec2 d=P.xz-vec2(0.,-6.55);
-    float steelBreak=texture2D(deck,P.xz*.28+vec2(.1,.23)).g;
-    float streak=exp(-5.2*abs(abs(P.x)-2.49+.055*sin(14.4*P.z)));
-    float broad=exp(-.83*pow(abs(P.x),2.));
-    c+=vec3(.125,.203,.277)*(streak+well*broad*.43)*(.23+steelBreak*1.6)*(.43+.48*rim);
-    c*=1.-.66*exp(-.335*dot(d,d));
-    c+=vec3(.094,.053,.011)*streak*step(steelBreak,.285);
-    c*=1.-.49*flood;
-    if(berthLit>.5){
-      // The two shoes measure .98 x 1.54 m. Contact falls off from the
-      // actual base, with a softer cast shadow outboard of the work lights.
-      vec2 base=vec2(abs(P.x)-4.4,P.z+6.55);
-      float distanceToFoot=length(max(abs(base)-vec2(.49,.77),0.));
-      vec2 shadow=base-vec2(.39,.13);
-      float penumbra=exp(-dot(shadow,shadow)*.67);
-      float occluded=max(.87*exp(-6.*distanceToFoot),.65*penumbra);
-      float nearRail=smoothstep(7.2,8.8,-P.z)*(1.-smoothstep(17.35,18.3,-P.z));
-      float edgeRail=abs(abs(P.x)-1.4);
-      float railContact=exp(-4.35*edgeRail);
-      vec3 viewRay=normalize(P-cameraPosition);
-      vec2 planeHit=P.xz+viewRay.xz*(3.1/max(.08,-viewRay.y));
-      float scatter=abs(abs(planeHit.x)-3.93)+max(0.,abs(planeHit.y+6.55)-1.47);
-      float lowAngle=exp(-2.2*scatter)*(.58+steelBreak);
-      float spill=exp(-1.5*abs(base.x+.51)-.47*base.y*base.y);
-      c+=vec3(.105,.182,.245)*(spill+1.7*lowAngle)*(.47+steelBreak);
-      c+=vec3(.164,.080,.022)*exp(-5.8*abs(abs(P.x)-1.70))*nearRail;
-      c*=1.-max(occluded,.72*railContact*nearRail);
-    }
-  }
-  float fog=1.-exp(-.00103*dot(P-cameraPosition,P-cameraPosition));
-  vec3 fogColor=mix(vec3(.031,.049,.069),vec3(.105,.152,.190),smoothstep(1.9,5.6,P.y));
-  c=mix(c,fogColor,fog*.84);
-  float running=1.-.704*(1.-smoothstep(.1,.39,P.y));
-  c=mix(c,lampColor*(.56+1.51*E)*running,smoothstep(.52,.93,E));
-`;

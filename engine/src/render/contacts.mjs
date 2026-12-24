@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {PlasmaRibbons} from './plasma-ribbons.mjs';
+import {puffCode} from './air-dust.mjs';
 
 const capacity=14;
-const origin=new T.Vector3(),end=new T.Vector3();
+const origin=new T.Vector3(),end=new T.Vector3(),scorch=new T.Color();
 const up=new T.Vector3(0,1,0),oriented=new T.Quaternion(),eyePosition=new T.Vector3();
 const span=new T.Vector3(),sight=new T.Vector3(),side=new T.Vector3(),bellyA=new T.Vector3(),bellyB=new T.Vector3(),tip=new T.Vector3();
 
@@ -120,7 +121,7 @@ export class ContactEffects{
       if(view&&c.heavy&&!c.guard&&!c.close&&t<.79){
         const size=(c.fracture?3.95:2.26)*Math.sqrt(t+.18);
         tip.copy(c.position).addScaledVector(c.normal,t*1.3);tip.y+=t*t*.74;
-        view.vapor.add(tip.x,tip.y,tip.z,size,size*.86,1,c.fracture?0x9b8876:0x736c67,view.facing);
+        view.vapor.add(tip.x,tip.y,tip.z,size*1.25,size*1.08,puffCode(c.seed*.159,.12+t),c.fracture?0x9b8876:0x736c67,view.facing);
       }
       if(c.close&&view){
         const guard=c.tone===2,barrier=c.surface==='barrier',core=c.surface==='warden'&&!guard;
@@ -164,7 +165,7 @@ export class ContactEffects{
         }else streaks.line(origin,end,(c.heavy?.135:c.ricochet?.075:.092)*(1-t*.7),c.ricochet?0xfff0d2:guard?0x9fe2ff:c.tone===1?0xff7950:warm);
         if((c.close||c.fracture)&&view&&i%3===0){
           const size=(guard?.52:.38)*(1-t*.68);
-          view.chips.add(end.x,end.y,end.z,size,size*.75,size*.49,guard?0xc8a579:0x786770,oriented);
+          view.chips.add(end.x,end.y,end.z,size,size*.75,size*.49,scorch.setHex(guard?0xc8a579:0xff8a48).multiplyScalar((1-t)*(1-t)*.8),oriented);
           if(!reduced&&t<.55)view.flares.add(end.x,end.y,end.z,size*3.3,size*3.3,1,0xffa74d,view.facing);
         }
       }

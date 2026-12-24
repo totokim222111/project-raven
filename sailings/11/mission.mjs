@@ -167,8 +167,8 @@ export function operation(){
       rendezvous(jack,'dock'),
       wave('qwen-ambush',[
         flight('qwen','qwen',0,-56,22),
-        flight('qb-1','drone',-34,-48,20),
-        flight('qb-2','drone',34,-48,20),
+        flight('qb-1','drone',-34,-51,20),
+        flight('qb-2','drone',34,-51,20),
       ],'퀜(바오 비트) 격파','c'),
       {...delay(4.4,'열교환 라인 역추적 확인','e'),radioWait:true,observe:true},
       {...delay(3.2,'다음 항로 승인','f'),radioWait:true,observe:true},

@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {cannonStance} from '../engine/firing-stance.mjs';
 
-import {loadFinishAtlas,finishLook,armorBevels,finishVariation,finishBevel,finishLighting,finishShoulder,prepareFinishGeometry} from './semireal-finish.mjs';
+import {loadFinishAtlas,finishLook,armorBevels,finishVariation,finishBevel,finishCoat,combatPlates,finishLighting,finishShoulder,prepareFinishGeometry} from './semireal-finish.mjs';
+import {placeShader} from './place-light.mjs';
+import {plateShader} from './field-surface.mjs';
 
 const armorMask=0xff00ff,trimMask=0x00ff00,sensorMask=0x00ffff;
 let pending;
@@ -92,6 +94,10 @@ function bodyEdges(position,index){
 }
 
 const vertex=`
+  // STAGE: a room that turns with the pilot's front (the result bay) hands over the way from the world into itself.
+  #ifdef STAGE
+    uniform mat4 stage;
+  #endif
   #ifdef WEAPON
     varying vec2 printUV;
   #else
@@ -132,16 +138,29 @@ const vertex=`
       edge=finishEdge;
     #endif
     Q=position;L=normal;ambient=finishAO;
-    P=(modelMatrix*vec4(p,1.)).xyz;
-    N=normalize(mat3(modelMatrix)*n);
+    #ifdef STAGE
+      mat4 home=stage*modelMatrix;
+    #else
+      mat4 home=modelMatrix;
+    #endif
+    P=(home*vec4(p,1.)).xyz;
+    N=normalize(mat3(home)*n);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
   }`;
 
 const fragment=`
   uniform sampler2D finish;
   uniform samplerCube gantry;
+  #ifdef STAGE
+    uniform mat4 stage;
+  #endif
   varying vec3 P,N,Q,L;
   varying float ambient;
+  // PLACE: the flat hangar lights hull, weapons and hall by one description (bay-light). Everyone else keeps the studio rig.
+  #ifdef PLACE
+  ${placeShader}
+  ${plateShader}
+  #endif
   #ifdef WEAPON
     varying vec2 printUV;
     uniform sampler2D factory;
@@ -210,7 +229,11 @@ const fragment=`
     }
   #endif
   void main(){
-    vec3 n=normalize(N),local=normalize(L),v=normalize(cameraPosition-P);
+    vec3 eye=cameraPosition;
+    #ifdef STAGE
+      eye=(stage*vec4(cameraPosition,1.)).xyz;
+    #endif
+    vec3 n=normalize(N),local=normalize(L),v=normalize(eye-P);
     vec3 direction=normalize(vec3(-3.7,5.3,1.7));
 ${finishVariation}
     #ifdef S2
@@ -229,7 +252,7 @@ ${finishBevel}
       #endif
     #endif
     float face=dot(n,direction),facing=max(0.,dot(n,v));
-    float fresnel=pow(1.-facing,4.);
+    float fresnel=pow(max(0.,1.-facing),4.);
     float seam=0.,lip=0.,chip=0.,dirt=0.,metal=.34,rough=.45;
     vec3 color;
     #ifdef WEAPON
@@ -289,7 +312,14 @@ ${finishBevel}
       color=mix(color,mix(vec3(.79,.73,.58),vec3(.075,.083,.073),stencilContrast*(1.-ink.b)),ink.r*.94*printWear);
       color=mix(color,vec3(.81,.43,.064),ink.g*.94*printWear);
     #endif
-    #ifdef S2
+    #if defined(S2) && defined(PLACE)
+${finishCoat}
+${combatPlates}
+    float key=.5,glint=0.;
+    // On show: a gun being chosen must read as steel, not as a hole.
+    color=color*1.3+vec3(.013,.014,.016);
+    vec3 lit=placeRadiance(P,normalize(N),n,v,color*.84,metal,rough,ao);
+    #elif defined(S2)
 ${finishLighting}
     // Two narrow inspection bars and a warm glancing edge from the open bay.
     vec3 stripDir=reflect(-v,n);
@@ -322,32 +352,18 @@ ${finishLighting}
       vec3 delta=Q-swapPoint;
       lit+=vec3(.62,.25,.053)*swapPulse*exp(-14.*dot(delta,delta));
     #endif
-    #ifdef S2
+    #if defined(S2) && !defined(PLACE)
 ${finishShoulder}
     #endif
     gl_FragColor=vec4(lit,1.);
     #include <colorspace_fragment>
   }`;
 
-export const ravenContactShadow=`
-  if(P.y>.14&&P.y<.248&&n.y>.65){
-    vec2 d=P.xz-cradlePose.zw;
-    vec2 local=mat2(cradlePose.x,cradlePose.y,-cradlePose.y,cradlePose.x)*d;
-    local.x=abs(local.x);
-    vec2 clipD=max(abs(local-frontPad.xy)-frontPad.zw,vec2(.0));
-    float padDist=dot(clipD,clipD);
-    if(rearPad.z>.0){
-      clipD=max(abs(local-rearPad.xy)-rearPad.zw,vec2(.0));
-      padDist=min(padDist,dot(clipD,clipD));
-    }
-    float contact=.62*exp(-36.*padDist)+.26*exp(-4.8*padDist);
-    c*=1.-contactAlpha*(contact+.09*exp(-dot(local,local)));
-  }`;
-
 export class RavenHangarFinish{
-  constructor(asset,legacy){
+  constructor(asset,legacy,stage=null){
     this.asset=asset;
     this.legacy=legacy;
+    this.stage=stage;
     this.armorPaint=new T.Color();this.trimPaint=new T.Color();this.sensorPaint=new T.Color();
     this.weapons=new Map();
     this.hull=this.material(null);
@@ -368,6 +384,7 @@ export class RavenHangarFinish{
     const defines={};
     if(factory)defines.WEAPON=1;
     if(this.asset.look==='s2')defines.S2=1;
+    if(this.stage){defines.STAGE=1;uniforms.stage=this.stage;}
     const material=new T.ShaderMaterial({name:factory?'raven-weapon-finish':'raven-hull-finish',
       uniforms,defines,vertexShader:vertex,fragmentShader:fragment,toneMapped:false});
     material.defaultAttributeValues.headJoint=[0];
