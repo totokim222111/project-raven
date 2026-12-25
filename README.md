@@ -39,3 +39,14 @@ npm test
 | `media/` | 인게임 트레일러 |
 
 실행용 에셋은 저장소에 포함되어 있습니다. 음성 녹음 세션, 편집용 미디어 원본, 제작 환경의 작업 기록은 포함하지 않습니다. 외부 소프트웨어와 에셋의 출처 및 이용 조건은 [고지 파일](assets/licenses/)을 확인하세요.
+
+## 라이선스
+
+- **직접 만든 것**: [The Unlicense](LICENSE). 코드, 대본, 게임 데이터, 그림, 모델을 출처 표시 없이 어떤 목적으로든 쓸 수 있습니다.
+- **외부 자료**: 각 원래 조건을 따릅니다. 이 저장소의 Unlicense가 적용되지 않습니다.
+  - [전투 효과음](assets/licenses/combat-audio.md): Sonniss GameAudioGDC 녹음을 편집해 썼습니다. 소리만 따로 떼어 배포할 수 없습니다. 함께 쓴 다른 재료는 CC0입니다.
+  - [외부 음악](assets/licenses/music.md): 魔王魂, HydroGene, nene의 곡입니다. 곡마다 조건이 다르며, 魔王魂 곡에는 `音楽：魔王魂` 표기가 필요합니다.
+  - [글꼴](assets/fonts/): Barlow Condensed, Chakra Petch, Noto Sans KR. SIL Open Font License 1.1입니다.
+  - [three.js](assets/licenses/three.txt): MIT License입니다.
+- **AI 모델로 만든 음악과 음성**: 배경음악과 [무전 음성](assets/licenses/recorded-radio.md)을 다른 곳에 쓰려면 제작에 사용한 모델의 이용 조건도 확인하세요.
+- **이름과 상표**: 실존 인물의 이름과 초상, 회사와 제품의 이름, 로고, 상표는 각 권리자의 것이며 이 라이선스로 허락하지 않습니다.
